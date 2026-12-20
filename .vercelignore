@@ -1,0 +1,12 @@
+/vendor
+/node_modules
+/tests
+/docs
+/storage/logs/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/framework/cache/*
+/public/hot
+/public/fonts-manifest.dev.json
+.env
+.env.*
