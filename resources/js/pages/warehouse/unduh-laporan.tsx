@@ -1,26 +1,53 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { ChevronRight, Plus, RefreshCw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+
+type ExportRow = {
+    id: string;
+    report_type: string;
+    file_format: string;
+    status: string;
+    progress: number;
+    created_at: string;
+    expires_at: string;
+};
 
 type Props = {
-    exports: Array<{
-        id: string;
-        report_type: string;
-        file_format: string;
-        status: string;
-        progress: number;
-        created_at: string;
-        expires_at: string;
-    }>;
+    exports: ExportRow[];
 };
 
 export default function WarehouseUnduhLaporan({ exports }: Props) {
+    const [localExports, setLocalExports] = useState<ExportRow[]>(exports);
+    useEffect(() => setLocalExports(exports), [exports]);
+
     const form = useForm({
         report_type: 'book_inventory',
         file_format: 'xlsx',
     });
 
     const handleCreateExport = () => {
-        form.post('/warehouse/unduh-laporan', { preserveScroll: true });
+        const prev = localExports;
+        // 0ms optimistic prepend
+        setLocalExports((rows) => [
+            {
+                id: `temp-${Date.now()}`,
+                report_type: form.data.report_type,
+                file_format: form.data.file_format.toUpperCase(),
+                status: 'Completed',
+                progress: 100,
+                created_at: 'Baru saja',
+                expires_at: '7 hari lagi',
+            },
+            ...rows,
+        ]);
+        form.post('/warehouse/unduh-laporan', {
+            preserveScroll: true,
+            onError: () => {
+                setLocalExports(prev);
+                toast.error('Gagal membuat laporan.');
+            },
+        });
     };
 
     return (
@@ -110,14 +137,14 @@ export default function WarehouseUnduhLaporan({ exports }: Props) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {exports.length === 0 ? (
+                            {localExports.length === 0 ? (
                                 <tr>
                                     <td colSpan={6} className="py-12 text-center text-xs text-slate-500">
                                         Belum ada laporan yang dibuat.
                                     </td>
                                 </tr>
                             ) : (
-                                exports.map((ex) => (
+                                localExports.map((ex) => (
                                     <tr key={ex.id}>
                                         <td className="py-3 pr-4 pl-5 font-bold text-slate-900">{ex.report_type}</td>
                                         <td className="py-3 pr-4">{ex.file_format}</td>

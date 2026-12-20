@@ -11,7 +11,8 @@ import {
     X,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 type MovementRow = {
@@ -67,10 +68,13 @@ type ActiveAction =
     | { type: 'minimum'; stock: StockRow };
 
 export default function WarehouseStokBuku({ summary, stocks, filters }: Props) {
+    const [localRows, setLocalRows] = useState<StockRow[]>(stocks.data);
     const [search, setSearch] = useState(filters.search ?? '');
     const [statusFilter, setStatusFilter] = useState(filters.status ?? 'Semua');
     const [action, setAction] = useState<ActiveAction>({ type: 'none' });
     const [selectedMovementBookId, setSelectedMovementBookId] = useState<string | null>(null);
+
+    useEffect(() => setLocalRows(stocks.data), [stocks.data]);
 
     const adjustForm = useForm({
         action: 'stock_in',
@@ -90,25 +94,99 @@ export default function WarehouseStokBuku({ summary, stocks, filters }: Props) {
         );
     };
 
+    const computeStatus = (avail: number, minStock: number) =>
+        avail <= 0 ? 'Stok Habis' : avail <= minStock ? 'Stok Rendah' : 'Tersedia';
+
     const handleSaveAdjustment = (e: FormEvent) => {
         e.preventDefault();
         if (action.type !== 'adjust') return;
-        adjustForm.post(`/warehouse/stok-buku/${action.stock.book_id}/adjust`, {
+        const target = action.stock;
+        const prev = localRows;
+        const qtyNum = Math.max(1, Number(adjustForm.data.qty) || 1);
+        const before = target.total_qty;
+        const after =
+            adjustForm.data.action === 'stock_in'
+                ? before + qtyNum
+                : adjustForm.data.action === 'stock_out'
+                  ? Math.max(0, before - qtyNum)
+                  : qtyNum;
+        const avail = Math.max(0, after - target.reserved_qty);
+        const delta = after - before;
+
+        // 0ms optimistic update on table & movement audit log
+        setLocalRows((rows) =>
+            rows.map((r) =>
+                r.book_id === target.book_id
+                    ? {
+                          ...r,
+                          total_qty: after,
+                          available_qty: avail,
+                          status: computeStatus(avail, r.minimum_stock),
+                          movements: [
+                              {
+                                  id: Date.now(),
+                                  type:
+                                      adjustForm.data.action === 'stock_in'
+                                          ? 'Stock Masuk'
+                                          : adjustForm.data.action === 'stock_out'
+                                            ? 'Stock Keluar'
+                                            : 'Koreksi',
+                                  book_title: r.title,
+                                  qty: delta >= 0 ? `+${delta}` : String(delta),
+                                  stock_transition: `${before} → ${after}`,
+                                  reserved_transition: `${r.reserved_qty} → ${r.reserved_qty}`,
+                                  reference: 'Manual',
+                                  notes: adjustForm.data.notes || '-',
+                                  date: 'Baru saja',
+                              },
+                              ...r.movements,
+                          ],
+                      }
+                    : r,
+            ),
+        );
+        setAction({ type: 'none' });
+
+        adjustForm.post(`/warehouse/stok-buku/${target.book_id}/adjust`, {
             preserveScroll: true,
-            onSuccess: () => setAction({ type: 'none' }),
+            onError: () => {
+                setLocalRows(prev);
+                toast.error('Gagal menyimpan adjustment stok.');
+            },
         });
     };
 
     const handleSaveMinimum = (e: FormEvent) => {
         e.preventDefault();
         if (action.type !== 'minimum') return;
-        minForm.patch(`/warehouse/stok-buku/${action.stock.book_id}/minimum`, {
+        const target = action.stock;
+        const prev = localRows;
+        const nextMin = Math.max(0, Number(minForm.data.minimum_stock) || 0);
+
+        // 0ms optimistic update
+        setLocalRows((rows) =>
+            rows.map((r) =>
+                r.book_id === target.book_id
+                    ? {
+                          ...r,
+                          minimum_stock: nextMin,
+                          status: computeStatus(r.available_qty, nextMin),
+                      }
+                    : r,
+            ),
+        );
+        setAction({ type: 'none' });
+
+        minForm.patch(`/warehouse/stok-buku/${target.book_id}/minimum`, {
             preserveScroll: true,
-            onSuccess: () => setAction({ type: 'none' }),
+            onError: () => {
+                setLocalRows(prev);
+                toast.error('Gagal memperbarui minimum stock.');
+            },
         });
     };
 
-    const selectedStock = stocks.data.find((s) => s.book_id === selectedMovementBookId) ?? null;
+    const selectedStock = localRows.find((s) => s.book_id === selectedMovementBookId) ?? null;
 
     return (
         <>
@@ -359,7 +437,7 @@ export default function WarehouseStokBuku({ summary, stocks, filters }: Props) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {stocks.data.map((stock) => (
+                            {localRows.map((stock) => (
                                 <tr key={stock.id} className="transition hover:bg-slate-50/70">
                                     <td className="py-3.5 pr-4 pl-5">
                                         <div className="flex items-center gap-3">

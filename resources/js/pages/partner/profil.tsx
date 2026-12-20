@@ -14,7 +14,8 @@ import {
     X,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 type Props = {
     account: {
@@ -40,6 +41,12 @@ export default function PartnerProfil({ account, business }: Props) {
     const [businessModalOpen, setBusinessModalOpen] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
+    const [optimisticAccount, setOptimisticAccount] = useState(account);
+    const [optimisticBusiness, setOptimisticBusiness] = useState(business);
+
+    useEffect(() => setOptimisticAccount(account), [account]);
+    useEffect(() => setOptimisticBusiness(business), [business]);
+
     const accountForm = useForm({
         full_name: account.full_name,
         phone: account.phone,
@@ -64,15 +71,38 @@ export default function PartnerProfil({ account, business }: Props) {
 
     const handleSaveAccount = (e: FormEvent) => {
         e.preventDefault();
+        const prev = optimisticAccount;
+        setOptimisticAccount({
+            ...optimisticAccount,
+            full_name: accountForm.data.full_name,
+            phone: accountForm.data.phone,
+        });
+        setAccountModalOpen(false);
         accountForm.patch('/partner/profil/akun', {
-            onSuccess: () => setAccountModalOpen(false),
+            preserveScroll: true,
+            onError: () => {
+                setOptimisticAccount(prev);
+                setAccountModalOpen(true);
+                toast.error('Gagal menyimpan profil akun.');
+            },
         });
     };
 
     const handleSaveBusiness = (e: FormEvent) => {
         e.preventDefault();
+        const prev = optimisticBusiness;
+        setOptimisticBusiness({
+            ...optimisticBusiness,
+            ...businessForm.data,
+        });
+        setBusinessModalOpen(false);
         businessForm.patch('/partner/profil/usaha', {
-            onSuccess: () => setBusinessModalOpen(false),
+            preserveScroll: true,
+            onError: () => {
+                setOptimisticBusiness(prev);
+                setBusinessModalOpen(true);
+                toast.error('Gagal menyimpan data usaha.');
+            },
         });
     };
 
@@ -147,13 +177,13 @@ export default function PartnerProfil({ account, business }: Props) {
                     <div>
                         <p className="text-xs text-slate-400">Nama Lengkap</p>
                         <p className="mt-1 text-sm font-semibold text-slate-900">
-                            {account.full_name}
+                            {optimisticAccount.full_name}
                         </p>
                     </div>
                     <div>
                         <p className="text-xs text-slate-400">Telepon Akun</p>
                         <p className="mt-1 text-sm font-semibold text-slate-900">
-                            {account.phone || 'Belum tersedia'}
+                            {optimisticAccount.phone || 'Belum tersedia'}
                         </p>
                     </div>
                     <div>
@@ -161,7 +191,7 @@ export default function PartnerProfil({ account, business }: Props) {
                             Email Login (tidak dapat diubah di sini)
                         </p>
                         <p className="mt-1 text-sm font-semibold text-slate-900">
-                            {account.email}
+                            {optimisticAccount.email}
                         </p>
                     </div>
                 </div>
@@ -197,12 +227,12 @@ export default function PartnerProfil({ account, business }: Props) {
                                 Profile Partner
                             </p>
                             <h3 className="text-base font-bold text-slate-950">
-                                {business.business_name}
+                                {optimisticBusiness.business_name}
                             </h3>
                         </div>
                     </div>
                     <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
-                        {business.status}
+                        {optimisticBusiness.status}
                     </span>
                 </div>
 
@@ -213,7 +243,7 @@ export default function PartnerProfil({ account, business }: Props) {
                             <span>PIC</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-900">
-                            {business.pic_name || 'Belum tersedia'}
+                            {optimisticBusiness.pic_name || 'Belum tersedia'}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -222,7 +252,7 @@ export default function PartnerProfil({ account, business }: Props) {
                             <span>Telepon PIC</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {business.pic_phone || 'Belum tersedia'}
+                            {optimisticBusiness.pic_phone || 'Belum tersedia'}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -231,7 +261,7 @@ export default function PartnerProfil({ account, business }: Props) {
                             <span>Telepon Usaha</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {business.business_phone || 'Belum tersedia'}
+                            {optimisticBusiness.business_phone || 'Belum tersedia'}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -240,7 +270,7 @@ export default function PartnerProfil({ account, business }: Props) {
                             <span>Email Akun</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-900">
-                            {account.email}
+                            {optimisticAccount.email}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -249,8 +279,8 @@ export default function PartnerProfil({ account, business }: Props) {
                             <span>Kota dan Provinsi</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {business.city || business.province
-                                ? `${business.city}${business.city && business.province ? ', ' : ''}${business.province}`
+                            {optimisticBusiness.city || optimisticBusiness.province
+                                ? `${optimisticBusiness.city}${optimisticBusiness.city && optimisticBusiness.province ? ', ' : ''}${optimisticBusiness.province}`
                                 : 'Belum tersedia'}
                         </p>
                     </div>
@@ -260,7 +290,7 @@ export default function PartnerProfil({ account, business }: Props) {
                             <span>Alamat Usaha</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {business.address || 'Belum tersedia'}
+                            {optimisticBusiness.address || 'Belum tersedia'}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -269,7 +299,7 @@ export default function PartnerProfil({ account, business }: Props) {
                             <span>Catatan</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {business.notes || 'Belum tersedia'}
+                            {optimisticBusiness.notes || 'Belum tersedia'}
                         </p>
                     </div>
                 </div>

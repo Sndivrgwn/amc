@@ -62,6 +62,8 @@ export default function PartnerDetailBuku({ book }: Props) {
     const maxStock = Math.max(1, book.stock);
 
     const submitAddToCart = (variantId?: string, quantity = 1) => {
+        // Optimistic: close modal immediately so UI feels instant
+        setVariationModalOpen(false);
         setSubmitting(true);
         router.post(
             '/partner/keranjang/items',
@@ -74,7 +76,6 @@ export default function PartnerDetailBuku({ book }: Props) {
                 preserveScroll: true,
                 onFinish: () => {
                     setSubmitting(false);
-                    setVariationModalOpen(false);
                 },
             },
         );

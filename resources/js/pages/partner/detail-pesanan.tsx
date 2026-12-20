@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, Box, ChevronRight, FileText, XCircle } from 'lucide-react';
+import { useState } from 'react';
 import { formatRupiah } from '@/data/mock-data';
 
 type Props = {
@@ -24,6 +25,25 @@ type Props = {
 };
 
 export default function PartnerDetailPesanan({ order }: Props) {
+    const [status, setStatus] = useState(order.status);
+    const [canCancel, setCanCancel] = useState(order.can_cancel);
+
+    const handleCancel = () => {
+        const prevStatus = status;
+        setStatus('Dibatalkan');
+        setCanCancel(false);
+        router.post(
+            `/partner/pesanan/${order.id}/cancel`,
+            {},
+            {
+                preserveScroll: true,
+                onError: () => {
+                    setStatus(prevStatus);
+                    setCanCancel(true);
+                },
+            },
+        );
+    };
     return (
         <>
             <Head title={`Pesanan ${order.order_number}`} />
@@ -55,7 +75,7 @@ export default function PartnerDetailPesanan({ order }: Props) {
                     </h1>
                 </div>
                 <span className="inline-flex rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
-                    {order.status}
+                    {status}
                 </span>
             </div>
 
@@ -141,10 +161,8 @@ export default function PartnerDetailPesanan({ order }: Props) {
                         </p>
                         <button
                             type="button"
-                            disabled={!order.can_cancel}
-                            onClick={() =>
-                                router.post(`/partner/pesanan/${order.id}/cancel`)
-                            }
+                            disabled={!canCancel}
+                            onClick={handleCancel}
                             className="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
                         >
                             <XCircle className="size-3.5" />

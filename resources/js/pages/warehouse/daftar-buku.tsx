@@ -10,7 +10,8 @@ import {
     X,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { BookCover } from '@/components/portal/book-cover';
 import { formatRupiah } from '@/data/mock-data';
 import { cn } from '@/lib/utils';
@@ -64,9 +65,12 @@ type PanelMode =
     | { type: 'images'; book: AdminBookRow };
 
 export default function WarehouseDaftarBuku({ books, filters }: Props) {
+    const [localBooks, setLocalBooks] = useState<AdminBookRow[]>(books.data);
     const [search, setSearch] = useState(filters.search ?? '');
     const [statusFilter, setStatusFilter] = useState(filters.status ?? 'Semua');
     const [panel, setPanel] = useState<PanelMode>({ type: 'none' });
+
+    useEffect(() => setLocalBooks(books.data), [books.data]);
 
     const bookForm = useForm({
         title: '',
@@ -137,8 +141,35 @@ export default function WarehouseDaftarBuku({ books, filters }: Props) {
                 onSuccess: () => setPanel({ type: 'none' }),
             });
         } else if (panel.type === 'edit') {
-            bookForm.put(`/warehouse/daftar-buku/${panel.book.id}`, {
-                onSuccess: () => setPanel({ type: 'none' }),
+            const target = panel.book;
+            const prev = localBooks;
+            // 0ms optimistic row update
+            setLocalBooks((rows) =>
+                rows.map((r) =>
+                    r.id === target.id
+                        ? {
+                              ...r,
+                              title: bookForm.data.title,
+                              sku: bookForm.data.sku,
+                              category: bookForm.data.category_name || '-',
+                              publisher: bookForm.data.publisher_name || '-',
+                              price: Number(bookForm.data.price) || 0,
+                              status:
+                                  bookForm.data.status.charAt(0).toUpperCase() +
+                                  bookForm.data.status.slice(1),
+                          }
+                        : r,
+                ),
+            );
+            setPanel({ type: 'none' });
+
+            bookForm.put(`/warehouse/daftar-buku/${target.id}`, {
+                preserveScroll: true,
+                onError: () => {
+                    setLocalBooks(prev);
+                    setPanel({ type: 'edit', book: target });
+                    toast.error('Gagal menyimpan perubahan buku.');
+                },
             });
         }
     };
@@ -154,7 +185,7 @@ export default function WarehouseDaftarBuku({ books, filters }: Props) {
 
     const activeImageBook =
         panel.type === 'images'
-            ? books.data.find((b) => b.id === panel.book.id) ?? panel.book
+            ? localBooks.find((b) => b.id === panel.book.id) ?? panel.book
             : null;
 
     return (
@@ -525,7 +556,7 @@ export default function WarehouseDaftarBuku({ books, filters }: Props) {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {books.data.map((book) => (
+                            {localBooks.map((book) => (
                                 <tr key={book.id} className="transition hover:bg-slate-50/70">
                                     <td className="py-3.5 pr-4 pl-5">
                                         <div className="flex items-center gap-3">

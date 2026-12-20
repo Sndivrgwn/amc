@@ -9,7 +9,8 @@ import {
     Search,
     X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 type ShipmentRow = {
@@ -33,14 +34,17 @@ type Props = {
 };
 
 export default function WarehouseCetakResi({ shipments }: Props) {
+    const [localShipments, setLocalShipments] = useState<ShipmentRow[]>(shipments);
     const [tab, setTab] = useState<'pending' | 'history'>('pending');
     const [search, setSearch] = useState('');
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [previewLabel, setPreviewLabel] = useState<ShipmentRow | null>(null);
 
+    useEffect(() => setLocalShipments(shipments), [shipments]);
+
     const visibleLabels = useMemo(() => {
         const q = search.trim().toLowerCase();
-        return shipments.filter((l) => {
+        return localShipments.filter((l) => {
             const matchTab = tab === 'pending' ? !l.is_printed : l.is_printed;
             if (!matchTab) return false;
             if (!q) return true;
@@ -50,7 +54,7 @@ export default function WarehouseCetakResi({ shipments }: Props) {
                 l.recipient_name.toLowerCase().includes(q)
             );
         });
-    }, [shipments, tab, search]);
+    }, [localShipments, tab, search]);
 
     const allChecked =
         visibleLabels.length > 0 &&
@@ -67,10 +71,22 @@ export default function WarehouseCetakResi({ shipments }: Props) {
     };
 
     const markPrinted = (id: string) => {
+        const prev = localShipments;
+        // 0ms optimistic move from Belum Dicetak -> Histori
+        setLocalShipments((rows) =>
+            rows.map((r) => (r.id === id ? { ...r, is_printed: true } : r)),
+        );
+        setSelectedIds((ids) => ids.filter((x) => x !== id));
         router.post(
             `/warehouse/cetak-resi/${id}/mark-printed`,
             {},
-            { preserveScroll: true },
+            {
+                preserveScroll: true,
+                onError: () => {
+                    setLocalShipments(prev);
+                    toast.error('Gagal menandai resi dicetak.');
+                },
+            },
         );
     };
 
