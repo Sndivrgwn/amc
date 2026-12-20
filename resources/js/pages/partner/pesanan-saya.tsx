@@ -1,8 +1,19 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, Calendar, ChevronRight, Package } from 'lucide-react';
-import { formatRupiah, MOCK_ORDERS } from '@/data/mock-data';
+import { formatRupiah } from '@/data/mock-data';
 
-export default function PartnerPesananSaya() {
+type Props = {
+    orders: Array<{
+        id: string;
+        order_number: string;
+        status: string;
+        created_at: string;
+        total_items: number;
+        total_amount: number;
+    }>;
+};
+
+export default function PartnerPesananSaya({ orders }: Props) {
     return (
         <>
             <Head title="Riwayat Pesanan" />
@@ -24,64 +35,70 @@ export default function PartnerPesananSaya() {
             </div>
 
             <div className="mt-6 space-y-4">
-                {MOCK_ORDERS.map((order) => (
-                    <div key={order.id} className="portal-card p-6">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                                <p className="text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
-                                    Order Partner
-                                </p>
-                                <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-slate-950">
-                                    {order.orderNumber}
-                                </h2>
-                            </div>
-                            <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
-                                {order.status}
-                            </span>
-                        </div>
-
-                        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
-                                <Calendar className="size-4 text-[#007bff]" />
-                                <p className="mt-2 text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
-                                    Dibuat
-                                </p>
-                                <p className="mt-0.5 text-sm font-bold text-slate-900">
-                                    {order.createdAt}
-                                </p>
-                            </div>
-                            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
-                                <Package className="size-4 text-[#007bff]" />
-                                <p className="mt-2 text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
-                                    Total Item
-                                </p>
-                                <p className="mt-0.5 text-sm font-bold text-slate-900">
-                                    {order.totalItems} item
-                                </p>
-                            </div>
-                            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
-                                <Package className="size-4 text-[#007bff]" />
-                                <p className="mt-2 text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
-                                    Total Order
-                                </p>
-                                <p className="mt-0.5 text-sm font-bold text-slate-900">
-                                    {formatRupiah(order.totalAmount)}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="mt-4 flex justify-end">
-                            <Link
-                                href={`/partner/pesanan/${order.id}`}
-                                prefetch="hover"
-                                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#007bff] hover:underline"
-                            >
-                                <span>Lihat Detail</span>
-                                <ArrowRight className="size-3.5" />
-                            </Link>
-                        </div>
+                {orders.length === 0 ? (
+                    <div className="portal-card p-12 text-center text-xs text-slate-500">
+                        Belum ada riwayat pesanan.
                     </div>
-                ))}
+                ) : (
+                    orders.map((order) => (
+                        <div key={order.id} className="portal-card p-6">
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <p className="text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
+                                        Order Partner
+                                    </p>
+                                    <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-slate-950">
+                                        {order.order_number}
+                                    </h2>
+                                </div>
+                                <span className="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
+                                    {order.status}
+                                </span>
+                            </div>
+
+                            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                                    <Calendar className="size-4 text-[#007bff]" />
+                                    <p className="mt-2 text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
+                                        Dibuat
+                                    </p>
+                                    <p className="mt-0.5 text-sm font-bold text-slate-900">
+                                        {order.created_at}
+                                    </p>
+                                </div>
+                                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                                    <Package className="size-4 text-[#007bff]" />
+                                    <p className="mt-2 text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
+                                        Total Item
+                                    </p>
+                                    <p className="mt-0.5 text-sm font-bold text-slate-900">
+                                        {order.total_items} item
+                                    </p>
+                                </div>
+                                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                                    <Package className="size-4 text-[#007bff]" />
+                                    <p className="mt-2 text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
+                                        Total Order
+                                    </p>
+                                    <p className="mt-0.5 text-sm font-bold text-slate-900">
+                                        {formatRupiah(order.total_amount)}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="mt-4 flex justify-end">
+                                <Link
+                                    href={`/partner/pesanan/${order.id}`}
+                                    prefetch="hover"
+                                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#007bff] hover:underline"
+                                >
+                                    <span>Lihat Detail</span>
+                                    <ArrowRight className="size-3.5" />
+                                </Link>
+                            </div>
+                        </div>
+                    ))
+                )}
             </div>
         </>
     );

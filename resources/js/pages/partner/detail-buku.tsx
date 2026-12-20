@@ -15,63 +15,83 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { BookCover } from '@/components/portal/book-cover';
-import { useCart } from '@/contexts/cart-context';
-import { formatRupiah, MOCK_BOOKS } from '@/data/mock-data';
+import { formatRupiah } from '@/data/mock-data';
 import { cn } from '@/lib/utils';
 
-type Props = {
-    slug?: string;
+type Variation = {
+    id: string;
+    label: string;
+    price: number;
 };
 
-export default function PartnerDetailBuku({ slug }: Props) {
-    const book =
-        MOCK_BOOKS.find((b) => b.slug === slug) ?? MOCK_BOOKS[1];
-    const { addItem } = useCart();
+type Props = {
+    book: {
+        id: string;
+        title: string;
+        author: string;
+        category: string;
+        publisher: string;
+        sku: string;
+        isbn: string;
+        price: number;
+        max_price: number | null;
+        stock: number;
+        pages: string;
+        publish_year: string;
+        language: string;
+        cover_type: string;
+        weight: string;
+        description: string;
+        image_url?: string | null;
+        variation_group_name: string;
+        variations: Variation[];
+    };
+};
 
+export default function PartnerDetailBuku({ book }: Props) {
     const [variationModalOpen, setVariationModalOpen] = useState(false);
     const [selectedVarId, setSelectedVarId] = useState(
-        book.variations?.[0]?.id ?? '',
+        book.variations[0]?.id ?? '',
     );
     const [qty, setQty] = useState(1);
+    const [submitting, setSubmitting] = useState(false);
 
-    const activeVariation = book.variations?.find((v) => v.id === selectedVarId);
+    const activeVariation = book.variations.find((v) => v.id === selectedVarId);
     const modalPrice = activeVariation?.price ?? book.price;
-    const maxStock = activeVariation?.stock ?? book.stock;
+    const maxStock = Math.max(1, book.stock);
+
+    const submitAddToCart = (variantId?: string, quantity = 1) => {
+        setSubmitting(true);
+        router.post(
+            '/partner/keranjang/items',
+            {
+                book_id: book.id,
+                variant_id: variantId ?? null,
+                qty: quantity,
+            },
+            {
+                preserveScroll: true,
+                onFinish: () => {
+                    setSubmitting(false);
+                    setVariationModalOpen(false);
+                },
+            },
+        );
+    };
 
     const handleAddToCartClick = () => {
-        if (book.variations && book.variations.length > 0) {
+        if (book.variations.length > 0) {
             setVariationModalOpen(true);
             return;
         }
-        addItem(book, 1, undefined, book.price);
-        toast.success('Buku ditambahkan ke keranjang', {
-            description: book.title,
-            action: {
-                label: 'Lihat Keranjang',
-                onClick: () => router.visit('/partner/keranjang'),
-            },
-        });
-    };
-
-    const handleConfirmVariation = () => {
-        addItem(book, qty, activeVariation?.label, modalPrice);
-        setVariationModalOpen(false);
-        toast.success('Buku ditambahkan ke keranjang', {
-            description: `${book.title}${activeVariation ? ` (${activeVariation.label})` : ''} × ${qty}`,
-            action: {
-                label: 'Lihat Keranjang',
-                onClick: () => router.visit('/partner/keranjang'),
-            },
-        });
+        submitAddToCart(undefined, 1);
     };
 
     return (
         <>
             <Head title={book.title} />
 
-            {/* Breadcrumb */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                 <span>Partner</span>
                 <ChevronRight className="size-3.5" />
@@ -91,18 +111,19 @@ export default function PartnerDetailBuku({ slug }: Props) {
                 <span>Kembali ke catalog</span>
             </Link>
 
-            {/* Top 2-Column Layout */}
             <div className="mt-4 grid gap-5 lg:grid-cols-[1.45fr_1fr]">
-                {/* Left Cover Showcase */}
                 <div className="portal-card flex items-center justify-center bg-slate-50/40 p-6 sm:p-10">
                     <BookCover
-                        book={book}
+                        title={book.title}
+                        category={book.category}
+                        language={book.language}
+                        pages={book.pages}
+                        imageUrl={book.image_url}
                         size="lg"
                         className="aspect-[4/4.3] w-full max-w-[460px] rounded-2xl shadow-lg"
                     />
                 </div>
 
-                {/* Right Purchase Panel */}
                 <div className="portal-card h-fit p-6">
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="portal-pill">Harga Retail</span>
@@ -122,11 +143,11 @@ export default function PartnerDetailBuku({ slug }: Props) {
                             Harga Retail
                         </p>
                         <p className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950">
-                            {book.maxPrice
-                                ? `${formatRupiah(book.price)} - ${formatRupiah(book.maxPrice)}`
+                            {book.max_price
+                                ? `${formatRupiah(book.price)} - ${formatRupiah(book.max_price)}`
                                 : formatRupiah(book.price)}
                         </p>
-                        {book.variations && (
+                        {book.variations.length > 0 && (
                             <p className="mt-1 text-[11.5px] text-slate-500">
                                 Harga final mengikuti variasi yang dipilih.
                             </p>
@@ -154,16 +175,22 @@ export default function PartnerDetailBuku({ slug }: Props) {
 
                     <button
                         type="button"
+                        disabled={submitting || book.stock <= 0}
                         onClick={handleAddToCartClick}
-                        className="portal-btn-primary mt-5 flex h-11 w-full items-center justify-center gap-2 text-sm shadow-[0_6px_16px_rgba(0,123,255,0.28)]"
+                        className="portal-btn-primary mt-5 flex h-11 w-full items-center justify-center gap-2 text-sm shadow-[0_6px_16px_rgba(0,123,255,0.28)] disabled:opacity-50"
                     >
                         <ShoppingCart className="size-4" />
-                        <span>Tambah ke Keranjang</span>
+                        <span>
+                            {book.stock <= 0
+                                ? 'Stok Habis'
+                                : submitting
+                                  ? 'Menambahkan...'
+                                  : 'Tambah ke Keranjang'}
+                        </span>
                     </button>
                 </div>
             </div>
 
-            {/* Tentang Buku */}
             <div className="portal-card mt-5 p-6">
                 <span className="inline-block rounded-full border border-slate-200 bg-slate-50 px-3 py-0.5 text-[11px] font-semibold text-slate-600">
                     Deskripsi
@@ -171,15 +198,11 @@ export default function PartnerDetailBuku({ slug }: Props) {
                 <h2 className="mt-3 text-base font-bold text-slate-950">
                     Tentang Buku
                 </h2>
-                <p className="mt-3 text-sm font-medium text-slate-600">
-                    **{book.title}**
-                </p>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">
                     {book.description}
                 </p>
             </div>
 
-            {/* Informasi Buku */}
             <div className="portal-card mt-5 p-6">
                 <h2 className="text-base font-bold text-slate-950">
                     Informasi Buku
@@ -187,9 +210,9 @@ export default function PartnerDetailBuku({ slug }: Props) {
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {[
                         { label: 'JUMLAH HALAMAN', value: book.pages, icon: BookOpen },
-                        { label: 'TAHUN TERBIT', value: book.publishYear, icon: Calendar },
+                        { label: 'TAHUN TERBIT', value: book.publish_year, icon: Calendar },
                         { label: 'BAHASA', value: book.language, icon: Globe },
-                        { label: 'JENIS COVER', value: book.coverType, icon: Tag },
+                        { label: 'JENIS COVER', value: book.cover_type, icon: Tag },
                         { label: 'BERAT', value: book.weight, icon: Scale },
                         { label: 'PENERBIT', value: book.publisher, icon: Building2 },
                     ].map((info) => {
@@ -212,8 +235,7 @@ export default function PartnerDetailBuku({ slug }: Props) {
                 </div>
             </div>
 
-            {/* Pilih Variasi Modal (User/tambah_buku_ke_keranjang.png) */}
-            {variationModalOpen && book.variations && (
+            {variationModalOpen && book.variations.length > 0 && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
                     onClick={() => setVariationModalOpen(false)}
@@ -242,7 +264,7 @@ export default function PartnerDetailBuku({ slug }: Props) {
 
                         <div className="mt-5 border-t border-slate-100 pt-4">
                             <p className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
-                                Edisi
+                                {book.variation_group_name}
                             </p>
                             <div className="mt-2.5 flex flex-wrap gap-2">
                                 {book.variations.map((v) => (
@@ -308,10 +330,15 @@ export default function PartnerDetailBuku({ slug }: Props) {
                             <div className="mt-6 flex justify-end">
                                 <button
                                     type="button"
-                                    onClick={handleConfirmVariation}
-                                    className="portal-btn-primary px-5 py-2.5 text-xs shadow-[0_4px_12px_rgba(0,123,255,0.28)]"
+                                    disabled={submitting}
+                                    onClick={() =>
+                                        submitAddToCart(activeVariation?.id, qty)
+                                    }
+                                    className="portal-btn-primary px-5 py-2.5 text-xs shadow-[0_4px_12px_rgba(0,123,255,0.28)] disabled:opacity-60"
                                 >
-                                    Tambahkan ke Keranjang
+                                    {submitting
+                                        ? 'Menambahkan...'
+                                        : 'Tambahkan ke Keranjang'}
                                 </button>
                             </div>
                         </div>

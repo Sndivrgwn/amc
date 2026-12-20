@@ -1,45 +1,34 @@
-import { Head } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    BarChart3,
-    Bell,
-    ChevronRight,
-    RefreshCw,
-    Wallet,
-} from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { BarChart3, Bell, ChevronRight, RefreshCw, Wallet } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { formatRupiah } from '@/data/mock-data';
 import { cn } from '@/lib/utils';
+
+type Props = {
+    order_summary: {
+        total_orders: number;
+        total_spend: number;
+        total_items: number;
+    };
+    billing_summary: {
+        total_invoices: number;
+        total_invoiced: number;
+        total_outstanding: number;
+    };
+    reminder_summary: {
+        active_cases: number;
+        total_reminders: number;
+    };
+};
 
 type ReportTab = 'pesanan' | 'tagihan' | 'pengingat';
 
-const REPORT_META: Record<
-    ReportTab,
-    { title: string; subtitle: string; errorTitle: string }
-> = {
-    pesanan: {
-        title: 'Laporan Pesanan',
-        subtitle:
-            'Lihat jumlah pesanan, nilai pembelian, dan buku yang paling banyak dipesan.',
-        errorTitle: 'Laporan pesanan gagal dimuat',
-    },
-    tagihan: {
-        title: 'Laporan Tagihan',
-        subtitle:
-            'Lihat ringkasan saldo tagihan, pembayaran, dan jatuh tempo invoice usaha Anda.',
-        errorTitle: 'Laporan tagihan gagal dimuat',
-    },
-    pengingat: {
-        title: 'Laporan Pengingat',
-        subtitle:
-            'Lihat riwayat pengiriman pengingat tagihan dan status penanganannya.',
-        errorTitle: 'Laporan pengingat gagal dimuat',
-    },
-};
-
-export default function PartnerLaporan() {
+export default function PartnerLaporan({
+    order_summary,
+    billing_summary,
+    reminder_summary,
+}: Props) {
     const [tab, setTab] = useState<ReportTab>('pesanan');
-    const meta = REPORT_META[tab];
 
     return (
         <>
@@ -61,7 +50,6 @@ export default function PartnerLaporan() {
                 </p>
             </div>
 
-            {/* Tabs Card */}
             <div className="portal-card mt-5 flex flex-wrap items-center justify-between gap-3 p-3">
                 <div className="flex flex-wrap items-center gap-2">
                     {[
@@ -92,7 +80,7 @@ export default function PartnerLaporan() {
 
                 <button
                     type="button"
-                    onClick={() => toast.info('Memuat ulang laporan...')}
+                    onClick={() => router.reload()}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                     <RefreshCw className="size-3.5" />
@@ -100,33 +88,68 @@ export default function PartnerLaporan() {
                 </button>
             </div>
 
-            {/* Section Title */}
-            <div className="mt-6">
-                <h2 className="text-base font-bold text-slate-950">
-                    {meta.title}
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500">{meta.subtitle}</p>
-            </div>
-
-            {/* State Card matching User/laporan_*.png */}
-            <div className="portal-card mt-4 flex flex-col items-center justify-center px-6 py-16 text-center">
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
-                    <AlertTriangle className="size-5" />
+            {tab === 'pesanan' && (
+                <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                    <div className="portal-card p-5">
+                        <p className="text-xs text-slate-500">Total Pesanan</p>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-950">
+                            {order_summary.total_orders}
+                        </p>
+                    </div>
+                    <div className="portal-card p-5">
+                        <p className="text-xs text-slate-500">Total Buku Dipesan</p>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-950">
+                            {order_summary.total_items} item
+                        </p>
+                    </div>
+                    <div className="portal-card p-5">
+                        <p className="text-xs text-slate-500">Total Nilai Pembelian</p>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-950">
+                            {formatRupiah(order_summary.total_spend)}
+                        </p>
+                    </div>
                 </div>
-                <h3 className="mt-4 text-base font-bold text-slate-950">
-                    {meta.errorTitle}
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                    Anda tidak memiliki izin untuk mengakses resource ini.
-                </p>
-                <button
-                    type="button"
-                    onClick={() => toast.info('Mencoba memuat ulang laporan...')}
-                    className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                >
-                    Coba Lagi
-                </button>
-            </div>
+            )}
+
+            {tab === 'tagihan' && (
+                <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                    <div className="portal-card p-5">
+                        <p className="text-xs text-slate-500">Total Invoice</p>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-950">
+                            {billing_summary.total_invoices}
+                        </p>
+                    </div>
+                    <div className="portal-card p-5">
+                        <p className="text-xs text-slate-500">Total Tagihan Masuk</p>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-950">
+                            {formatRupiah(billing_summary.total_invoiced)}
+                        </p>
+                    </div>
+                    <div className="portal-card p-5">
+                        <p className="text-xs text-slate-500">Sisa Tagihan</p>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-950">
+                            {formatRupiah(billing_summary.total_outstanding)}
+                        </p>
+                    </div>
+                </div>
+            )}
+
+            {tab === 'pengingat' && (
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                    <div className="portal-card p-5">
+                        <p className="text-xs text-slate-500">Kasus Penanganan Aktif</p>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-950">
+                            {reminder_summary.active_cases}
+                        </p>
+                    </div>
+                    <div className="portal-card p-5">
+                        <p className="text-xs text-slate-500">Total Pengingat Terkirim</p>
+                        <p className="mt-2 text-2xl font-extrabold text-slate-950">
+                            {reminder_summary.total_reminders}
+                        </p>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

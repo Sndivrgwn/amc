@@ -1,15 +1,27 @@
-import { Head } from '@inertiajs/react';
-import {
-    AlertCircle,
-    Bell,
-    ChevronRight,
-    RefreshCw,
-} from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { AlertCircle, Bell, ChevronRight, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
-export default function PartnerPengingatTagihan() {
+type Props = {
+    cases: Array<{
+        id: string;
+        invoice_number: string;
+        status: string;
+        promise_date?: string | null;
+        notes?: string | null;
+    }>;
+    reminders: Array<{
+        id: number;
+        invoice_number: string;
+        channel: string;
+        message: string;
+        status: string;
+        sent_at: string;
+    }>;
+};
+
+export default function PartnerPengingatTagihan({ cases, reminders }: Props) {
     const [tab, setTab] = useState<'status' | 'riwayat'>('status');
 
     return (
@@ -19,9 +31,7 @@ export default function PartnerPengingatTagihan() {
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <span>Partner</span>
                 <ChevronRight className="size-3.5" />
-                <span className="font-semibold text-slate-900">
-                    Pengingat Tagihan
-                </span>
+                <span className="font-semibold text-slate-900">Pengingat Tagihan</span>
             </div>
 
             <div className="mt-4">
@@ -34,7 +44,6 @@ export default function PartnerPengingatTagihan() {
                 </p>
             </div>
 
-            {/* Tabs Card */}
             <div className="portal-card mt-5 flex flex-wrap items-center justify-between gap-3 p-3">
                 <div className="flex flex-wrap items-center gap-2">
                     <button
@@ -67,7 +76,7 @@ export default function PartnerPengingatTagihan() {
 
                 <button
                     type="button"
-                    onClick={() => toast.success('Data pengingat diperbarui')}
+                    onClick={() => router.reload()}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
                     <RefreshCw className="size-3.5" />
@@ -75,10 +84,9 @@ export default function PartnerPengingatTagihan() {
                 </button>
             </div>
 
-            {/* Empty States matching User/pengingat_tagihan_status.png & riwayat.png */}
-            <div className="portal-card mt-5 flex flex-col items-center justify-center px-6 py-16 text-center">
-                {tab === 'status' ? (
-                    <>
+            {tab === 'status' ? (
+                cases.length === 0 ? (
+                    <div className="portal-card mt-5 flex flex-col items-center justify-center px-6 py-16 text-center">
                         <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
                             <AlertCircle className="size-5" />
                         </div>
@@ -88,21 +96,45 @@ export default function PartnerPengingatTagihan() {
                         <p className="mt-1 text-xs text-slate-500">
                             Saat ini tidak ada penanganan tagihan aktif pada akun usaha Anda.
                         </p>
-                    </>
+                    </div>
                 ) : (
-                    <>
-                        <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-                            <Bell className="size-5" />
+                    <div className="mt-5 space-y-3">
+                        {cases.map((c) => (
+                            <div key={c.id} className="portal-card p-5 text-xs">
+                                <div className="flex items-center justify-between">
+                                    <span className="font-bold text-slate-900">{c.invoice_number}</span>
+                                    <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-semibold text-amber-700">{c.status}</span>
+                                </div>
+                                {c.notes && <p className="mt-2 text-slate-600">{c.notes}</p>}
+                            </div>
+                        ))}
+                    </div>
+                )
+            ) : reminders.length === 0 ? (
+                <div className="portal-card mt-5 flex flex-col items-center justify-center px-6 py-16 text-center">
+                    <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                        <Bell className="size-5" />
+                    </div>
+                    <h2 className="mt-4 text-base font-bold text-slate-950">
+                        Belum ada pengingat tagihan
+                    </h2>
+                    <p className="mt-1 max-w-sm text-xs text-slate-500">
+                        Pengingat yang dikirim melalui email, WhatsApp, SMS, atau saluran lain akan muncul di sini.
+                    </p>
+                </div>
+            ) : (
+                <div className="mt-5 space-y-3">
+                    {reminders.map((r) => (
+                        <div key={r.id} className="portal-card p-5 text-xs">
+                            <div className="flex items-center justify-between">
+                                <span className="font-bold text-slate-900">{r.invoice_number} · {r.channel}</span>
+                                <span className="text-slate-400">{r.sent_at}</span>
+                            </div>
+                            <p className="mt-2 text-slate-600">{r.message}</p>
                         </div>
-                        <h2 className="mt-4 text-base font-bold text-slate-950">
-                            Belum ada pengingat tagihan
-                        </h2>
-                        <p className="mt-1 max-w-sm text-xs text-slate-500">
-                            Pengingat yang dikirim melalui email, WhatsApp, SMS, atau saluran lain akan muncul di sini.
-                        </p>
-                    </>
-                )}
-            </div>
+                    ))}
+                </div>
+            )}
         </>
     );
 }

@@ -3,7 +3,6 @@ import {
     BarChart3,
     BookOpen,
     Boxes,
-    Building2,
     Download,
     FileText,
     KeyRound,
@@ -18,8 +17,23 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { WAREHOUSE_USER } from '@/data/mock-data';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+
+type SharedProps = {
+    auth?: {
+        user?: {
+            username?: string;
+            name?: string;
+            role_name?: string;
+            avatar_initial?: string;
+        } | null;
+    };
+    flash?: {
+        success?: string | null;
+        error?: string | null;
+    };
+};
 
 type WarehouseNavItem = {
     label: string;
@@ -121,11 +135,21 @@ const WAREHOUSE_SECTIONS: Array<{ title: string; items: WarehouseNavItem[] }> = 
 const ALL_WAREHOUSE_ITEMS = WAREHOUSE_SECTIONS.flatMap((s) => s.items);
 
 export default function WarehouseLayout({ children }: { children: ReactNode }) {
-    const { url } = usePage();
+    const { url, props } = usePage<SharedProps>();
+    const user = props.auth?.user;
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [query, setQuery] = useState('');
+
+    useEffect(() => {
+        if (props.flash?.success) {
+            toast.success(props.flash.success);
+        }
+        if (props.flash?.error) {
+            toast.error(props.flash.error);
+        }
+    }, [props.flash?.success, props.flash?.error]);
 
     const pathname = url.split('?')[0];
 
@@ -209,7 +233,6 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="flex min-h-screen bg-[#f8fafc] text-slate-900">
-            {/* Mobile Drawer Overlay */}
             {mobileOpen && (
                 <div
                     className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
@@ -217,7 +240,6 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                 />
             )}
 
-            {/* Mobile Sidebar */}
             <aside
                 className={cn(
                     'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200/80 bg-white transition-transform duration-200 lg:hidden',
@@ -259,7 +281,6 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                 </div>
             </aside>
 
-            {/* Desktop Sidebar */}
             <aside
                 className={cn(
                     'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200/80 bg-white transition-[width] duration-200 lg:flex',
@@ -319,7 +340,6 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                 )}
             </aside>
 
-            {/* Main Content */}
             <div className="flex min-w-0 flex-1 flex-col">
                 <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
                     <div className="flex items-center gap-3">
@@ -332,7 +352,6 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                             <Menu className="size-4.5" />
                         </button>
 
-                        {/* Search / Command Palette Trigger */}
                         <button
                             type="button"
                             onClick={() => setPaletteOpen(true)}
@@ -351,35 +370,27 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <Link
-                            href="/partner"
-                            prefetch="hover"
-                            className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] sm:inline-flex"
-                        >
-                            <Building2 className="size-3.5" />
-                            <span>Beralih ke Partner</span>
-                        </Link>
-
                         <div className="hidden text-right leading-tight sm:block">
                             <div className="text-xs font-semibold text-slate-900">
-                                {WAREHOUSE_USER.username}
+                                {user?.username ?? user?.name ?? 'Admin'}
                             </div>
                             <div className="text-[11px] text-slate-500">
-                                {WAREHOUSE_USER.roleLabel}
+                                {user?.role_name ?? 'Warehouse Admin'}
                             </div>
                         </div>
 
                         <div className="flex size-9 items-center justify-center rounded-full bg-[#e8f2ff] text-xs font-bold text-[#007bff]">
-                            {WAREHOUSE_USER.avatarInitial}
+                            {user?.avatar_initial ?? 'A'}
                         </div>
 
-                        <Link
-                            href="/login"
+                        <button
+                            type="button"
+                            onClick={() => router.post('/logout')}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                         >
                             <LogOut className="size-3.5" />
                             <span>Keluar</span>
-                        </Link>
+                        </button>
                     </div>
                 </header>
 
@@ -388,7 +399,6 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                 </main>
             </div>
 
-            {/* Command Palette Modal (Warehouse/cari_halaman.png) */}
             {paletteOpen && (
                 <div
                     className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/35 px-4 pt-16 backdrop-blur-[2px]"

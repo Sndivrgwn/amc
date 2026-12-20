@@ -1,8 +1,20 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { Boxes, ClipboardList, Wallet } from 'lucide-react';
-import { WAREHOUSE_USER } from '@/data/mock-data';
+import { formatRupiah } from '@/data/mock-data';
 
-export default function WarehouseBeranda() {
+type Props = {
+    stats: {
+        processing_orders: number;
+        waiting_payment: number;
+        low_stock: number;
+        active_order_value: number;
+    };
+};
+
+export default function WarehouseBeranda({ stats }: Props) {
+    const { props } = usePage<{ auth?: { user?: { username?: string; name?: string } | null } }>();
+    const username = props.auth?.user?.username ?? props.auth?.user?.name ?? 'Admin';
+
     return (
         <>
             <Head title="Beranda Admin" />
@@ -14,7 +26,7 @@ export default function WarehouseBeranda() {
                     Portal Admin
                 </p>
                 <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-[28px]">
-                    Selamat datang, {WAREHOUSE_USER.username}
+                    Selamat datang, {username}
                 </h1>
                 <p className="mt-1 text-sm text-slate-500">
                     Berikut ringkasan pekerjaan dan kondisi usaha yang dapat dilihat oleh akun Anda.
@@ -40,10 +52,10 @@ export default function WarehouseBeranda() {
                             </div>
                         </div>
                         <p className="mt-3 text-2xl font-extrabold text-slate-950">
-                            0
+                            {stats.processing_orders}
                         </p>
                         <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                            0 pesanan masih menunggu pembayaran.
+                            {stats.waiting_payment} pesanan masih menunggu pembayaran.
                         </p>
                     </div>
 
@@ -57,7 +69,7 @@ export default function WarehouseBeranda() {
                             </div>
                         </div>
                         <p className="mt-3 text-2xl font-extrabold text-slate-950">
-                            1
+                            {stats.low_stock}
                         </p>
                         <p className="mt-2 text-xs leading-relaxed text-slate-500">
                             Buku yang jumlah stoknya sudah mendekati batas minimum.
@@ -74,7 +86,7 @@ export default function WarehouseBeranda() {
                             </div>
                         </div>
                         <p className="mt-3 text-2xl font-extrabold text-slate-950">
-                            Rp 0
+                            {formatRupiah(stats.active_order_value)}
                         </p>
                         <p className="mt-2 text-xs leading-relaxed text-slate-500">
                             Jumlah nilai pesanan aktif yang sedang ditampilkan.

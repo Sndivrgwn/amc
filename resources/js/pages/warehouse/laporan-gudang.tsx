@@ -1,11 +1,30 @@
-import { Head } from '@inertiajs/react';
-import { AlertTriangle, ChevronRight, RefreshCw } from 'lucide-react';
+import { Head, router } from '@inertiajs/react';
+import { ChevronRight, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { formatRupiah } from '@/data/mock-data';
 
-export default function WarehouseLaporanGudang() {
-    const [fromDate, setFromDate] = useState('2026-12-01');
-    const [toDate, setToDate] = useState('2026-12-19');
+type Props = {
+    filters: { from: string; to: string };
+    summary: {
+        total_units: number;
+        reserved_units: number;
+        low_stock_count: number;
+        stock_value: number;
+        movement_count: number;
+    };
+};
+
+export default function WarehouseLaporanGudang({ filters, summary }: Props) {
+    const [fromDate, setFromDate] = useState(filters.from);
+    const [toDate, setToDate] = useState(filters.to);
+
+    const applyFilter = () => {
+        router.get(
+            '/warehouse/laporan-gudang',
+            { from: fromDate, to: toDate },
+            { preserveState: true },
+        );
+    };
 
     return (
         <>
@@ -14,9 +33,7 @@ export default function WarehouseLaporanGudang() {
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <span>Admin</span>
                 <ChevronRight className="size-3.5" />
-                <span className="font-semibold text-slate-900">
-                    Laporan Gudang
-                </span>
+                <span className="font-semibold text-slate-900">Laporan Gudang</span>
             </div>
 
             <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
@@ -34,7 +51,7 @@ export default function WarehouseLaporanGudang() {
 
                 <button
                     type="button"
-                    onClick={() => toast.info('Memperbarui laporan stok...')}
+                    onClick={() => router.reload()}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50"
                 >
                     <RefreshCw className="size-3.5" />
@@ -42,7 +59,6 @@ export default function WarehouseLaporanGudang() {
                 </button>
             </div>
 
-            {/* Filter Bar */}
             <div className="portal-card mt-5 p-5">
                 <div className="grid items-end gap-4 md:grid-cols-[1fr_1fr_auto_auto]">
                     <div>
@@ -69,17 +85,14 @@ export default function WarehouseLaporanGudang() {
                     </div>
                     <button
                         type="button"
-                        onClick={() => toast.success('Filter tanggal diterapkan')}
+                        onClick={applyFilter}
                         className="portal-btn-primary h-10 px-5 text-xs shadow-[0_4px_10px_rgba(0,123,255,0.22)]"
                     >
                         Terapkan
                     </button>
                     <button
                         type="button"
-                        onClick={() => {
-                            setFromDate('2026-12-01');
-                            setToDate('2026-12-19');
-                        }}
+                        onClick={() => router.get('/warehouse/laporan-gudang')}
                         className="h-10 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                         Reset
@@ -87,24 +100,37 @@ export default function WarehouseLaporanGudang() {
                 </div>
             </div>
 
-            {/* Result Card matching Warehouse/laporan_stok.png */}
-            <div className="portal-card mt-5 flex flex-col items-center justify-center px-6 py-16 text-center">
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
-                    <AlertTriangle className="size-5" />
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="portal-card p-5">
+                    <p className="text-xs text-slate-500">Total Unit Stok</p>
+                    <p className="mt-2 text-xl font-extrabold text-slate-950">
+                        {summary.total_units.toLocaleString('id-ID')}
+                    </p>
                 </div>
-                <h2 className="mt-4 text-base font-bold text-slate-950">
-                    Laporan stok gagal dimuat
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                    Jenis laporan ini tidak tersedia untuk partner.
-                </p>
-                <button
-                    type="button"
-                    onClick={() => toast.info('Mencoba memuat ulang...')}
-                    className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                    Coba lagi
-                </button>
+                <div className="portal-card p-5">
+                    <p className="text-xs text-slate-500">Stok untuk Pesanan</p>
+                    <p className="mt-2 text-xl font-extrabold text-slate-950">
+                        {summary.reserved_units.toLocaleString('id-ID')}
+                    </p>
+                </div>
+                <div className="portal-card p-5">
+                    <p className="text-xs text-slate-500">Buku Stok Menipis</p>
+                    <p className="mt-2 text-xl font-extrabold text-rose-600">
+                        {summary.low_stock_count}
+                    </p>
+                </div>
+                <div className="portal-card p-5">
+                    <p className="text-xs text-slate-500">Estimasi Nilai Stok</p>
+                    <p className="mt-2 text-xl font-extrabold text-slate-950">
+                        {formatRupiah(summary.stock_value)}
+                    </p>
+                </div>
+                <div className="portal-card p-5">
+                    <p className="text-xs text-slate-500">Aktivitas Movement</p>
+                    <p className="mt-2 text-xl font-extrabold text-slate-950">
+                        {summary.movement_count}
+                    </p>
+                </div>
             </div>
         </>
     );

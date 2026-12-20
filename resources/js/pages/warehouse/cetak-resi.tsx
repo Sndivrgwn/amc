@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import {
     Check,
     ChevronRight,
@@ -10,43 +10,54 @@ import {
     X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
-import { MOCK_SHIPPING_LABELS } from '@/data/mock-data';
 import { cn } from '@/lib/utils';
 
-type ShippingLabel = (typeof MOCK_SHIPPING_LABELS)[number];
+type ShipmentRow = {
+    id: string;
+    order_number: string;
+    partner: string;
+    sender_name: string;
+    sender_store: string;
+    recipient_name: string;
+    recipient_phone: string;
+    recipient_address: string;
+    order_date: string;
+    order_date_short: string;
+    source: string;
+    is_printed: boolean;
+    items: Array<{ title: string; qty: number }>;
+};
 
-export default function WarehouseCetakResi() {
+type Props = {
+    shipments: ShipmentRow[];
+};
+
+export default function WarehouseCetakResi({ shipments }: Props) {
     const [tab, setTab] = useState<'pending' | 'history'>('pending');
-    const [labels, setLabels] = useState<ShippingLabel[]>(MOCK_SHIPPING_LABELS);
     const [search, setSearch] = useState('');
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
-    const [previewLabel, setPreviewLabel] = useState<ShippingLabel | null>(null);
+    const [previewLabel, setPreviewLabel] = useState<ShipmentRow | null>(null);
 
     const visibleLabels = useMemo(() => {
         const q = search.trim().toLowerCase();
-        return labels.filter((l) => {
-            const matchTab = tab === 'pending' ? !l.printed : l.printed;
+        return shipments.filter((l) => {
+            const matchTab = tab === 'pending' ? !l.is_printed : l.is_printed;
             if (!matchTab) return false;
             if (!q) return true;
             return (
-                l.orderNumber.toLowerCase().includes(q) ||
+                l.order_number.toLowerCase().includes(q) ||
                 l.partner.toLowerCase().includes(q) ||
-                l.recipientName.toLowerCase().includes(q)
+                l.recipient_name.toLowerCase().includes(q)
             );
         });
-    }, [labels, tab, search]);
+    }, [shipments, tab, search]);
 
     const allChecked =
         visibleLabels.length > 0 &&
         visibleLabels.every((l) => selectedIds.includes(l.id));
 
     const toggleAll = () => {
-        if (allChecked) {
-            setSelectedIds([]);
-        } else {
-            setSelectedIds(visibleLabels.map((l) => l.id));
-        }
+        setSelectedIds(allChecked ? [] : visibleLabels.map((l) => l.id));
     };
 
     const toggleOne = (id: string) => {
@@ -56,11 +67,11 @@ export default function WarehouseCetakResi() {
     };
 
     const markPrinted = (id: string) => {
-        setLabels((prev) =>
-            prev.map((l) => (l.id === id ? { ...l, printed: true } : l)),
+        router.post(
+            `/warehouse/cetak-resi/${id}/mark-printed`,
+            {},
+            { preserveScroll: true },
         );
-        setSelectedIds((prev) => prev.filter((x) => x !== id));
-        toast.success('Resi ditandai sudah dicetak dan dipindahkan ke Histori');
     };
 
     return (
@@ -82,7 +93,6 @@ export default function WarehouseCetakResi() {
                 </p>
             </div>
 
-            {/* Tabs */}
             <div className="mt-5 flex items-center gap-2.5">
                 <button
                     type="button"
@@ -118,9 +128,7 @@ export default function WarehouseCetakResi() {
                 </button>
             </div>
 
-            {/* Main List Card */}
             <div className="portal-card mt-5 p-5">
-                {/* Search Row */}
                 <div className="flex flex-col gap-2.5 sm:flex-row">
                     <div className="relative flex-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400" />
@@ -132,22 +140,15 @@ export default function WarehouseCetakResi() {
                             className="h-10 w-full rounded-xl border border-slate-200 bg-white pr-3.5 pl-10 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
                         />
                     </div>
-                    <button
-                        type="button"
-                        className="h-10 rounded-xl border border-slate-200 bg-white px-5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                        Cari
-                    </button>
                 </div>
 
-                {/* Select All Row */}
                 <div className="mt-4 flex flex-wrap items-center gap-3 border-b border-slate-100 pb-3.5">
                     <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-900">
                         <input
                             type="checkbox"
                             checked={allChecked}
                             onChange={toggleAll}
-                            className="size-4 rounded border-slate-300 text-[#007bff] focus:ring-[#007bff]"
+                            className="size-4 rounded border-slate-300 text-[#007bff]"
                         />
                         <span>Pilih Semua</span>
                     </label>
@@ -158,11 +159,6 @@ export default function WarehouseCetakResi() {
                     </span>
                 </div>
 
-                <p className="mt-2.5 text-[11px] text-slate-400">
-                    Pilih Semua mencakup seluruh hasil pencarian pada tab ini, termasuk halaman lainnya.
-                </p>
-
-                {/* Label Rows */}
                 <div className="mt-4 space-y-3">
                     {visibleLabels.length === 0 ? (
                         <div className="rounded-xl border border-slate-100 bg-slate-50/50 py-12 text-center text-xs text-slate-500">
@@ -179,21 +175,21 @@ export default function WarehouseCetakResi() {
                                         type="checkbox"
                                         checked={selectedIds.includes(item.id)}
                                         onChange={() => toggleOne(item.id)}
-                                        className="mt-1 size-4 rounded border-slate-300 text-[#007bff] focus:ring-[#007bff]"
+                                        className="mt-1 size-4 rounded border-slate-300 text-[#007bff]"
                                     />
                                     <div>
                                         <p className="text-sm font-bold text-slate-950">
-                                            {item.orderNumber}
+                                            {item.order_number}
                                         </p>
                                         <p className="mt-0.5 text-xs font-medium text-slate-700">
                                             Partner: {item.partner}
                                         </p>
                                         <p className="mt-0.5 text-xs text-slate-500">
-                                            Penerima: {item.recipientName} ·{' '}
-                                            {item.recipientPhone}
+                                            Penerima: {item.recipient_name} ·{' '}
+                                            {item.recipient_phone}
                                         </p>
                                         <p className="mt-0.5 text-[11px] text-slate-400">
-                                            Pesanan: {item.orderDate} · {item.source}
+                                            Pesanan: {item.order_date} · {item.source}
                                         </p>
                                     </div>
                                 </div>
@@ -209,18 +205,13 @@ export default function WarehouseCetakResi() {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => {
-                                            setPreviewLabel(item);
-                                            toast.info(
-                                                `Menyiapkan cetak resi ${item.orderNumber}`,
-                                            );
-                                        }}
+                                        onClick={() => setPreviewLabel(item)}
                                         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                                     >
                                         <Printer className="size-3.5" />
                                         <span>Cetak Resi</span>
                                     </button>
-                                    {!item.printed && (
+                                    {!item.is_printed && (
                                         <button
                                             type="button"
                                             onClick={() => markPrinted(item.id)}
@@ -239,7 +230,7 @@ export default function WarehouseCetakResi() {
                 <div className="mt-5 flex justify-end">
                     <button
                         type="button"
-                        onClick={() => toast.success('Daftar resi disegarkan')}
+                        onClick={() => router.reload()}
                         className="text-xs font-semibold text-slate-700 hover:text-[#007bff]"
                     >
                         Segarkan daftar
@@ -247,7 +238,6 @@ export default function WarehouseCetakResi() {
                 </div>
             </div>
 
-            {/* Shipping Label Preview Modal (Warehouse/lihat_resi.png) */}
             {previewLabel && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
@@ -280,14 +270,13 @@ export default function WarehouseCetakResi() {
                             </div>
                         </div>
 
-                        {/* Exact Label Card from Warehouse/lihat_resi.png */}
                         <div className="overflow-hidden rounded-xl border border-slate-400 bg-white">
                             <div className="flex items-center justify-between border-b border-slate-200 bg-[#eff6ff] px-4 py-2.5">
                                 <span className="text-xs font-extrabold tracking-wide text-slate-950 uppercase">
                                     LABEL PENGIRIMAN
                                 </span>
                                 <span className="text-xs font-bold text-slate-800">
-                                    {previewLabel.orderNumber}
+                                    {previewLabel.order_number}
                                 </span>
                             </div>
 
@@ -297,13 +286,13 @@ export default function WarehouseCetakResi() {
                                         Penerima
                                     </p>
                                     <p className="mt-1 text-sm font-extrabold text-slate-950">
-                                        {previewLabel.recipientName}
+                                        {previewLabel.recipient_name}
                                     </p>
                                     <p className="text-xs text-slate-700">
-                                        {previewLabel.recipientPhone}
+                                        {previewLabel.recipient_phone}
                                     </p>
                                     <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                                        {previewLabel.recipientAddress}
+                                        {previewLabel.recipient_address}
                                     </p>
                                 </div>
 
@@ -312,10 +301,10 @@ export default function WarehouseCetakResi() {
                                         Pengirim
                                     </p>
                                     <p className="mt-1 text-sm font-extrabold text-slate-950">
-                                        {previewLabel.senderName}
+                                        {previewLabel.sender_name}
                                     </p>
                                     <p className="text-xs text-slate-700">
-                                        {previewLabel.senderStore}
+                                        {previewLabel.sender_store}
                                     </p>
                                 </div>
 
@@ -341,7 +330,7 @@ export default function WarehouseCetakResi() {
 
                             <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2 text-[10px] text-slate-500">
                                 <span>
-                                    Tanggal pesanan: {previewLabel.orderDateShort}
+                                    Tanggal pesanan: {previewLabel.order_date_short}
                                 </span>
                                 <span>
                                     Label internal · bukan nomor AWB ekspedisi

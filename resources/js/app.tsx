@@ -1,7 +1,6 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { CartProvider } from '@/contexts/cart-context';
 import AppLayout from '@/layouts/app-layout';
 import PartnerLayout from '@/layouts/partner-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -30,10 +29,8 @@ void createInertiaApp({
     withApp(app) {
         return (
             <TooltipProvider delayDuration={0}>
-                <CartProvider>
-                    {app}
-                    <Toaster position="top-right" richColors />
-                </CartProvider>
+                {app}
+                <Toaster position="top-right" richColors />
             </TooltipProvider>
         );
     },

@@ -1,8 +1,19 @@
 import { Head } from '@inertiajs/react';
 import { ChevronRight, Clock, CreditCard, DollarSign, Wallet } from 'lucide-react';
-import { formatRupiah, PARTNER_PROFILE } from '@/data/mock-data';
+import { formatRupiah } from '@/data/mock-data';
 
-export default function PartnerKredit() {
+type Props = {
+    credit: {
+        credit_limit: number;
+        used_amount: number;
+        reserved_amount: number;
+        available_amount: number;
+        usage_percent: number;
+        status: string;
+    };
+};
+
+export default function PartnerKredit({ credit }: Props) {
     return (
         <>
             <Head title="Credit Partner" />
@@ -25,7 +36,6 @@ export default function PartnerKredit() {
                 </p>
             </div>
 
-            {/* 4 Credit Cards */}
             <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="portal-card p-5">
                     <div className="flex size-10 items-center justify-center rounded-xl bg-[#eff6ff] text-[#007bff]">
@@ -35,7 +45,7 @@ export default function PartnerKredit() {
                         Batas Kredit
                     </p>
                     <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-                        {formatRupiah(PARTNER_PROFILE.creditLimit)}
+                        {formatRupiah(credit.credit_limit)}
                     </p>
                 </div>
 
@@ -47,7 +57,7 @@ export default function PartnerKredit() {
                         Kredit Terpakai
                     </p>
                     <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-                        {formatRupiah(PARTNER_PROFILE.creditUsed)}
+                        {formatRupiah(credit.used_amount)}
                     </p>
                 </div>
 
@@ -59,7 +69,7 @@ export default function PartnerKredit() {
                         Kredit Ditahan
                     </p>
                     <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-                        {formatRupiah(PARTNER_PROFILE.creditHeld)}
+                        {formatRupiah(credit.reserved_amount)}
                     </p>
                 </div>
 
@@ -71,12 +81,11 @@ export default function PartnerKredit() {
                         Sisa Kredit
                     </p>
                     <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-                        {formatRupiah(PARTNER_PROFILE.creditAvailable)}
+                        {formatRupiah(credit.available_amount)}
                     </p>
                 </div>
             </div>
 
-            {/* Pemakaian Kredit Detailed Card */}
             <div className="portal-card mt-5 p-6">
                 <div className="flex items-start justify-between gap-4">
                     <div>
@@ -88,7 +97,7 @@ export default function PartnerKredit() {
                         </p>
                     </div>
                     <span className="text-lg font-extrabold text-slate-950">
-                        {PARTNER_PROFILE.creditPercent}%
+                        {credit.usage_percent}%
                     </span>
                 </div>
 
@@ -96,7 +105,7 @@ export default function PartnerKredit() {
                     <div
                         className="h-full rounded-full bg-[#007bff]"
                         style={{
-                            width: `${Math.max(1.5, PARTNER_PROFILE.creditPercent)}%`,
+                            width: `${Math.min(100, Math.max(1.5, credit.usage_percent))}%`,
                         }}
                     />
                 </div>
@@ -107,7 +116,7 @@ export default function PartnerKredit() {
                             Kredit yang Digunakan
                         </p>
                         <p className="mt-1.5 text-base font-bold text-slate-950">
-                            {formatRupiah(PARTNER_PROFILE.creditUsed)}
+                            {formatRupiah(credit.used_amount)}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
@@ -115,7 +124,7 @@ export default function PartnerKredit() {
                             Sisa Tersedia
                         </p>
                         <p className="mt-1.5 text-base font-bold text-slate-950">
-                            {formatRupiah(PARTNER_PROFILE.creditAvailable)}
+                            {formatRupiah(credit.available_amount)}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
@@ -123,7 +132,7 @@ export default function PartnerKredit() {
                             Status
                         </p>
                         <p className="mt-1.5 text-base font-bold text-slate-950">
-                            Aktif
+                            {credit.status}
                         </p>
                     </div>
                 </div>

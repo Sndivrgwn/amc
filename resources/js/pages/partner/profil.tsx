@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import {
     Building2,
     ChevronRight,
@@ -15,66 +15,84 @@ import {
 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import { toast } from 'sonner';
-import { PARTNER_PROFILE } from '@/data/mock-data';
 
-export default function PartnerProfil() {
+type Props = {
+    account: {
+        full_name: string;
+        phone: string;
+        email: string;
+    };
+    business: {
+        business_name: string;
+        business_phone: string;
+        pic_name: string;
+        pic_phone: string;
+        city: string;
+        province: string;
+        address: string;
+        notes: string;
+        status: string;
+    };
+};
+
+export default function PartnerProfil({ account, business }: Props) {
     const [accountModalOpen, setAccountModalOpen] = useState(false);
     const [businessModalOpen, setBusinessModalOpen] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
-    const [accountForm, setAccountForm] = useState({
-        fullName: PARTNER_PROFILE.username,
-        phone: '',
+    const accountForm = useForm({
+        full_name: account.full_name,
+        phone: account.phone,
     });
 
-    const [businessForm, setBusinessForm] = useState({
-        businessName: PARTNER_PROFILE.businessName,
-        businessPhone: '',
-        picName: PARTNER_PROFILE.picName,
-        picPhone: '',
-        city: '',
-        province: '',
-        address: '',
-        notes: '',
+    const businessForm = useForm({
+        business_name: business.business_name,
+        business_phone: business.business_phone,
+        pic_name: business.pic_name,
+        pic_phone: business.pic_phone,
+        city: business.city,
+        province: business.province,
+        address: business.address,
+        notes: business.notes,
     });
 
-    const [passwordForm, setPasswordForm] = useState({
-        current: '',
-        next: '',
-        confirm: '',
+    const passwordForm = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
     });
 
     const handleSaveAccount = (e: FormEvent) => {
         e.preventDefault();
-        setAccountModalOpen(false);
-        toast.success('Profil akun berhasil diperbarui');
+        accountForm.patch('/partner/profil/akun', {
+            onSuccess: () => setAccountModalOpen(false),
+        });
     };
 
     const handleSaveBusiness = (e: FormEvent) => {
         e.preventDefault();
-        setBusinessModalOpen(false);
-        toast.success('Data usaha berhasil diperbarui');
+        businessForm.patch('/partner/profil/usaha', {
+            onSuccess: () => setBusinessModalOpen(false),
+        });
     };
 
     const handleChangePassword = (e: FormEvent) => {
         e.preventDefault();
-        setPasswordForm({ current: '', next: '', confirm: '' });
-        toast.success('Password akun berhasil diperbarui');
+        passwordForm.put('/partner/profil/password', {
+            onSuccess: () => passwordForm.reset(),
+        });
     };
 
     return (
         <>
             <Head title="Profil Usaha" />
 
-            {/* Breadcrumb */}
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <span>Partner</span>
                 <ChevronRight className="size-3.5" />
                 <span className="font-semibold text-slate-900">Profil Usaha</span>
             </div>
 
-            {/* Header */}
             <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p className="text-[11px] font-bold tracking-wider text-[#007bff] uppercase">
@@ -105,7 +123,6 @@ export default function PartnerProfil() {
                 </div>
             </div>
 
-            {/* Profil Akun Card */}
             <div className="portal-card mt-6 p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
@@ -130,13 +147,13 @@ export default function PartnerProfil() {
                     <div>
                         <p className="text-xs text-slate-400">Nama Lengkap</p>
                         <p className="mt-1 text-sm font-semibold text-slate-900">
-                            {accountForm.fullName || PARTNER_PROFILE.username}
+                            {account.full_name}
                         </p>
                     </div>
                     <div>
                         <p className="text-xs text-slate-400">Telepon Akun</p>
                         <p className="mt-1 text-sm font-semibold text-slate-900">
-                            {accountForm.phone || 'Belum tersedia'}
+                            {account.phone || 'Belum tersedia'}
                         </p>
                     </div>
                     <div>
@@ -144,13 +161,12 @@ export default function PartnerProfil() {
                             Email Login (tidak dapat diubah di sini)
                         </p>
                         <p className="mt-1 text-sm font-semibold text-slate-900">
-                            {PARTNER_PROFILE.email}
+                            {account.email}
                         </p>
                     </div>
                 </div>
             </div>
 
-            {/* Data Usaha Header */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 className="text-base font-bold text-slate-950">
@@ -170,7 +186,6 @@ export default function PartnerProfil() {
                 </button>
             </div>
 
-            {/* Data Usaha Card */}
             <div className="portal-card mt-3 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3.5">
@@ -182,12 +197,12 @@ export default function PartnerProfil() {
                                 Profile Partner
                             </p>
                             <h3 className="text-base font-bold text-slate-950">
-                                {businessForm.businessName}
+                                {business.business_name}
                             </h3>
                         </div>
                     </div>
                     <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
-                        {PARTNER_PROFILE.status}
+                        {business.status}
                     </span>
                 </div>
 
@@ -198,7 +213,7 @@ export default function PartnerProfil() {
                             <span>PIC</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-900">
-                            {businessForm.picName || 'Belum tersedia'}
+                            {business.pic_name || 'Belum tersedia'}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -207,7 +222,7 @@ export default function PartnerProfil() {
                             <span>Telepon PIC</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {businessForm.picPhone || 'Belum tersedia'}
+                            {business.pic_phone || 'Belum tersedia'}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -216,7 +231,7 @@ export default function PartnerProfil() {
                             <span>Telepon Usaha</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {businessForm.businessPhone || 'Belum tersedia'}
+                            {business.business_phone || 'Belum tersedia'}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -225,7 +240,7 @@ export default function PartnerProfil() {
                             <span>Email Akun</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-900">
-                            {PARTNER_PROFILE.email}
+                            {account.email}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -234,8 +249,8 @@ export default function PartnerProfil() {
                             <span>Kota dan Provinsi</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {businessForm.city || businessForm.province
-                                ? `${businessForm.city}${businessForm.city && businessForm.province ? ', ' : ''}${businessForm.province}`
+                            {business.city || business.province
+                                ? `${business.city}${business.city && business.province ? ', ' : ''}${business.province}`
                                 : 'Belum tersedia'}
                         </p>
                     </div>
@@ -245,7 +260,7 @@ export default function PartnerProfil() {
                             <span>Alamat Usaha</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {businessForm.address || 'Belum tersedia'}
+                            {business.address || 'Belum tersedia'}
                         </p>
                     </div>
                     <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
@@ -254,13 +269,12 @@ export default function PartnerProfil() {
                             <span>Catatan</span>
                         </div>
                         <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                            {businessForm.notes || 'Belum tersedia'}
+                            {business.notes || 'Belum tersedia'}
                         </p>
                     </div>
                 </div>
             </div>
 
-            {/* Keamanan Akun */}
             <div className="portal-card mt-6 p-6">
                 <div className="flex items-center gap-3.5">
                     <div className="flex size-10 items-center justify-center rounded-xl bg-[#eff6ff] text-[#007bff]">
@@ -283,15 +297,17 @@ export default function PartnerProfil() {
                         </label>
                         <input
                             type={showPassword ? 'text' : 'password'}
-                            value={passwordForm.current}
+                            value={passwordForm.data.current_password}
                             onChange={(e) =>
-                                setPasswordForm((p) => ({
-                                    ...p,
-                                    current: e.target.value,
-                                }))
+                                passwordForm.setData('current_password', e.target.value)
                             }
-                            className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                            className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                         />
+                        {passwordForm.errors.current_password && (
+                            <p className="mt-1 text-xs text-rose-600">
+                                {passwordForm.errors.current_password}
+                            </p>
+                        )}
                     </div>
                     <div>
                         <label className="block text-xs font-semibold text-slate-800">
@@ -299,15 +315,17 @@ export default function PartnerProfil() {
                         </label>
                         <input
                             type={showPassword ? 'text' : 'password'}
-                            value={passwordForm.next}
+                            value={passwordForm.data.password}
                             onChange={(e) =>
-                                setPasswordForm((p) => ({
-                                    ...p,
-                                    next: e.target.value,
-                                }))
+                                passwordForm.setData('password', e.target.value)
                             }
-                            className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                            className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                         />
+                        {passwordForm.errors.password && (
+                            <p className="mt-1 text-xs text-rose-600">
+                                {passwordForm.errors.password}
+                            </p>
+                        )}
                     </div>
                     <div>
                         <label className="block text-xs font-semibold text-slate-800">
@@ -315,14 +333,14 @@ export default function PartnerProfil() {
                         </label>
                         <input
                             type={showPassword ? 'text' : 'password'}
-                            value={passwordForm.confirm}
+                            value={passwordForm.data.password_confirmation}
                             onChange={(e) =>
-                                setPasswordForm((p) => ({
-                                    ...p,
-                                    confirm: e.target.value,
-                                }))
+                                passwordForm.setData(
+                                    'password_confirmation',
+                                    e.target.value,
+                                )
                             }
-                            className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                            className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                         />
                     </div>
 
@@ -347,14 +365,14 @@ export default function PartnerProfil() {
 
                     <button
                         type="submit"
-                        className="portal-btn-primary px-5 py-2.5 text-xs shadow-[0_4px_12px_rgba(0,123,255,0.25)]"
+                        disabled={passwordForm.processing}
+                        className="portal-btn-primary px-5 py-2.5 text-xs shadow-[0_4px_12px_rgba(0,123,255,0.25)] disabled:opacity-60"
                     >
-                        Ganti Password
+                        {passwordForm.processing ? 'Menyimpan...' : 'Ganti Password'}
                     </button>
                 </form>
             </div>
 
-            {/* Edit Profil Akun Modal (User/edit_profil_akun.png) */}
             {accountModalOpen && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
@@ -389,15 +407,17 @@ export default function PartnerProfil() {
                                 </label>
                                 <input
                                     type="text"
-                                    value={accountForm.fullName}
+                                    value={accountForm.data.full_name}
                                     onChange={(e) =>
-                                        setAccountForm((p) => ({
-                                            ...p,
-                                            fullName: e.target.value,
-                                        }))
+                                        accountForm.setData('full_name', e.target.value)
                                     }
                                     className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                 />
+                                {accountForm.errors.full_name && (
+                                    <p className="mt-1 text-xs text-rose-600">
+                                        {accountForm.errors.full_name}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label className="block text-xs font-semibold text-slate-800">
@@ -405,18 +425,20 @@ export default function PartnerProfil() {
                                 </label>
                                 <input
                                     type="text"
-                                    value={accountForm.phone}
+                                    value={accountForm.data.phone}
                                     onChange={(e) =>
-                                        setAccountForm((p) => ({
-                                            ...p,
-                                            phone: e.target.value,
-                                        }))
+                                        accountForm.setData('phone', e.target.value)
                                     }
                                     className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                 />
+                                {accountForm.errors.phone && (
+                                    <p className="mt-1 text-xs text-rose-600">
+                                        {accountForm.errors.phone}
+                                    </p>
+                                )}
                             </div>
                             <p className="text-xs text-slate-500">
-                                Email login: {PARTNER_PROFILE.email}
+                                Email login: {account.email}
                             </p>
 
                             <div className="flex justify-end gap-2.5 pt-2">
@@ -429,7 +451,8 @@ export default function PartnerProfil() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="portal-btn-primary px-4 py-2 text-xs"
+                                    disabled={accountForm.processing}
+                                    className="portal-btn-primary px-4 py-2 text-xs disabled:opacity-60"
                                 >
                                     Simpan Profil
                                 </button>
@@ -439,7 +462,6 @@ export default function PartnerProfil() {
                 </div>
             )}
 
-            {/* Edit Data Usaha Modal (User/edit_data_usaha.png) */}
             {businessModalOpen && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
@@ -475,12 +497,9 @@ export default function PartnerProfil() {
                                     </label>
                                     <input
                                         type="text"
-                                        value={businessForm.businessName}
+                                        value={businessForm.data.business_name}
                                         onChange={(e) =>
-                                            setBusinessForm((p) => ({
-                                                ...p,
-                                                businessName: e.target.value,
-                                            }))
+                                            businessForm.setData('business_name', e.target.value)
                                         }
                                         className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                     />
@@ -491,12 +510,9 @@ export default function PartnerProfil() {
                                     </label>
                                     <input
                                         type="text"
-                                        value={businessForm.businessPhone}
+                                        value={businessForm.data.business_phone}
                                         onChange={(e) =>
-                                            setBusinessForm((p) => ({
-                                                ...p,
-                                                businessPhone: e.target.value,
-                                            }))
+                                            businessForm.setData('business_phone', e.target.value)
                                         }
                                         className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                     />
@@ -507,12 +523,9 @@ export default function PartnerProfil() {
                                     </label>
                                     <input
                                         type="text"
-                                        value={businessForm.picName}
+                                        value={businessForm.data.pic_name}
                                         onChange={(e) =>
-                                            setBusinessForm((p) => ({
-                                                ...p,
-                                                picName: e.target.value,
-                                            }))
+                                            businessForm.setData('pic_name', e.target.value)
                                         }
                                         className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                     />
@@ -523,12 +536,9 @@ export default function PartnerProfil() {
                                     </label>
                                     <input
                                         type="text"
-                                        value={businessForm.picPhone}
+                                        value={businessForm.data.pic_phone}
                                         onChange={(e) =>
-                                            setBusinessForm((p) => ({
-                                                ...p,
-                                                picPhone: e.target.value,
-                                            }))
+                                            businessForm.setData('pic_phone', e.target.value)
                                         }
                                         className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                     />
@@ -539,12 +549,9 @@ export default function PartnerProfil() {
                                     </label>
                                     <input
                                         type="text"
-                                        value={businessForm.city}
+                                        value={businessForm.data.city}
                                         onChange={(e) =>
-                                            setBusinessForm((p) => ({
-                                                ...p,
-                                                city: e.target.value,
-                                            }))
+                                            businessForm.setData('city', e.target.value)
                                         }
                                         className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                     />
@@ -555,12 +562,9 @@ export default function PartnerProfil() {
                                     </label>
                                     <input
                                         type="text"
-                                        value={businessForm.province}
+                                        value={businessForm.data.province}
                                         onChange={(e) =>
-                                            setBusinessForm((p) => ({
-                                                ...p,
-                                                province: e.target.value,
-                                            }))
+                                            businessForm.setData('province', e.target.value)
                                         }
                                         className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                     />
@@ -573,12 +577,9 @@ export default function PartnerProfil() {
                                 </label>
                                 <textarea
                                     rows={3}
-                                    value={businessForm.address}
+                                    value={businessForm.data.address}
                                     onChange={(e) =>
-                                        setBusinessForm((p) => ({
-                                            ...p,
-                                            address: e.target.value,
-                                        }))
+                                        businessForm.setData('address', e.target.value)
                                     }
                                     className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-[#007bff] focus:outline-none"
                                 />
@@ -590,12 +591,9 @@ export default function PartnerProfil() {
                                 </label>
                                 <textarea
                                     rows={2}
-                                    value={businessForm.notes}
+                                    value={businessForm.data.notes}
                                     onChange={(e) =>
-                                        setBusinessForm((p) => ({
-                                            ...p,
-                                            notes: e.target.value,
-                                        }))
+                                        businessForm.setData('notes', e.target.value)
                                     }
                                     className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-[#007bff] focus:outline-none"
                                 />
@@ -611,7 +609,8 @@ export default function PartnerProfil() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="portal-btn-primary px-4 py-2 text-xs"
+                                    disabled={businessForm.processing}
+                                    className="portal-btn-primary px-4 py-2 text-xs disabled:opacity-60"
                                 >
                                     Simpan Perubahan
                                 </button>

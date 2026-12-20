@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import {
     BarChart3,
     Bell,
@@ -12,17 +12,31 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     Percent,
-    Receipt,
     ShoppingBag,
     ShoppingCart,
     Wallet,
     X,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
-import { useCart } from '@/contexts/cart-context';
-import { PARTNER_PROFILE } from '@/data/mock-data';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+
+type SharedProps = {
+    auth?: {
+        user?: {
+            username?: string;
+            name?: string;
+            role_name?: string;
+            avatar_initial?: string;
+        } | null;
+    };
+    cartCount?: number;
+    flash?: {
+        success?: string | null;
+        error?: string | null;
+    };
+};
 
 type NavItem = {
     label: string;
@@ -46,10 +60,22 @@ const PARTNER_NAV: NavItem[] = [
 ];
 
 export default function PartnerLayout({ children }: { children: ReactNode }) {
-    const { url } = usePage();
-    const { totalQty } = useCart();
+    const page = usePage<SharedProps>();
+    const { url, props } = page;
+    const user = props.auth?.user;
+    const totalQty = props.cartCount ?? 0;
+
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+
+    useEffect(() => {
+        if (props.flash?.success) {
+            toast.success(props.flash.success);
+        }
+        if (props.flash?.error) {
+            toast.error(props.flash.error);
+        }
+    }, [props.flash?.success, props.flash?.error]);
 
     const pathname = url.split('?')[0];
 
@@ -58,6 +84,10 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
             return pathname === item.href || pathname.startsWith(`${item.href}/`);
         }
         return pathname === item.href;
+    };
+
+    const handleLogout = () => {
+        router.post('/logout');
     };
 
     const renderNav = (compact: boolean) => (
@@ -109,7 +139,6 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="flex min-h-screen bg-[#f8fafc] text-slate-900">
-            {/* Mobile Drawer Overlay */}
             {mobileOpen && (
                 <div
                     className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
@@ -117,7 +146,6 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                 />
             )}
 
-            {/* Mobile Sidebar */}
             <aside
                 className={cn(
                     'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200/80 bg-white transition-transform duration-200 lg:hidden',
@@ -159,7 +187,6 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                 </div>
             </aside>
 
-            {/* Desktop Sidebar */}
             <aside
                 className={cn(
                     'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200/80 bg-white transition-[width] duration-200 lg:flex',
@@ -219,7 +246,6 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                 )}
             </aside>
 
-            {/* Main Area */}
             <div className="flex min-w-0 flex-1 flex-col">
                 <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
                     <div className="flex items-center gap-3">
@@ -242,35 +268,27 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <Link
-                            href="/warehouse"
-                            prefetch="hover"
-                            className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] sm:inline-flex"
-                        >
-                            <Receipt className="size-3.5" />
-                            <span>Beralih ke Warehouse</span>
-                        </Link>
-
                         <div className="hidden text-right leading-tight sm:block">
                             <div className="text-xs font-semibold text-slate-900">
-                                {PARTNER_PROFILE.username}
+                                {user?.username ?? user?.name ?? 'Partner'}
                             </div>
                             <div className="text-[11px] text-slate-500">
-                                {PARTNER_PROFILE.roleLabel}
+                                {user?.role_name ?? 'Pengguna'}
                             </div>
                         </div>
 
                         <div className="flex size-9 items-center justify-center rounded-full bg-[#e8f2ff] text-xs font-bold text-[#007bff]">
-                            {PARTNER_PROFILE.avatarInitial}
+                            {user?.avatar_initial ?? 'P'}
                         </div>
 
-                        <Link
-                            href="/login"
+                        <button
+                            type="button"
+                            onClick={handleLogout}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                         >
                             <LogOut className="size-3.5" />
                             <span>Keluar</span>
-                        </Link>
+                        </button>
                     </div>
                 </header>
 

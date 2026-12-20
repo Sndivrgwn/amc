@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ChevronRight,
     Image as ImageIcon,
@@ -10,154 +10,152 @@ import {
     X,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
-import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
 import { BookCover } from '@/components/portal/book-cover';
-import type { BookItem } from '@/data/mock-data';
-import { formatRupiah, MOCK_BOOKS } from '@/data/mock-data';
+import { formatRupiah } from '@/data/mock-data';
 import { cn } from '@/lib/utils';
+
+type AdminBookRow = {
+    id: string;
+    title: string;
+    subtitle: string;
+    sku: string;
+    isbn: string;
+    category: string;
+    publisher: string;
+    author: string;
+    price: number;
+    discount_price: number | null;
+    cover_type: string;
+    language: string;
+    page_count: number | null;
+    weight_gram: number | null;
+    publish_year: number | null;
+    description: string;
+    stock: number | null;
+    status: string;
+    created_at: string;
+    images: Array<{
+        id: number;
+        file_url: string;
+        alt_text: string;
+        is_primary: boolean;
+    }>;
+};
+
+type Props = {
+    books: {
+        data: AdminBookRow[];
+        current_page: number;
+        last_page: number;
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
+    filters: {
+        search: string;
+        status: string;
+    };
+};
 
 type PanelMode =
     | { type: 'none' }
     | { type: 'create' }
-    | { type: 'edit'; book: BookItem }
-    | { type: 'images'; book: BookItem };
+    | { type: 'edit'; book: AdminBookRow }
+    | { type: 'images'; book: AdminBookRow };
 
-export default function WarehouseDaftarBuku() {
-    const [books, setBooks] = useState<BookItem[]>(MOCK_BOOKS);
-    const [search, setSearch] = useState('');
-    const [statusFilter, setStatusFilter] = useState('Semua');
+export default function WarehouseDaftarBuku({ books, filters }: Props) {
+    const [search, setSearch] = useState(filters.search ?? '');
+    const [statusFilter, setStatusFilter] = useState(filters.status ?? 'Semua');
     const [panel, setPanel] = useState<PanelMode>({ type: 'none' });
 
-    // Form fields for create / edit
-    const [formTitle, setFormTitle] = useState('');
-    const [formSku, setFormSku] = useState('');
-    const [formSubtitle, setFormSubtitle] = useState('');
-    const [formIsbn, setFormIsbn] = useState('');
-    const [formCategory, setFormCategory] = useState('');
-    const [formPublisher, setFormPublisher] = useState('');
-    const [formPrice, setFormPrice] = useState('0');
-    const [formDiscount, setFormDiscount] = useState('');
-    const [formCoverType, setFormCoverType] = useState('Paperback');
-    const [formLanguage, setFormLanguage] = useState('Indonesia');
-    const [formPages, setFormPages] = useState('');
-    const [formWeight, setFormWeight] = useState('');
-    const [formYear, setFormYear] = useState('');
-    const [formStatus, setFormStatus] = useState<'Active' | 'Inactive'>('Active');
-    const [formDesc, setFormDesc] = useState('');
+    const bookForm = useForm({
+        title: '',
+        subtitle: '',
+        sku: '',
+        isbn: '',
+        category_name: '',
+        publisher_name: '',
+        price: '0',
+        discount_price: '',
+        cover_type: 'paperback',
+        language: 'Indonesia',
+        page_count: '',
+        weight_gram: '',
+        publish_year: '',
+        status: 'active',
+        description: '',
+    });
 
-    // Image manager state
-    const [altText, setAltText] = useState('');
-    const [isPrimary, setIsPrimary] = useState(false);
+    const imageForm = useForm<{
+        image: File | null;
+        alt_text: string;
+        is_primary: boolean;
+    }>({
+        image: null,
+        alt_text: '',
+        is_primary: false,
+    });
+
+    const applyFilters = (nextSearch: string, nextStatus: string) => {
+        router.get(
+            '/warehouse/daftar-buku',
+            { search: nextSearch, status: nextStatus },
+            { preserveState: true, replace: true },
+        );
+    };
 
     const openCreate = () => {
-        setFormTitle('');
-        setFormSku('');
-        setFormSubtitle('');
-        setFormIsbn('');
-        setFormCategory('');
-        setFormPublisher('');
-        setFormPrice('0');
-        setFormDiscount('');
-        setFormCoverType('Paperback');
-        setFormLanguage('Indonesia');
-        setFormPages('');
-        setFormWeight('');
-        setFormYear('');
-        setFormStatus('Active');
-        setFormDesc('');
+        bookForm.reset();
         setPanel({ type: 'create' });
     };
 
-    const openEdit = (book: BookItem) => {
-        setFormTitle(book.title);
-        setFormSku(book.sku === '-' || book.sku === 'Belum tersedia' ? '' : book.sku);
-        setFormSubtitle('');
-        setFormIsbn(book.isbn === '-' || book.isbn === 'Belum tersedia' ? '' : book.isbn);
-        setFormCategory(book.category);
-        setFormPublisher(book.publisher === '-' ? '' : book.publisher);
-        setFormPrice(String(book.price));
-        setFormDiscount('');
-        setFormCoverType(book.coverType === 'hardcover' ? 'Hardcover' : 'Paperback');
-        setFormLanguage(book.language);
-        setFormPages(book.pages.replace(/\D/g, ''));
-        setFormWeight(book.weight.replace(/\D/g, ''));
-        setFormYear(book.publishYear === 'Belum tersedia' ? '' : book.publishYear);
-        setFormStatus(book.status);
-        setFormDesc(book.description);
+    const openEdit = (book: AdminBookRow) => {
+        bookForm.setData({
+            title: book.title,
+            subtitle: book.subtitle ?? '',
+            sku: book.sku ?? '',
+            isbn: book.isbn ?? '',
+            category_name: book.category === '-' ? '' : book.category,
+            publisher_name: book.publisher === '-' ? '' : book.publisher,
+            price: String(book.price),
+            discount_price: book.discount_price !== null ? String(book.discount_price) : '',
+            cover_type: book.cover_type || 'paperback',
+            language: book.language || 'Indonesia',
+            page_count: book.page_count !== null ? String(book.page_count) : '',
+            weight_gram: book.weight_gram !== null ? String(book.weight_gram) : '',
+            publish_year: book.publish_year !== null ? String(book.publish_year) : '',
+            status: book.status.toLowerCase(),
+            description: book.description ?? '',
+        });
         setPanel({ type: 'edit', book });
     };
 
     const handleSaveBook = (e: FormEvent) => {
         e.preventDefault();
-        if (!formTitle.trim()) {
-            toast.error('Judul buku wajib diisi');
-            return;
-        }
         if (panel.type === 'create') {
-            const newBook: BookItem = {
-                id: `bk-${Date.now()}`,
-                slug: formTitle.toLowerCase().replace(/\s+/g, '-'),
-                title: formTitle.trim(),
-                author: 'Author belum dipilih',
-                category: formCategory || 'PENDIDIKAN',
-                publisher: formPublisher || '-',
-                sku: formSku || '-',
-                isbn: formIsbn || '-',
-                price: Number(formPrice) || 0,
-                priceLabel: 'HARGA RETAIL',
-                stock: 0,
-                reserved: 0,
-                minimumStock: 0,
-                status: formStatus,
-                createdAt: '20 Desember 2026',
-                updatedAt: '20 Desember 2026',
-                pages: formPages ? `${formPages} halaman` : '-',
-                publishYear: formYear || 'Belum tersedia',
-                language: formLanguage || 'Indonesia',
-                coverType: formCoverType.toLowerCase(),
-                weight: formWeight ? `${formWeight} gram` : '0 gram',
-                description: formDesc,
-                coverGradient: 'from-blue-500 to-indigo-700',
-                coverAccent: 'text-white',
-                hasImage: false,
-            };
-            setBooks((prev) => [newBook, ...prev]);
-            toast.success('Buku baru berhasil disimpan');
+            bookForm.post('/warehouse/daftar-buku', {
+                onSuccess: () => setPanel({ type: 'none' }),
+            });
         } else if (panel.type === 'edit') {
-            setBooks((prev) =>
-                prev.map((b) =>
-                    b.id === panel.book.id
-                        ? {
-                              ...b,
-                              title: formTitle.trim(),
-                              category: formCategory || b.category,
-                              price: Number(formPrice) || 0,
-                              status: formStatus,
-                              description: formDesc,
-                          }
-                        : b,
-                ),
-            );
-            toast.success('Perubahan buku berhasil disimpan');
+            bookForm.put(`/warehouse/daftar-buku/${panel.book.id}`, {
+                onSuccess: () => setPanel({ type: 'none' }),
+            });
         }
-        setPanel({ type: 'none' });
     };
 
-    const filteredBooks = useMemo(() => {
-        const q = search.trim().toLowerCase();
-        return books.filter((b) => {
-            if (statusFilter !== 'Semua' && b.status !== statusFilter) {
-                return false;
-            }
-            if (!q) return true;
-            return (
-                b.title.toLowerCase().includes(q) ||
-                b.category.toLowerCase().includes(q) ||
-                b.sku.toLowerCase().includes(q)
-            );
+    const handleUploadImage = (e: FormEvent) => {
+        e.preventDefault();
+        if (panel.type !== 'images') return;
+        imageForm.post(`/warehouse/daftar-buku/${panel.book.id}/images`, {
+            forceFormData: true,
+            onSuccess: () => imageForm.reset(),
         });
-    }, [books, search, statusFilter]);
+    };
+
+    const activeImageBook =
+        panel.type === 'images'
+            ? books.data.find((b) => b.id === panel.book.id) ?? panel.book
+            : null;
 
     return (
         <>
@@ -192,7 +190,6 @@ export default function WarehouseDaftarBuku() {
                 </button>
             </div>
 
-            {/* Inline Create / Edit Panel (Warehouse/tambah_buku.png & edit_buku.png) */}
             {(panel.type === 'create' || panel.type === 'edit') && (
                 <form
                     onSubmit={handleSaveBook}
@@ -201,9 +198,7 @@ export default function WarehouseDaftarBuku() {
                     <div className="flex items-start justify-between gap-4">
                         <div>
                             <h2 className="text-base font-bold text-slate-950">
-                                {panel.type === 'create'
-                                    ? 'Tambah Buku'
-                                    : 'Edit Buku'}
+                                {panel.type === 'create' ? 'Tambah Buku' : 'Edit Buku'}
                             </h2>
                             <p className="mt-0.5 text-xs text-slate-500">
                                 Lengkapi metadata buku. Setelah buku disimpan, kamu bisa upload gambar cover.
@@ -218,247 +213,124 @@ export default function WarehouseDaftarBuku() {
                         </button>
                     </div>
 
-                    {/* Informasi Dasar */}
                     <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-5">
-                        <h3 className="text-sm font-bold text-slate-900">
-                            Informasi Dasar
-                        </h3>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                            Judul wajib diisi. SKU, ISBN, subtitle, category, author, dan publisher dapat dikosongkan jika informasinya belum tersedia.
-                        </p>
-
+                        <h3 className="text-sm font-bold text-slate-900">Informasi Dasar</h3>
                         <div className="mt-4 grid gap-4 sm:grid-cols-2">
                             <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Judul
-                                </label>
+                                <label className="block text-xs font-semibold text-slate-800">Judul *</label>
                                 <input
                                     type="text"
-                                    value={formTitle}
-                                    onChange={(e) => setFormTitle(e.target.value)}
-                                    placeholder="Atomic Habits"
+                                    value={bookForm.data.title}
+                                    onChange={(e) => bookForm.setData('title', e.target.value)}
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
+                                />
+                                {bookForm.errors.title && (
+                                    <p className="mt-1 text-xs text-rose-600">{bookForm.errors.title}</p>
+                                )}
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-800">SKU (Opsional)</label>
+                                <input
+                                    type="text"
+                                    value={bookForm.data.sku}
+                                    onChange={(e) => bookForm.setData('sku', e.target.value)}
                                     className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    SKU (Opsional)
-                                </label>
+                                <label className="block text-xs font-semibold text-slate-800">Category (Opsional)</label>
                                 <input
                                     type="text"
-                                    value={formSku}
-                                    onChange={(e) => setFormSku(e.target.value)}
-                                    placeholder="BK-ATOMIC-HABITS"
+                                    value={bookForm.data.category_name}
+                                    onChange={(e) => bookForm.setData('category_name', e.target.value)}
+                                    placeholder="PENDIDIKAN, Kamus..."
                                     className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Subtitle (Opsional)
-                                </label>
+                                <label className="block text-xs font-semibold text-slate-800">Publisher (Opsional)</label>
                                 <input
                                     type="text"
-                                    value={formSubtitle}
-                                    onChange={(e) => setFormSubtitle(e.target.value)}
-                                    placeholder="Opsional"
+                                    value={bookForm.data.publisher_name}
+                                    onChange={(e) => bookForm.setData('publisher_name', e.target.value)}
                                     className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                 />
                             </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    ISBN (Opsional)
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formIsbn}
-                                    onChange={(e) => setFormIsbn(e.target.value)}
-                                    placeholder="9786020633176"
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Category (Opsional)
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formCategory}
-                                    onChange={(e) => setFormCategory(e.target.value)}
-                                    placeholder="Cari atau tambah category..."
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Publisher (Opsional)
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formPublisher}
-                                    onChange={(e) => setFormPublisher(e.target.value)}
-                                    placeholder="Cari atau tambah publisher..."
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="mt-4">
-                            <label className="block text-xs font-semibold text-slate-800">
-                                Authors (Opsional)
-                            </label>
-                            <input
-                                type="text"
-                                placeholder="Cari atau tambah author..."
-                                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                            />
                         </div>
                     </div>
 
-                    {/* Harga dan Metadata */}
                     <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-5">
-                        <h3 className="text-sm font-bold text-slate-900">
-                            Harga dan Metadata
-                        </h3>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                            Harga buku, diskon, tipe cover, bahasa, halaman, berat, dan tahun terbit.
-                        </p>
-
+                        <h3 className="text-sm font-bold text-slate-900">Harga dan Metadata</h3>
                         <div className="mt-4 grid gap-4 sm:grid-cols-3">
                             <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Harga
-                                </label>
+                                <label className="block text-xs font-semibold text-slate-800">Harga</label>
                                 <input
                                     type="number"
-                                    value={formPrice}
-                                    onChange={(e) => setFormPrice(e.target.value)}
+                                    value={bookForm.data.price}
+                                    onChange={(e) => bookForm.setData('price', e.target.value)}
                                     className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Harga Diskon
-                                </label>
-                                <input
-                                    type="number"
-                                    value={formDiscount}
-                                    onChange={(e) => setFormDiscount(e.target.value)}
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Cover Type
-                                </label>
+                                <label className="block text-xs font-semibold text-slate-800">Cover Type</label>
                                 <select
-                                    value={formCoverType}
-                                    onChange={(e) => setFormCoverType(e.target.value)}
+                                    value={bookForm.data.cover_type}
+                                    onChange={(e) => bookForm.setData('cover_type', e.target.value)}
                                     className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm focus:border-[#007bff] focus:outline-none"
                                 >
-                                    <option value="Paperback">Paperback</option>
-                                    <option value="Hardcover">Hardcover</option>
+                                    <option value="paperback">Paperback</option>
+                                    <option value="hardcover">Hardcover</option>
+                                    <option value="other">Other</option>
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Bahasa
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formLanguage}
-                                    onChange={(e) => setFormLanguage(e.target.value)}
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Jumlah Halaman
-                                </label>
-                                <input
-                                    type="number"
-                                    value={formPages}
-                                    onChange={(e) => setFormPages(e.target.value)}
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Berat Gram
-                                </label>
-                                <input
-                                    type="number"
-                                    value={formWeight}
-                                    onChange={(e) => setFormWeight(e.target.value)}
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Tahun Terbit
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formYear}
-                                    onChange={(e) => setFormYear(e.target.value)}
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Status
-                                </label>
+                                <label className="block text-xs font-semibold text-slate-800">Status</label>
                                 <select
-                                    value={formStatus}
-                                    onChange={(e) =>
-                                        setFormStatus(
-                                            e.target.value as 'Active' | 'Inactive',
-                                        )
-                                    }
+                                    value={bookForm.data.status}
+                                    onChange={(e) => bookForm.setData('status', e.target.value)}
                                     className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm focus:border-[#007bff] focus:outline-none"
                                 >
-                                    <option value="Active">Active</option>
-                                    <option value="Inactive">Inactive</option>
+                                    <option value="active">Active</option>
+                                    <option value="draft">Draft</option>
+                                    <option value="inactive">Inactive</option>
                                 </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-800">Bahasa</label>
+                                <input
+                                    type="text"
+                                    value={bookForm.data.language}
+                                    onChange={(e) => bookForm.setData('language', e.target.value)}
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-800">Jumlah Halaman</label>
+                                <input
+                                    type="number"
+                                    value={bookForm.data.page_count}
+                                    onChange={(e) => bookForm.setData('page_count', e.target.value)}
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-800">Berat Gram</label>
+                                <input
+                                    type="number"
+                                    value={bookForm.data.weight_gram}
+                                    onChange={(e) => bookForm.setData('weight_gram', e.target.value)}
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
+                                />
                             </div>
                         </div>
                     </div>
 
-                    {/* Variasi Produk */}
                     <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-5">
-                        <h3 className="text-sm font-bold text-slate-900">
-                            Variasi Produk (Opsional)
-                        </h3>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                            Sama seperti Shopee: buat kelompok seperti Edisi dan Ukuran, lalu isi harga setiap kombinasi. Tanpa variasi, harga normal buku tetap digunakan.
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                toast.info('Kelompok variasi ditambahkan')
-                            }
-                            className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                            <Plus className="size-3.5" />
-                            <span>Tambah Variasi 1</span>
-                        </button>
-                    </div>
-
-                    {/* Deskripsi */}
-                    <div className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-5">
-                        <h3 className="text-sm font-bold text-slate-900">
-                            Deskripsi
-                        </h3>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                            Deskripsi akan tampil pada halaman detail buku customer.
-                        </p>
-                        <label className="mt-3 block text-xs font-semibold text-slate-800">
-                            Deskripsi Buku
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-800">Deskripsi Buku</label>
                         <textarea
-                            rows={4}
-                            value={formDesc}
-                            onChange={(e) => setFormDesc(e.target.value)}
-                            placeholder="Tulis deskripsi buku..."
+                            rows={3}
+                            value={bookForm.data.description}
+                            onChange={(e) => bookForm.setData('description', e.target.value)}
                             className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm focus:border-[#007bff] focus:outline-none"
                         />
                     </div>
@@ -473,29 +345,24 @@ export default function WarehouseDaftarBuku() {
                         </button>
                         <button
                             type="submit"
-                            className="portal-btn-primary inline-flex items-center gap-1.5 px-5 py-2 text-xs shadow-[0_4px_12px_rgba(0,123,255,0.28)]"
+                            disabled={bookForm.processing}
+                            className="portal-btn-primary inline-flex items-center gap-1.5 px-5 py-2 text-xs shadow-[0_4px_12px_rgba(0,123,255,0.28)] disabled:opacity-60"
                         >
                             <Save className="size-3.5" />
-                            <span>Simpan Buku</span>
+                            <span>{bookForm.processing ? 'Menyimpan...' : 'Simpan Buku'}</span>
                         </button>
                     </div>
                 </form>
             )}
 
-            {/* Inline Kelola Gambar Buku Panel (Warehouse/kelola_gambar_buku.png) */}
-            {panel.type === 'images' && (
+            {activeImageBook && (
                 <div className="portal-card mt-5 p-6">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <h2 className="text-base font-bold text-slate-950">
-                                Kelola Gambar Buku
-                            </h2>
+                            <h2 className="text-base font-bold text-slate-950">Kelola Gambar Buku</h2>
                             <p className="mt-0.5 text-xs text-slate-500">
                                 Upload cover dan gambar pendukung untuk buku:{' '}
-                                <strong className="text-slate-900">
-                                    {panel.book.title}
-                                </strong>
-                                .
+                                <strong className="text-slate-900">{activeImageBook.title}</strong>.
                             </p>
                         </div>
                         <button
@@ -508,100 +375,102 @@ export default function WarehouseDaftarBuku() {
                     </div>
 
                     <div className="mt-5 grid gap-5 md:grid-cols-[320px_1fr]">
-                        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4">
-                            <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-                                <ImageIcon className="size-4 text-[#007bff]" />
-                                <span>Upload Gambar</span>
-                            </div>
-                            <p className="mt-0.5 text-[11px] text-slate-500">
-                                Format JPG, PNG, atau WEBP.
-                            </p>
-
-                            <label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-7 text-center hover:border-[#007bff]">
+                        <form
+                            onSubmit={handleUploadImage}
+                            className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4"
+                        >
+                            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-7 text-center hover:border-[#007bff]">
                                 <UploadCloud className="size-6 text-slate-500" />
                                 <span className="mt-2 text-xs font-bold text-slate-800">
-                                    Pilih gambar
+                                    {imageForm.data.image?.name ?? 'Pilih gambar'}
                                 </span>
-                                <span className="mt-0.5 text-[11px] text-slate-400">
-                                    Klik area ini untuk memilih file
-                                </span>
-                                <input type="file" accept="image/*" className="hidden" />
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                        imageForm.setData('image', e.target.files?.[0] ?? null)
+                                    }
+                                />
                             </label>
 
-                            <div className="mt-4">
-                                <label className="block text-xs font-semibold text-slate-800">
-                                    Alt Text
-                                </label>
-                                <input
-                                    type="text"
-                                    value={altText}
-                                    onChange={(e) => setAltText(e.target.value)}
-                                    placeholder="Cover buku Atomic Habits"
-                                    className="mt-1.5 h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs focus:border-[#007bff] focus:outline-none"
-                                />
-                            </div>
+                            <input
+                                type="text"
+                                value={imageForm.data.alt_text}
+                                onChange={(e) => imageForm.setData('alt_text', e.target.value)}
+                                placeholder="Alt text gambar"
+                                className="mt-3 h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs focus:border-[#007bff] focus:outline-none"
+                            />
 
                             <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
                                 <input
                                     type="checkbox"
-                                    checked={isPrimary}
-                                    onChange={(e) => setIsPrimary(e.target.checked)}
+                                    checked={imageForm.data.is_primary}
+                                    onChange={(e) =>
+                                        imageForm.setData('is_primary', e.target.checked)
+                                    }
                                     className="size-3.5 rounded border-slate-300 text-[#007bff]"
                                 />
                                 <span>Jadikan gambar utama.</span>
                             </label>
 
                             <button
-                                type="button"
-                                onClick={() =>
-                                    toast.success('Gambar berhasil diunggah')
-                                }
-                                className="portal-btn-primary mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+                                type="submit"
+                                disabled={imageForm.processing || !imageForm.data.image}
+                                className="portal-btn-primary mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs disabled:opacity-50"
                             >
                                 <UploadCloud className="size-3.5" />
                                 <span>Upload Gambar</span>
                             </button>
-                        </div>
+                        </form>
 
                         <div className="flex flex-wrap gap-4">
-                            <div className="w-52 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                                <div className="relative aspect-[3/4] w-full">
-                                    <BookCover
-                                        book={panel.book}
-                                        className="h-full w-full"
-                                    />
-                                    <span className="absolute top-2.5 left-2.5 rounded-full bg-[#007bff] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                                        Primary
-                                    </span>
-                                </div>
-                                <div className="p-3">
-                                    <p className="truncate text-xs font-semibold text-slate-800">
-                                        {panel.book.title}
-                                    </p>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            toast.success('Gambar dihapus')
-                                        }
-                                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-600"
+                            {activeImageBook.images.length === 0 ? (
+                                <p className="text-xs text-slate-500">Belum ada gambar diunggah.</p>
+                            ) : (
+                                activeImageBook.images.map((img) => (
+                                    <div
+                                        key={img.id}
+                                        className="w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white"
                                     >
-                                        <Trash2 className="size-3" />
-                                        <span>Hapus</span>
-                                    </button>
-                                </div>
-                            </div>
+                                        <div className="relative aspect-[3/4] w-full">
+                                            <img
+                                                src={img.file_url}
+                                                alt={img.alt_text}
+                                                className="h-full w-full object-cover"
+                                            />
+                                            {img.is_primary && (
+                                                <span className="absolute top-2 left-2 rounded-full bg-[#007bff] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                                                    Primary
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="p-3">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    router.delete(
+                                                        `/warehouse/daftar-buku/${activeImageBook.id}/images/${img.id}`,
+                                                    )
+                                                }
+                                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-600"
+                                            >
+                                                <Trash2 className="size-3" />
+                                                <span>Hapus</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
                         </div>
                     </div>
                 </div>
             )}
 
-            {/* Books Table Card */}
             <div className="portal-card mt-5 overflow-hidden">
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 p-5">
                     <div>
-                        <h2 className="text-base font-bold text-slate-950">
-                            Daftar Buku
-                        </h2>
+                        <h2 className="text-base font-bold text-slate-950">Daftar Buku</h2>
                         <p className="mt-0.5 text-xs text-slate-500">
                             Cari, lihat, tambah, edit, hapus, dan kelola gambar buku sesuai permission admin.
                         </p>
@@ -609,28 +478,31 @@ export default function WarehouseDaftarBuku() {
 
                     <div className="flex flex-wrap items-end gap-3">
                         <div>
-                            <label className="block text-[11px] font-semibold text-slate-600">
-                                Cari
-                            </label>
+                            <label className="block text-[11px] font-semibold text-slate-600">Cari</label>
                             <input
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') applyFilters(search, statusFilter);
+                                }}
                                 placeholder="Cari judul, SKU, ISBN..."
                                 className="mt-1 h-9 w-52 rounded-xl border border-slate-200 px-3 text-xs focus:border-[#007bff] focus:outline-none"
                             />
                         </div>
                         <div>
-                            <label className="block text-[11px] font-semibold text-slate-600">
-                                Status
-                            </label>
+                            <label className="block text-[11px] font-semibold text-slate-600">Status</label>
                             <select
                                 value={statusFilter}
-                                onChange={(e) => setStatusFilter(e.target.value)}
+                                onChange={(e) => {
+                                    setStatusFilter(e.target.value);
+                                    applyFilters(search, e.target.value);
+                                }}
                                 className="mt-1 h-9 w-32 rounded-xl border border-slate-200 bg-white px-3 text-xs focus:border-[#007bff] focus:outline-none"
                             >
                                 <option value="Semua">Semua</option>
                                 <option value="Active">Active</option>
+                                <option value="Draft">Draft</option>
                                 <option value="Inactive">Inactive</option>
                             </select>
                         </div>
@@ -653,15 +525,14 @@ export default function WarehouseDaftarBuku() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                            {filteredBooks.map((book) => (
-                                <tr
-                                    key={book.id}
-                                    className="transition hover:bg-slate-50/70"
-                                >
+                            {books.data.map((book) => (
+                                <tr key={book.id} className="transition hover:bg-slate-50/70">
                                     <td className="py-3.5 pr-4 pl-5">
                                         <div className="flex items-center gap-3">
                                             <BookCover
-                                                book={book}
+                                                title={book.title}
+                                                category={book.category}
+                                                imageUrl={book.images[0]?.file_url}
                                                 size="sm"
                                                 className="h-12 w-10 shrink-0 rounded-lg"
                                             />
@@ -670,25 +541,16 @@ export default function WarehouseDaftarBuku() {
                                                     {book.title}
                                                 </p>
                                                 <p className="text-[11px] text-slate-400">
-                                                    Author belum dipilih
+                                                    {book.author}
                                                 </p>
-                                                {!book.hasImage && (
-                                                    <span className="mt-1 inline-block rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
-                                                        Belum ada gambar
-                                                    </span>
-                                                )}
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="py-3.5 pr-4 text-slate-400">-</td>
-                                    <td className="py-3.5 pr-4 font-medium text-slate-600">
-                                        {book.category}
-                                    </td>
-                                    <td className="py-3.5 pr-4 text-slate-400">-</td>
-                                    <td className="py-3.5 pr-4 font-bold text-slate-900">
-                                        {formatRupiah(book.price)}
-                                    </td>
-                                    <td className="py-3.5 pr-4 text-slate-400">-</td>
+                                    <td className="py-3.5 pr-4 text-slate-500">{book.sku || '-'}</td>
+                                    <td className="py-3.5 pr-4 font-medium text-slate-600">{book.category}</td>
+                                    <td className="py-3.5 pr-4 text-slate-500">{book.publisher}</td>
+                                    <td className="py-3.5 pr-4 font-bold text-slate-900">{formatRupiah(book.price)}</td>
+                                    <td className="py-3.5 pr-4 text-slate-700">{book.stock ?? '-'}</td>
                                     <td className="py-3.5 pr-4">
                                         <span
                                             className={cn(
@@ -701,9 +563,7 @@ export default function WarehouseDaftarBuku() {
                                             {book.status}
                                         </span>
                                     </td>
-                                    <td className="py-3.5 pr-4 text-slate-500">
-                                        {book.createdAt}
-                                    </td>
+                                    <td className="py-3.5 pr-4 text-slate-500">{book.created_at}</td>
                                     <td className="py-3.5 pr-5">
                                         <div className="flex flex-col items-end gap-1.5">
                                             <button
@@ -716,12 +576,7 @@ export default function WarehouseDaftarBuku() {
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    setPanel({
-                                                        type: 'images',
-                                                        book,
-                                                    })
-                                                }
+                                                onClick={() => setPanel({ type: 'images', book })}
                                                 className="inline-flex w-22 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
                                             >
                                                 <ImageIcon className="size-3" />
@@ -736,26 +591,28 @@ export default function WarehouseDaftarBuku() {
                 </div>
             </div>
 
-            {/* Pagination Footer */}
             <div className="portal-card mt-4 flex items-center justify-between px-4 py-3 text-xs text-slate-500">
                 <span>
-                    Halaman <strong className="text-slate-900">1</strong> dari{' '}
-                    <strong className="text-slate-900">8</strong>
+                    Halaman <strong className="text-slate-900">{books.current_page}</strong> dari{' '}
+                    <strong className="text-slate-900">{books.last_page}</strong>
                 </span>
                 <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        disabled
-                        className="rounded-xl border border-slate-200 px-3 py-1.5 font-semibold text-slate-400"
+                    <Link
+                        href={books.prev_page_url ?? '#'}
+                        as="button"
+                        disabled={!books.prev_page_url}
+                        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-700 disabled:opacity-45"
                     >
                         Sebelumnya
-                    </button>
-                    <button
-                        type="button"
-                        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-50"
+                    </Link>
+                    <Link
+                        href={books.next_page_url ?? '#'}
+                        as="button"
+                        disabled={!books.next_page_url}
+                        className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-800 disabled:opacity-45"
                     >
                         Berikutnya
-                    </button>
+                    </Link>
                 </div>
             </div>
         </>

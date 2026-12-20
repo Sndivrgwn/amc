@@ -1,20 +1,41 @@
-import { Head, Link } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    ChevronRight,
-    Download,
-    RefreshCw,
-    RotateCcw,
-    Search,
-} from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { ChevronRight, Download, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { formatRupiah } from '@/data/mock-data';
 
-export default function WarehouseLaporanUsaha() {
-    const [fromDate, setFromDate] = useState('2026-12-01');
-    const [toDate, setToDate] = useState('2026-12-19');
-    const [selectedBook, setSelectedBook] = useState('Semua Buku');
-    const [selectedCategory, setSelectedCategory] = useState('Semua Kategori');
+type Props = {
+    filters: { from: string; to: string; book_id: string; category_id: string };
+    books_options: Array<{ id: string; title: string }>;
+    categories_options: Array<{ id: number; name: string }>;
+    rows: Array<{
+        id: string;
+        title: string;
+        category: string;
+        price: number;
+        total_qty: number;
+        available_qty: number;
+        stock_value: number;
+    }>;
+};
+
+export default function WarehouseLaporanUsaha({
+    filters,
+    books_options,
+    categories_options,
+    rows,
+}: Props) {
+    const [fromDate, setFromDate] = useState(filters.from);
+    const [toDate, setToDate] = useState(filters.to);
+    const [bookId, setBookId] = useState(filters.book_id);
+    const [categoryId, setCategoryId] = useState(filters.category_id);
+
+    const applyFilter = () => {
+        router.get(
+            '/warehouse/laporan',
+            { from: fromDate, to: toDate, book_id: bookId, category_id: categoryId },
+            { preserveState: true },
+        );
+    };
 
     return (
         <>
@@ -35,7 +56,7 @@ export default function WarehouseLaporanUsaha() {
                         Laporan Usaha
                     </h1>
                     <p className="mt-1 max-w-2xl text-sm text-slate-500">
-                        Pusat informasi untuk memantau penjualan, tagihan Partner, persediaan buku, dan penagihan. Angka disertai keterangan agar mudah dipahami.
+                        Pusat informasi untuk memantau penjualan, tagihan Partner, persediaan buku, dan penagihan.
                     </p>
                 </div>
 
@@ -50,7 +71,7 @@ export default function WarehouseLaporanUsaha() {
                     </Link>
                     <button
                         type="button"
-                        onClick={() => toast.info('Memuat ulang laporan...')}
+                        onClick={() => router.reload()}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50"
                     >
                         <RefreshCw className="size-3.5" />
@@ -59,35 +80,11 @@ export default function WarehouseLaporanUsaha() {
                 </div>
             </div>
 
-            {/* Jenis Laporan */}
             <div className="portal-card mt-5 p-5">
-                <p className="text-xs font-medium text-slate-500">
-                    Jenis Laporan
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                    <button
-                        type="button"
-                        className="portal-btn-primary px-4 py-2 text-xs shadow-[0_4px_10px_rgba(0,123,255,0.25)]"
-                    >
-                        Persediaan Buku
-                    </button>
-                </div>
-            </div>
-
-            {/* Saring Persediaan Buku */}
-            <div className="portal-card mt-4 p-5">
-                <h2 className="text-sm font-bold text-slate-950">
-                    Saring Persediaan Buku
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                    Pilihan ini hanya menyaring laporan dan tidak mengubah data transaksi.
-                </p>
-
+                <h2 className="text-sm font-bold text-slate-950">Saring Persediaan Buku</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                        <label className="block text-xs font-semibold text-slate-800">
-                            Dari Tanggal
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-800">Dari Tanggal</label>
                         <input
                             type="date"
                             value={fromDate}
@@ -96,9 +93,7 @@ export default function WarehouseLaporanUsaha() {
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-semibold text-slate-800">
-                            Sampai Tanggal
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-800">Sampai Tanggal</label>
                         <input
                             type="date"
                             value={toDate}
@@ -107,35 +102,29 @@ export default function WarehouseLaporanUsaha() {
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-semibold text-slate-800">
-                            Buku
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-800">Buku</label>
                         <select
-                            value={selectedBook}
-                            onChange={(e) => setSelectedBook(e.target.value)}
+                            value={bookId}
+                            onChange={(e) => setBookId(e.target.value)}
                             className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm focus:border-[#007bff] focus:outline-none"
                         >
-                            <option value="Semua Buku">Semua Buku</option>
-                            <option value="ARENA A1 - A2 - B1">
-                                ARENA A1 - A2 - B1
-                            </option>
-                            <option value="AL FAIZ SKD CPNS & KEDINASAN">
-                                AL FAIZ SKD CPNS &amp; KEDINASAN
-                            </option>
+                            <option value="">Semua Buku</option>
+                            {books_options.map((b) => (
+                                <option key={b.id} value={b.id}>{b.title}</option>
+                            ))}
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-semibold text-slate-800">
-                            Kategori
-                        </label>
+                        <label className="block text-xs font-semibold text-slate-800">Kategori</label>
                         <select
-                            value={selectedCategory}
-                            onChange={(e) => setSelectedCategory(e.target.value)}
+                            value={categoryId}
+                            onChange={(e) => setCategoryId(e.target.value)}
                             className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm focus:border-[#007bff] focus:outline-none"
                         >
-                            <option value="Semua Kategori">Semua Kategori</option>
-                            <option value="PENDIDIKAN">PENDIDIKAN</option>
-                            <option value="Kamus">Kamus</option>
+                            <option value="">Semua Kategori</option>
+                            {categories_options.map((c) => (
+                                <option key={c.id} value={String(c.id)}>{c.name}</option>
+                            ))}
                         </select>
                     </div>
                 </div>
@@ -143,7 +132,7 @@ export default function WarehouseLaporanUsaha() {
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
                     <button
                         type="button"
-                        onClick={() => toast.success('Penyaringan diterapkan')}
+                        onClick={applyFilter}
                         className="portal-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs shadow-[0_4px_10px_rgba(0,123,255,0.22)]"
                     >
                         <Search className="size-3.5" />
@@ -151,12 +140,7 @@ export default function WarehouseLaporanUsaha() {
                     </button>
                     <button
                         type="button"
-                        onClick={() => {
-                            setFromDate('2026-12-01');
-                            setToDate('2026-12-19');
-                            setSelectedBook('Semua Buku');
-                            setSelectedCategory('Semua Kategori');
-                        }}
+                        onClick={() => router.get('/warehouse/laporan')}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                         <RotateCcw className="size-3.5" />
@@ -165,24 +149,35 @@ export default function WarehouseLaporanUsaha() {
                 </div>
             </div>
 
-            {/* Result Card matching Warehouse/laporan_usaha.png */}
-            <div className="portal-card mt-5 flex flex-col items-center justify-center px-6 py-16 text-center">
-                <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
-                    <AlertTriangle className="size-5" />
+            <div className="portal-card mt-5 overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[720px] text-left text-xs">
+                        <thead>
+                            <tr className="border-b border-slate-100 bg-slate-50/50 text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
+                                <th className="py-3 pr-4 pl-5">Judul Buku</th>
+                                <th className="py-3 pr-4">Kategori</th>
+                                <th className="py-3 pr-4">Harga Retail</th>
+                                <th className="py-3 pr-4">Total Stok</th>
+                                <th className="py-3 pr-4">Tersedia</th>
+                                <th className="py-3 pr-5 text-right">Nilai Persediaan</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                            {rows.map((row) => (
+                                <tr key={row.id}>
+                                    <td className="py-3 pr-4 pl-5 font-bold text-slate-900">{row.title}</td>
+                                    <td className="py-3 pr-4 text-slate-600">{row.category}</td>
+                                    <td className="py-3 pr-4">{formatRupiah(row.price)}</td>
+                                    <td className="py-3 pr-4 font-semibold">{row.total_qty}</td>
+                                    <td className="py-3 pr-4 font-semibold text-emerald-700">{row.available_qty}</td>
+                                    <td className="py-3 pr-5 text-right font-bold text-slate-900">
+                                        {formatRupiah(row.stock_value)}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
-                <h2 className="mt-4 text-base font-bold text-slate-950">
-                    Gagal memuat Persediaan Buku
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                    Jenis laporan ini tidak tersedia untuk partner.
-                </p>
-                <button
-                    type="button"
-                    onClick={() => toast.info('Mencoba memuat ulang...')}
-                    className="mt-5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                    Coba lagi
-                </button>
             </div>
         </>
     );

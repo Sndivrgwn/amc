@@ -19,87 +19,56 @@ import {
     User,
     Wallet,
 } from 'lucide-react';
-import { formatRupiah, PARTNER_PROFILE } from '@/data/mock-data';
+import { formatRupiah } from '@/data/mock-data';
+
+type Props = {
+    profile: {
+        username: string;
+        business_name: string;
+        pic_name: string;
+        pic_phone: string;
+        business_phone: string;
+        email: string;
+        city_province: string;
+        status: string;
+    };
+    credit: {
+        credit_limit: number;
+        used_amount: number;
+        reserved_amount: number;
+        available_amount: number;
+        usage_percent: number;
+        status: string;
+    };
+};
 
 const QUICK_MENU = [
-    {
-        title: 'Rincian Kredit',
-        desc: 'Lihat batas kredit, kredit terpakai, dan sisa kredit.',
-        href: '/partner/kredit',
-        icon: Wallet,
-    },
-    {
-        title: 'Daftar Buku',
-        desc: 'Lihat buku, stok tersedia, dan harga khusus partner.',
-        href: '/partner/buku',
-        icon: BookOpen,
-    },
-    {
-        title: 'Keranjang',
-        desc: 'Atur jumlah buku di keranjang.',
-        href: '/partner/keranjang',
-        icon: ShoppingCart,
-    },
-    {
-        title: 'Pesanan Saya',
-        desc: 'Lihat riwayat dan status pesanan.',
-        href: '/partner/pesanan',
-        icon: ShoppingBag,
-    },
-    {
-        title: 'Invoice & Pembayaran',
-        desc: 'Lihat tagihan, status pembayaran, dan kirim bukti bayar.',
-        href: '/partner/invoice',
-        icon: FileText,
-    },
-    {
-        title: 'Tagihan & Pembayaran',
-        desc: 'Lihat sisa tagihan, batas kredit, dan pembayaran yang sudah tercatat.',
-        href: '/partner/tagihan',
-        icon: Percent,
-    },
-    {
-        title: 'Pengingat Tagihan',
-        desc: 'Lihat tagihan yang sedang ditangani dan pengingat yang pernah dikirim.',
-        href: '/partner/pengingat',
-        icon: Bell,
-    },
-    {
-        title: 'Pengembalian Barang',
-        desc: 'Pantau pengajuan dan hasil pemeriksaan barang dari gudang.',
-        href: '/partner/pesanan',
-        icon: RotateCcw,
-    },
-    {
-        title: 'Potongan Tagihan',
-        desc: 'Lihat nilai potongan, sisa yang tersedia, dan pengembalian dana.',
-        href: '/partner/tagihan',
-        icon: Percent,
-    },
-    {
-        title: 'Laporan Usaha',
-        desc: 'Pantau pesanan, tagihan, pengingat pembayaran, dan pengembalian barang.',
-        href: '/partner/laporan',
-        icon: BarChart3,
-    },
+    { title: 'Rincian Kredit', desc: 'Lihat batas kredit, kredit terpakai, dan sisa kredit.', href: '/partner/kredit', icon: Wallet },
+    { title: 'Daftar Buku', desc: 'Lihat buku, stok tersedia, dan harga khusus partner.', href: '/partner/buku', icon: BookOpen },
+    { title: 'Keranjang', desc: 'Atur jumlah buku di keranjang.', href: '/partner/keranjang', icon: ShoppingCart },
+    { title: 'Pesanan Saya', desc: 'Lihat riwayat dan status pesanan.', href: '/partner/pesanan', icon: ShoppingBag },
+    { title: 'Invoice & Pembayaran', desc: 'Lihat tagihan, status pembayaran, dan kirim bukti bayar.', href: '/partner/invoice', icon: FileText },
+    { title: 'Tagihan & Pembayaran', desc: 'Lihat sisa tagihan, batas kredit, dan pembayaran yang sudah tercatat.', href: '/partner/tagihan', icon: Percent },
+    { title: 'Pengingat Tagihan', desc: 'Lihat tagihan yang sedang ditangani dan pengingat yang pernah dikirim.', href: '/partner/pengingat', icon: Bell },
+    { title: 'Pengembalian Barang', desc: 'Pantau pengajuan dan hasil pemeriksaan barang dari gudang.', href: '/partner/pesanan', icon: RotateCcw },
+    { title: 'Potongan Tagihan', desc: 'Lihat nilai potongan, sisa yang tersedia, dan pengembalian dana.', href: '/partner/tagihan', icon: Percent },
+    { title: 'Laporan Usaha', desc: 'Pantau pesanan, tagihan, pengingat pembayaran, dan pengembalian barang.', href: '/partner/laporan', icon: BarChart3 },
 ];
 
-export default function PartnerBeranda() {
+export default function PartnerBeranda({ profile, credit }: Props) {
     return (
         <>
             <Head title="Beranda Partner" />
 
-            {/* Breadcrumb */}
             <div className="text-xs font-semibold text-slate-800">Partner</div>
 
-            {/* Header */}
             <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <p className="text-[11px] font-bold tracking-wider text-[#007bff] uppercase">
                         Portal Partner
                     </p>
                     <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-[28px]">
-                        Selamat datang, {PARTNER_PROFILE.username}
+                        Selamat datang, {profile.username}
                     </h1>
                     <p className="mt-1 text-sm text-slate-500">
                         Lihat pesanan, pembayaran, tagihan, dan sisa kredit Anda dari satu tempat.
@@ -116,7 +85,6 @@ export default function PartnerBeranda() {
                 </Link>
             </div>
 
-            {/* 4 Credit KPI Cards */}
             <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="portal-card p-5">
                     <div className="flex size-10 items-center justify-center rounded-xl bg-[#eff6ff] text-[#007bff]">
@@ -126,7 +94,7 @@ export default function PartnerBeranda() {
                         Batas Kredit
                     </p>
                     <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-                        {formatRupiah(PARTNER_PROFILE.creditLimit)}
+                        {formatRupiah(credit.credit_limit)}
                     </p>
                 </div>
 
@@ -138,7 +106,7 @@ export default function PartnerBeranda() {
                         Kredit Terpakai
                     </p>
                     <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-                        {formatRupiah(PARTNER_PROFILE.creditUsed)}
+                        {formatRupiah(credit.used_amount)}
                     </p>
                 </div>
 
@@ -150,7 +118,7 @@ export default function PartnerBeranda() {
                         Kredit Ditahan
                     </p>
                     <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-                        {formatRupiah(PARTNER_PROFILE.creditHeld)}
+                        {formatRupiah(credit.reserved_amount)}
                     </p>
                 </div>
 
@@ -162,12 +130,11 @@ export default function PartnerBeranda() {
                         Sisa Kredit
                     </p>
                     <p className="mt-1 text-xl font-extrabold tracking-tight text-slate-950">
-                        {formatRupiah(PARTNER_PROFILE.creditAvailable)}
+                        {formatRupiah(credit.available_amount)}
                     </p>
                 </div>
             </div>
 
-            {/* Pemakaian Kredit Bar */}
             <div className="portal-card mt-4 p-5">
                 <div className="flex items-start justify-between gap-4">
                     <div>
@@ -179,22 +146,20 @@ export default function PartnerBeranda() {
                         </p>
                     </div>
                     <span className="text-lg font-extrabold text-slate-950">
-                        {PARTNER_PROFILE.creditPercent}%
+                        {credit.usage_percent}%
                     </span>
                 </div>
                 <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                     <div
                         className="h-full rounded-full bg-[#007bff]"
                         style={{
-                            width: `${Math.max(1.5, PARTNER_PROFILE.creditPercent)}%`,
+                            width: `${Math.min(100, Math.max(1.5, credit.usage_percent))}%`,
                         }}
                     />
                 </div>
             </div>
 
-            {/* Bottom 2-Column Section: Profile Partner + Menu Utama */}
             <div className="mt-5 grid gap-5 lg:grid-cols-[1.45fr_1fr]">
-                {/* Left: Profile Partner */}
                 <div className="portal-card p-6">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3.5">
@@ -206,13 +171,13 @@ export default function PartnerBeranda() {
                                     Profile Partner
                                 </p>
                                 <h2 className="text-base font-bold text-slate-950">
-                                    {PARTNER_PROFILE.businessName}
+                                    {profile.business_name}
                                 </h2>
                             </div>
                         </div>
 
                         <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/70">
-                            {PARTNER_PROFILE.status}
+                            {profile.status}
                         </span>
                     </div>
 
@@ -223,7 +188,7 @@ export default function PartnerBeranda() {
                                 <span>PIC</span>
                             </div>
                             <p className="mt-1.5 text-sm font-semibold text-slate-900">
-                                {PARTNER_PROFILE.picName}
+                                {profile.pic_name}
                             </p>
                         </div>
 
@@ -233,7 +198,7 @@ export default function PartnerBeranda() {
                                 <span>Telepon PIC</span>
                             </div>
                             <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                                {PARTNER_PROFILE.picPhone}
+                                {profile.pic_phone}
                             </p>
                         </div>
 
@@ -243,7 +208,7 @@ export default function PartnerBeranda() {
                                 <span>Telepon Usaha</span>
                             </div>
                             <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                                {PARTNER_PROFILE.businessPhone}
+                                {profile.business_phone}
                             </p>
                         </div>
 
@@ -253,7 +218,7 @@ export default function PartnerBeranda() {
                                 <span>Email Akun</span>
                             </div>
                             <p className="mt-1.5 truncate text-sm font-semibold text-slate-900">
-                                {PARTNER_PROFILE.email}
+                                {profile.email}
                             </p>
                         </div>
 
@@ -263,13 +228,12 @@ export default function PartnerBeranda() {
                                 <span>Kota dan Provinsi</span>
                             </div>
                             <p className="mt-1.5 text-sm font-semibold text-slate-700">
-                                {PARTNER_PROFILE.cityProvince}
+                                {profile.city_province}
                             </p>
                         </div>
                     </div>
                 </div>
 
-                {/* Right: Menu Utama */}
                 <div className="portal-card p-6">
                     <p className="text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
                         Akses Partner

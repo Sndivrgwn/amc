@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
@@ -8,18 +8,15 @@ type Props = {
 };
 
 export default function Login({ status }: Props) {
-    const [identifier, setIdentifier] = useState('');
-    const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const { data, setData, post, processing, errors } = useForm({
+        identifier: '',
+        password: '',
+    });
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        // UI preview mode: route admin/warehouse keywords to Warehouse Admin, else Partner Portal
-        if (identifier.toLowerCase().includes('admin') || identifier.toLowerCase().includes('ria')) {
-            router.visit('/warehouse');
-            return;
-        }
-        router.visit('/partner');
+        post('/login');
     };
 
     return (
@@ -37,25 +34,25 @@ export default function Login({ status }: Props) {
                             Partner dapat melihat buku, membuat pesanan, membayar tagihan, dan mengajukan pengembalian. Tim internal memakai halaman Admin sesuai tugas masing-masing.
                         </p>
 
-                        {/* Quick UI Preview Shortcuts */}
+                        {/* Quick Demo Login (uses real DB accounts) */}
                         <div className="mt-8 flex flex-wrap items-center gap-2.5 text-xs">
                             <span className="font-medium text-slate-400">
-                                Akses Cepat UI:
+                                Masuk Akun Demo:
                             </span>
-                            <Link
-                                href="/partner"
-                                prefetch="hover"
+                            <button
+                                type="button"
+                                onClick={() => router.post('/demo-login/partner')}
                                 className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-2xs transition hover:border-[#007bff] hover:text-[#007bff]"
                             >
-                                Portal Partner →
-                            </Link>
-                            <Link
-                                href="/warehouse"
-                                prefetch="hover"
+                                Partner (suduttulis) →
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => router.post('/demo-login/warehouse')}
                                 className="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-2xs transition hover:border-[#007bff] hover:text-[#007bff]"
                             >
-                                Portal Warehouse Admin →
-                            </Link>
+                                Warehouse Admin (riaa) →
+                            </button>
                         </div>
                     </div>
 
@@ -85,11 +82,16 @@ export default function Login({ status }: Props) {
                                 <input
                                     id="identifier"
                                     type="text"
-                                    value={identifier}
-                                    onChange={(e) => setIdentifier(e.target.value)}
+                                    value={data.identifier}
+                                    onChange={(e) => setData('identifier', e.target.value)}
                                     placeholder="aldi@example.com"
                                     className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
                                 />
+                                {errors.identifier && (
+                                    <p className="mt-1.5 text-xs font-medium text-rose-600">
+                                        {errors.identifier}
+                                    </p>
+                                )}
                             </div>
 
                             <div>
@@ -103,8 +105,8 @@ export default function Login({ status }: Props) {
                                     <input
                                         id="password"
                                         type={showPassword ? 'text' : 'password'}
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
+                                        value={data.password}
+                                        onChange={(e) => setData('password', e.target.value)}
                                         placeholder="Masukkan password"
                                         className="h-11 w-full rounded-xl border border-slate-200 bg-white pr-10 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
                                     />
@@ -121,14 +123,20 @@ export default function Login({ status }: Props) {
                                         )}
                                     </button>
                                 </div>
+                                {errors.password && (
+                                    <p className="mt-1.5 text-xs font-medium text-rose-600">
+                                        {errors.password}
+                                    </p>
+                                )}
                             </div>
 
                             <button
                                 type="submit"
-                                className="portal-btn-primary flex h-11 w-full items-center justify-center gap-2 text-sm shadow-[0_6px_16px_rgba(0,123,255,0.28)]"
+                                disabled={processing}
+                                className="portal-btn-primary flex h-11 w-full items-center justify-center gap-2 text-sm shadow-[0_6px_16px_rgba(0,123,255,0.28)] disabled:opacity-60"
                             >
                                 <LogIn className="size-4" />
-                                <span>Masuk</span>
+                                <span>{processing ? 'Memproses...' : 'Masuk'}</span>
                             </button>
                         </form>
 

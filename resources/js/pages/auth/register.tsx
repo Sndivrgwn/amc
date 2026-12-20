@@ -1,18 +1,22 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { Eye, EyeOff, Store, UserPlus } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 export default function Register() {
     const [showPassword, setShowPassword] = useState(false);
+    const { data, setData, post, processing, errors } = useForm({
+        full_name: '',
+        username: '',
+        email: '',
+        business_name: '',
+        password: '',
+        password_confirmation: '',
+    });
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        toast.success('Pendaftaran berhasil dikirim', {
-            description: 'Akun Partner Anda menunggu persetujuan Admin.',
-        });
-        router.visit('/login');
+        post('/register');
     };
 
     return (
@@ -20,18 +24,16 @@ export default function Register() {
             <Head title="Daftar Sebagai Partner" />
             <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-6 py-10">
                 <div className="grid w-full max-w-[1060px] items-center gap-12 lg:grid-cols-[1.05fr_440px]">
-                    {/* Left Copy */}
                     <div className="max-w-lg">
                         <span className="portal-pill">Akses Akun</span>
                         <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-[44px] sm:leading-[1.12]">
-                            Pembuatan akun baru belum tersedia.
+                            Bergabung sebagai Partner distribusi buku.
                         </h1>
                         <p className="mt-5 text-[15px] leading-relaxed text-slate-500">
-                            Silakan hubungi Admin jika Anda membutuhkan akun, lalu kembali ke halaman masuk.
+                            Daftarkan akun Partner Anda untuk mengakses katalog buku, pemesanan, fasilitas kredit, dan pelacakan tagihan.
                         </p>
                     </div>
 
-                    {/* Right Registration Card */}
                     <div className="rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
                         <div className="flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#007bff] uppercase">
                             <UserPlus className="size-3.5" />
@@ -51,9 +53,14 @@ export default function Register() {
                                 </label>
                                 <input
                                     type="text"
+                                    value={data.full_name}
+                                    onChange={(e) => setData('full_name', e.target.value)}
                                     placeholder="Masukkan nama lengkap"
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
                                 />
+                                {errors.full_name && (
+                                    <p className="mt-1 text-xs text-rose-600">{errors.full_name}</p>
+                                )}
                             </div>
 
                             <div>
@@ -62,9 +69,14 @@ export default function Register() {
                                 </label>
                                 <input
                                     type="text"
+                                    value={data.username}
+                                    onChange={(e) => setData('username', e.target.value)}
                                     placeholder="Contoh: tokomaju"
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
                                 />
+                                {errors.username && (
+                                    <p className="mt-1 text-xs text-rose-600">{errors.username}</p>
+                                )}
                             </div>
 
                             <div>
@@ -73,9 +85,14 @@ export default function Register() {
                                 </label>
                                 <input
                                     type="email"
+                                    value={data.email}
+                                    onChange={(e) => setData('email', e.target.value)}
                                     placeholder="nama@email.com"
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
                                 />
+                                {errors.email && (
+                                    <p className="mt-1 text-xs text-rose-600">{errors.email}</p>
+                                )}
                             </div>
 
                             <div>
@@ -84,8 +101,10 @@ export default function Register() {
                                 </label>
                                 <input
                                     type="text"
+                                    value={data.business_name}
+                                    onChange={(e) => setData('business_name', e.target.value)}
                                     placeholder="Contoh: Toko Buku Maju"
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
                                 />
                                 <p className="mt-1.5 flex items-start gap-1.5 text-[11px] text-slate-500">
                                     <Store className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
@@ -101,9 +120,14 @@ export default function Register() {
                                 </label>
                                 <input
                                     type={showPassword ? 'text' : 'password'}
+                                    value={data.password}
+                                    onChange={(e) => setData('password', e.target.value)}
                                     placeholder="Masukkan password"
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
                                 />
+                                {errors.password && (
+                                    <p className="mt-1 text-xs text-rose-600">{errors.password}</p>
+                                )}
                             </div>
 
                             <div>
@@ -112,8 +136,12 @@ export default function Register() {
                                 </label>
                                 <input
                                     type={showPassword ? 'text' : 'password'}
+                                    value={data.password_confirmation}
+                                    onChange={(e) =>
+                                        setData('password_confirmation', e.target.value)
+                                    }
                                     placeholder="Ulangi password"
-                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:ring-2 focus:ring-[#007bff]/15 focus:outline-none"
+                                    className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
                                 />
                             </div>
 
@@ -145,10 +173,11 @@ export default function Register() {
 
                             <button
                                 type="submit"
-                                className="portal-btn-primary flex h-11 w-full items-center justify-center gap-2 text-sm shadow-[0_6px_16px_rgba(0,123,255,0.28)]"
+                                disabled={processing}
+                                className="portal-btn-primary flex h-11 w-full items-center justify-center gap-2 text-sm shadow-[0_6px_16px_rgba(0,123,255,0.28)] disabled:opacity-60"
                             >
                                 <UserPlus className="size-4" />
-                                <span>Daftar Partner</span>
+                                <span>{processing ? 'Mendaftar...' : 'Daftar Partner'}</span>
                             </button>
                         </form>
 

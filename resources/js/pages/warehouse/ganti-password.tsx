@@ -1,21 +1,21 @@
-import { Head } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { ChevronRight, Eye, EyeOff, KeyRound, Save } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import { toast } from 'sonner';
 
 export default function WarehouseGantiPassword() {
     const [showPassword, setShowPassword] = useState(false);
-    const [currentPassword, setCurrentPassword] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
+    const form = useForm({
+        current_password: '',
+        password: '',
+        password_confirmation: '',
+    });
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-        toast.success('Password admin berhasil diperbarui');
+        form.put('/warehouse/ganti-password', {
+            onSuccess: () => form.reset(),
+        });
     };
 
     return (
@@ -25,9 +25,7 @@ export default function WarehouseGantiPassword() {
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <span>Admin</span>
                 <ChevronRight className="size-3.5" />
-                <span className="font-semibold text-slate-900">
-                    Ganti Password
-                </span>
+                <span className="font-semibold text-slate-900">Ganti Password</span>
             </div>
 
             <div className="mt-4">
@@ -48,9 +46,7 @@ export default function WarehouseGantiPassword() {
                         <KeyRound className="size-4.5" />
                     </div>
                     <div>
-                        <h2 className="text-base font-bold text-slate-950">
-                            Keamanan Password
-                        </h2>
+                        <h2 className="text-base font-bold text-slate-950">Keamanan Password</h2>
                         <p className="text-xs text-slate-500">
                             Masukkan password saat ini terlebih dahulu, lalu buat password baru.
                         </p>
@@ -64,10 +60,13 @@ export default function WarehouseGantiPassword() {
                         </label>
                         <input
                             type={showPassword ? 'text' : 'password'}
-                            value={currentPassword}
-                            onChange={(e) => setCurrentPassword(e.target.value)}
+                            value={form.data.current_password}
+                            onChange={(e) => form.setData('current_password', e.target.value)}
                             className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                         />
+                        {form.errors.current_password && (
+                            <p className="mt-1 text-xs text-rose-600">{form.errors.current_password}</p>
+                        )}
                     </div>
 
                     <div>
@@ -76,10 +75,13 @@ export default function WarehouseGantiPassword() {
                         </label>
                         <input
                             type={showPassword ? 'text' : 'password'}
-                            value={newPassword}
-                            onChange={(e) => setNewPassword(e.target.value)}
+                            value={form.data.password}
+                            onChange={(e) => form.setData('password', e.target.value)}
                             className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                         />
+                        {form.errors.password && (
+                            <p className="mt-1 text-xs text-rose-600">{form.errors.password}</p>
+                        )}
                         <p className="mt-1.5 text-[11px] text-slate-500">
                             Minimal 8 karakter, mengandung huruf besar, huruf kecil, dan angka.
                         </p>
@@ -91,8 +93,8 @@ export default function WarehouseGantiPassword() {
                         </label>
                         <input
                             type={showPassword ? 'text' : 'password'}
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            value={form.data.password_confirmation}
+                            onChange={(e) => form.setData('password_confirmation', e.target.value)}
                             className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm focus:border-[#007bff] focus:outline-none"
                         />
                     </div>
@@ -103,24 +105,17 @@ export default function WarehouseGantiPassword() {
                             onClick={() => setShowPassword((v) => !v)}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                         >
-                            {showPassword ? (
-                                <EyeOff className="size-3.5" />
-                            ) : (
-                                <Eye className="size-3.5" />
-                            )}
-                            <span>
-                                {showPassword
-                                    ? 'Sembunyikan Password'
-                                    : 'Lihat Password'}
-                            </span>
+                            {showPassword ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+                            <span>{showPassword ? 'Sembunyikan Password' : 'Lihat Password'}</span>
                         </button>
 
                         <button
                             type="submit"
-                            className="portal-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs shadow-[0_6px_16px_rgba(0,123,255,0.28)]"
+                            disabled={form.processing}
+                            className="portal-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs shadow-[0_6px_16px_rgba(0,123,255,0.28)] disabled:opacity-60"
                         >
                             <Save className="size-3.5" />
-                            <span>Simpan Password Baru</span>
+                            <span>{form.processing ? 'Menyimpan...' : 'Simpan Password Baru'}</span>
                         </button>
                     </div>
                 </form>
