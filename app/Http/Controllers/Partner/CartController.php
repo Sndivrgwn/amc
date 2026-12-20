@@ -8,6 +8,7 @@ use App\Models\BookVariant;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Partner;
+use App\Support\PortalCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -90,6 +91,8 @@ class CartController extends Controller
             ]);
         }
 
+        PortalCache::forgetUser($request->user()->id);
+
         return back()->with('success', 'Buku berhasil ditambahkan ke keranjang.');
     }
 
@@ -103,6 +106,7 @@ class CartController extends Controller
         ]);
 
         $item->update(['qty' => $validated['qty']]);
+        PortalCache::forgetUser($request->user()->id);
 
         return back();
     }
@@ -113,6 +117,7 @@ class CartController extends Controller
         abort_unless($item->cart_id === $cart->id, 403);
 
         $item->delete();
+        PortalCache::forgetUser($request->user()->id);
 
         return back()->with('success', 'Item dihapus dari keranjang.');
     }
@@ -121,6 +126,7 @@ class CartController extends Controller
     {
         $cart = $this->resolveCart($request);
         $cart->items()->delete();
+        PortalCache::forgetUser($request->user()->id);
 
         return back()->with('success', 'Keranjang dikosongkan.');
     }

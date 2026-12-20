@@ -8,6 +8,7 @@ use App\Models\BookImage;
 use App\Models\Category;
 use App\Models\Publisher;
 use App\Models\Stock;
+use App\Support\PortalCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,49 +23,56 @@ class BookController extends Controller
         $search = trim((string) $request->query('search', ''));
         $status = (string) $request->query('status', 'Semua');
 
-        $query = Book::query()
-            ->with(['category', 'publisher', 'authors', 'images', 'stock'])
-            ->latest();
+        $page = max(1, (int) $request->query('page', 1));
+        $books = PortalCache::rememberScoped(
+            'warehouse',
+            'books:'.md5($search.'|'.$status.'|'.$page),
+            function () use ($search, $status): array {
+                $query = Book::query()
+                    ->with(['category', 'publisher', 'authors', 'images', 'stock'])
+                    ->latest();
 
-        if ($search !== '') {
-            $query->where(function ($q) use ($search): void {
-                $q->where('title', 'ilike', "%{$search}%")
-                    ->orWhere('sku', 'ilike', "%{$search}%")
-                    ->orWhere('isbn', 'ilike', "%{$search}%");
-            });
-        }
+                if ($search !== '') {
+                    $query->where(function ($q) use ($search): void {
+                        $q->where('title', 'ilike', "%{$search}%")
+                            ->orWhere('sku', 'ilike', "%{$search}%")
+                            ->orWhere('isbn', 'ilike', "%{$search}%");
+                    });
+                }
 
-        if ($status !== '' && $status !== 'Semua') {
-            $query->where('status', strtolower($status));
-        }
+                if ($status !== '' && $status !== 'Semua') {
+                    $query->where('status', strtolower($status));
+                }
 
-        $books = $query->paginate(15)->withQueryString()->through(fn (Book $b) => [
-            'id' => $b->id,
-            'title' => $b->title,
-            'subtitle' => $b->subtitle ?? '',
-            'sku' => $b->sku ?? '',
-            'isbn' => $b->isbn ?? '',
-            'category' => $b->category?->name ?? '-',
-            'publisher' => $b->publisher?->name ?? '-',
-            'author' => $b->authors->pluck('name')->join(', ') ?: 'Author belum dipilih',
-            'price' => (float) $b->price,
-            'discount_price' => $b->discount_price !== null ? (float) $b->discount_price : null,
-            'cover_type' => $b->cover_type,
-            'language' => $b->language,
-            'page_count' => $b->page_count,
-            'weight_gram' => $b->weight_gram,
-            'publish_year' => $b->publish_year,
-            'description' => $b->description ?? '',
-            'stock' => $b->stock?->available_qty,
-            'status' => ucfirst($b->status),
-            'created_at' => $b->created_at?->translatedFormat('d F Y') ?? '-',
-            'images' => $b->images->map(fn (BookImage $img) => [
-                'id' => $img->id,
-                'file_url' => $img->file_url,
-                'alt_text' => $img->alt_text ?: $b->title,
-                'is_primary' => $img->is_primary,
-            ])->all(),
-        ]);
+                return $query->paginate(15)->withQueryString()->through(fn (Book $b) => [
+                    'id' => $b->id,
+                    'title' => $b->title,
+                    'subtitle' => $b->subtitle ?? '',
+                    'sku' => $b->sku ?? '',
+                    'isbn' => $b->isbn ?? '',
+                    'category' => $b->category?->name ?? '-',
+                    'publisher' => $b->publisher?->name ?? '-',
+                    'author' => $b->authors->pluck('name')->join(', ') ?: 'Author belum dipilih',
+                    'price' => (float) $b->price,
+                    'discount_price' => $b->discount_price !== null ? (float) $b->discount_price : null,
+                    'cover_type' => $b->cover_type,
+                    'language' => $b->language,
+                    'page_count' => $b->page_count,
+                    'weight_gram' => $b->weight_gram,
+                    'publish_year' => $b->publish_year,
+                    'description' => $b->description ?? '',
+                    'stock' => $b->stock?->available_qty,
+                    'status' => ucfirst($b->status),
+                    'created_at' => $b->created_at?->translatedFormat('d F Y') ?? '-',
+                    'images' => $b->images->map(fn (BookImage $img) => [
+                        'id' => $img->id,
+                        'file_url' => $img->file_url,
+                        'alt_text' => $img->alt_text ?: $b->title,
+                        'is_primary' => $img->is_primary,
+                    ])->all(),
+                ])->toArray();
+            }
+        );
 
         return Inertia::render('warehouse/daftar-buku', [
             'books' => $books,
@@ -139,6 +147,8 @@ class BookController extends Controller
             ]);
         });
 
+        PortalCache::bump('warehouse', 'catalog');
+
         return back()->with('success', 'Buku baru berhasil disimpan.');
     }
 
@@ -196,6 +206,8 @@ class BookController extends Controller
             'status' => $validated['status'],
             'description' => $validated['description'] ?? null,
         ]);
+
+        PortalCache::bump('warehouse', 'catalog');
 
         return back()->with('success', 'Perubahan buku berhasil disimpan.');
     }

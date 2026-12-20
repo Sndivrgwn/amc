@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Cart;
+use App\Support\PortalCache;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -20,14 +20,8 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $user = $request->user()?->loadMissing('role', 'partner');
-        $cartCount = 0;
-
-        if ($user?->partner) {
-            $cartCount = (int) Cart::where('partner_id', $user->partner->id)
-                ->withSum('items', 'qty')
-                ->value('items_sum_qty');
-        }
+        $user = $request->user();
+        $ctx = $user ? PortalCache::userContext($user) : null;
 
         return [
             ...parent::share($request),
@@ -39,17 +33,17 @@ class HandleInertiaRequests extends Middleware
                     'username' => $user->username ?: $user->name,
                     'email' => $user->email,
                     'phone' => $user->phone,
-                    'role_code' => $user->role?->code ?? 'partner',
-                    'role_name' => $user->role?->name ?? 'Pengguna',
+                    'role_code' => $ctx['role_code'] ?? 'partner',
+                    'role_name' => $ctx['role_name'] ?? 'Pengguna',
                     'avatar_initial' => strtoupper(substr($user->username ?: $user->name, 0, 1)),
-                    'partner' => $user->partner ? [
-                        'id' => $user->partner->id,
-                        'business_name' => $user->partner->business_name,
-                        'status' => $user->partner->status,
+                    'partner' => $ctx && $ctx['partner_id'] ? [
+                        'id' => $ctx['partner_id'],
+                        'business_name' => $ctx['business_name'],
+                        'status' => $ctx['partner_status'],
                     ] : null,
                 ] : null,
             ],
-            'cartCount' => $cartCount,
+            'cartCount' => $ctx['cart_count'] ?? 0,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

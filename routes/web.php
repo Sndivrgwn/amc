@@ -95,7 +95,7 @@ Route::prefix('warehouse')
 
         Route::get('/laporan-gudang', [WarehouseReportController::class, 'warehouseStock'])->name('laporan-gudang');
         Route::get('/laporan', [WarehouseReportController::class, 'business'])->name('laporan');
-        Route::get('/unduh-laporan', [WarehouseReportController::class, 'exports'])->name('unduh-laporan');
+        Route::get('/unduh-laporan', [WarehouseReportController::class, 'exportList'])->name('unduh-laporan');
         Route::post('/unduh-laporan', [WarehouseReportController::class, 'storeExport'])->name('unduh-laporan.store');
 
         Route::get('/ganti-password', [WarehousePasswordController::class, 'edit'])->name('ganti-password');

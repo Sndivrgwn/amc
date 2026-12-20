@@ -201,6 +201,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                                     key={item.href}
                                     href={item.href}
                                     prefetch="hover"
+                                    cacheFor="30s"
                                     onClick={() => setMobileOpen(false)}
                                     title={compact ? item.label : undefined}
                                     className={cn(

@@ -15,6 +15,7 @@ use App\Models\PaymentMethod;
 use App\Models\Shipment;
 use App\Models\Stock;
 use App\Models\StockMovement;
+use App\Support\PortalCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -219,6 +220,9 @@ class OrderController extends Controller
             return $order;
         });
 
+        PortalCache::forgetUser($user->id);
+        PortalCache::bump("partner:{$user->id}", 'catalog', 'warehouse');
+
         return redirect("/partner/pesanan/{$order->id}")
             ->with('success', "Pesanan {$order->order_number} berhasil dibuat.");
     }
@@ -289,6 +293,8 @@ class OrderController extends Controller
             'cancelled_at' => now(),
             'cancel_reason' => 'Dibatalkan oleh partner dalam batas 24 jam.',
         ]);
+
+        PortalCache::bump("partner:{$request->user()->id}", 'warehouse');
 
         return back()->with('success', 'Pesanan berhasil dibatalkan.');
     }

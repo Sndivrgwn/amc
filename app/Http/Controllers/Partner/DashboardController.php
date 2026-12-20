@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Partner;
 
 use App\Http\Controllers\Controller;
-use App\Models\Partner;
-use App\Models\PartnerCredit;
+use App\Support\PortalCache;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -14,78 +14,84 @@ class DashboardController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $partner = $this->resolvePartner($request);
-        $credit = $partner->credit ?? PartnerCredit::create([
-            'partner_id' => $partner->id,
-            'credit_limit' => 0,
-            'used_amount' => 0,
-            'reserved_amount' => 0,
-            'status' => 'active',
-        ]);
+        $data = PortalCache::rememberScoped("partner:{$user->id}", 'dashboard', function () use ($user): array {
+            $row = DB::selectOne(
+                'SELECT
+                    p.business_name, p.pic_name, p.pic_phone, p.business_phone,
+                    p.city, p.province, p.status AS partner_status,
+                    COALESCE(pc.credit_limit, 0) AS credit_limit,
+                    COALESCE(pc.used_amount, 0) AS used_amount,
+                    COALESCE(pc.reserved_amount, 0) AS reserved_amount,
+                    COALESCE(pc.status, \'active\') AS credit_status
+                FROM partners p
+                LEFT JOIN partner_credits pc ON pc.partner_id = p.id
+                WHERE p.user_id = ?
+                LIMIT 1',
+                [$user->id]
+            );
 
-        return Inertia::render('partner/beranda', [
-            'profile' => [
-                'username' => $user->username ?: $user->name,
-                'business_name' => $partner->business_name,
-                'pic_name' => $partner->pic_name ?: 'Belum tersedia',
-                'pic_phone' => $partner->pic_phone ?: 'Belum tersedia',
-                'business_phone' => $partner->business_phone ?: 'Belum tersedia',
-                'email' => $user->email,
-                'city_province' => trim(implode(', ', array_filter([$partner->city, $partner->province]))) ?: 'Belum tersedia',
-                'status' => $partner->status === 'active' ? 'Partner Aktif' : ucfirst($partner->status),
-            ],
-            'credit' => $this->formatCredit($credit),
-        ]);
+            $limit = (float) ($row?->credit_limit ?? 0);
+            $used = (float) ($row?->used_amount ?? 0);
+            $reserved = (float) ($row?->reserved_amount ?? 0);
+            $available = max(0.0, $limit - $used - $reserved);
+
+            return [
+                'profile' => [
+                    'username' => $user->username ?: $user->name,
+                    'business_name' => $row?->business_name ?? $user->name,
+                    'pic_name' => $row?->pic_name ?: 'Belum tersedia',
+                    'pic_phone' => $row?->pic_phone ?: 'Belum tersedia',
+                    'business_phone' => $row?->business_phone ?: 'Belum tersedia',
+                    'email' => $user->email,
+                    'city_province' => trim(implode(', ', array_filter([$row?->city, $row?->province]))) ?: 'Belum tersedia',
+                    'status' => ($row?->partner_status ?? 'active') === 'active' ? 'Partner Aktif' : ucfirst((string) $row?->partner_status),
+                ],
+                'credit' => [
+                    'credit_limit' => $limit,
+                    'used_amount' => $used,
+                    'reserved_amount' => $reserved,
+                    'available_amount' => $available,
+                    'usage_percent' => $limit > 0 ? round((($used + $reserved) / $limit) * 100, 1) : 0.0,
+                    'status' => ($row?->credit_status ?? 'active') === 'active' ? 'Aktif' : 'Dibekukan',
+                ],
+            ];
+        });
+
+        return Inertia::render('partner/beranda', $data);
     }
 
     public function credit(Request $request): Response
     {
-        $partner = $this->resolvePartner($request);
-        $credit = $partner->credit ?? PartnerCredit::create([
-            'partner_id' => $partner->id,
-            'credit_limit' => 0,
-            'used_amount' => 0,
-            'reserved_amount' => 0,
-            'status' => 'active',
-        ]);
-
-        return Inertia::render('partner/kredit', [
-            'credit' => $this->formatCredit($credit),
-        ]);
-    }
-
-    private function resolvePartner(Request $request): Partner
-    {
         $user = $request->user();
+        $credit = PortalCache::rememberScoped("partner:{$user->id}", 'credit', function () use ($user): array {
+            $row = DB::selectOne(
+                'SELECT
+                    COALESCE(pc.credit_limit, 0) AS credit_limit,
+                    COALESCE(pc.used_amount, 0) AS used_amount,
+                    COALESCE(pc.reserved_amount, 0) AS reserved_amount,
+                    COALESCE(pc.status, \'active\') AS credit_status
+                FROM partners p
+                LEFT JOIN partner_credits pc ON pc.partner_id = p.id
+                WHERE p.user_id = ?
+                LIMIT 1',
+                [$user->id]
+            );
 
-        return Partner::with('credit')->firstOrCreate(
-            ['user_id' => $user->id],
-            [
-                'business_name' => $user->full_name ?: $user->name,
-                'pic_name' => $user->full_name ?: $user->name,
-                'status' => 'active',
-            ]
-        );
-    }
+            $limit = (float) ($row?->credit_limit ?? 0);
+            $used = (float) ($row?->used_amount ?? 0);
+            $reserved = (float) ($row?->reserved_amount ?? 0);
+            $available = max(0.0, $limit - $used - $reserved);
 
-    /**
-     * @return array<string, mixed>
-     */
-    private function formatCredit(PartnerCredit $credit): array
-    {
-        $limit = (float) $credit->credit_limit;
-        $used = (float) $credit->used_amount;
-        $reserved = (float) $credit->reserved_amount;
-        $available = max(0.0, $limit - $used - $reserved);
-        $percent = $limit > 0 ? round((($used + $reserved) / $limit) * 100, 1) : 0.0;
+            return [
+                'credit_limit' => $limit,
+                'used_amount' => $used,
+                'reserved_amount' => $reserved,
+                'available_amount' => $available,
+                'usage_percent' => $limit > 0 ? round((($used + $reserved) / $limit) * 100, 1) : 0.0,
+                'status' => ($row?->credit_status ?? 'active') === 'active' ? 'Aktif' : 'Dibekukan',
+            ];
+        });
 
-        return [
-            'credit_limit' => $limit,
-            'used_amount' => $used,
-            'reserved_amount' => $reserved,
-            'available_amount' => $available,
-            'usage_percent' => $percent,
-            'status' => $credit->status === 'active' ? 'Aktif' : 'Dibekukan',
-        ];
+        return Inertia::render('partner/kredit', ['credit' => $credit]);
     }
 }

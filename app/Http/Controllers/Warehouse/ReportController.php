@@ -77,7 +77,7 @@ class ReportController extends Controller
         ]);
     }
 
-    public function exports(Request $request): Response
+    public function exportList(Request $request): Response
     {
         $exports = ReportExport::where('created_by', $request->user()->id)
             ->latest('created_at')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Partner;
 
 use App\Http\Controllers\Controller;
 use App\Models\Partner;
+use App\Support\PortalCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -55,6 +56,9 @@ class ProfileController extends Controller
             'phone' => $validated['phone'] ?: null,
         ]);
 
+        PortalCache::forgetUser($user->id);
+        PortalCache::bump("partner:{$user->id}");
+
         return back()->with('success', 'Profil akun berhasil diperbarui.');
     }
 
@@ -77,6 +81,8 @@ class ProfileController extends Controller
         );
 
         $partner->update($validated);
+        PortalCache::forgetUser($request->user()->id);
+        PortalCache::bump("partner:{$request->user()->id}");
 
         return back()->with('success', 'Data usaha berhasil diperbarui.');
     }
