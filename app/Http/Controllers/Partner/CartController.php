@@ -11,6 +11,8 @@ use App\Models\Partner;
 use App\Support\PortalCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,37 +20,64 @@ class CartController extends Controller
 {
     public function index(Request $request): Response
     {
-        $cart = $this->resolveCart($request);
-        $cart->load(['items.book.category', 'items.book.images', 'items.book.stock', 'items.variant.option1', 'items.variant.option2']);
+        $partnerId = $this->resolvePartnerId($request);
 
-        $items = $cart->items->map(function (CartItem $item): array {
-            $unitPrice = $item->variant ? (float) $item->variant->price : (float) $item->book->price;
-            $variationLabel = $item->variant
-                ? trim(implode(' / ', array_filter([$item->variant->option1?->value, $item->variant->option2?->value])))
-                : null;
+        $rows = DB::select(
+            "SELECT
+                ci.id, ci.book_id, ci.qty,
+                b.title, b.price AS book_price, b.language, b.page_count,
+                COALESCE(c.name, 'Umum') AS category_name,
+                COALESCE(s.available_qty, 0) AS available_stock,
+                bv.price AS variant_price,
+                o1.value AS opt1_val,
+                o2.value AS opt2_val,
+                (SELECT bi.file_url FROM book_images bi WHERE bi.book_id = b.id ORDER BY bi.is_primary DESC, bi.sort_order ASC LIMIT 1) AS image_url
+            FROM carts ca
+            JOIN cart_items ci ON ci.cart_id = ca.id
+            JOIN books b ON b.id = ci.book_id
+            LEFT JOIN categories c ON c.id = b.category_id
+            LEFT JOIN stocks s ON s.book_id = b.id
+            LEFT JOIN book_variants bv ON bv.id = ci.variant_id
+            LEFT JOIN book_variation_options o1 ON o1.id = bv.option1_id
+            LEFT JOIN book_variation_options o2 ON o2.id = bv.option2_id
+            WHERE ca.partner_id = ?
+            ORDER BY ci.id ASC",
+            [$partnerId]
+        );
+
+        $totalQty = 0;
+        $subtotal = 0.0;
+
+        $items = array_map(function ($r) use (&$totalQty, &$subtotal): array {
+            $unitPrice = $r->variant_price !== null ? (float) $r->variant_price : (float) $r->book_price;
+            $qty = (int) $r->qty;
+            $lineSubtotal = $unitPrice * $qty;
+            $totalQty += $qty;
+            $subtotal += $lineSubtotal;
+            $variationLabel = trim(implode(' / ', array_filter([$r->opt1_val, $r->opt2_val]))) ?: null;
 
             return [
-                'id' => $item->id,
-                'book_id' => $item->book_id,
-                'title' => $item->book->title,
-                'category' => $item->book->category?->name ?? 'Umum',
-                'language' => $item->book->language,
-                'pages' => $item->book->page_count ? "{$item->book->page_count} halaman" : '-',
-                'image_url' => $item->book->images->first()?->file_url,
+                'id' => (int) $r->id,
+                'book_id' => $r->book_id,
+                'title' => $r->title,
+                'category' => $r->category_name,
+                'language' => $r->language,
+                'pages' => $r->page_count ? "{$r->page_count} halaman" : '-',
+                'image_url' => $r->image_url,
                 'variation_label' => $variationLabel,
                 'unit_price' => $unitPrice,
-                'qty' => $item->qty,
-                'subtotal' => $unitPrice * $item->qty,
-                'available_stock' => (int) ($item->book->stock?->available_qty ?? 0),
+                'qty' => $qty,
+                'subtotal' => $lineSubtotal,
+                'available_stock' => (int) $r->available_stock,
             ];
-        })->values();
+        }, $rows);
 
         return Inertia::render('partner/keranjang', [
             'items' => $items,
             'summary' => [
-                'total_qty' => (int) $items->sum('qty'),
-                'total_types' => $items->count(),
-                'subtotal' => (float) $items->sum('subtotal'),
+                'total_qty' => $totalQty,
+                'total_types' => count($items),
+                'subtotal' => $subtotal,
             ],
         ]);
     }
@@ -74,7 +103,9 @@ class CartController extends Controller
                 ->firstOrFail();
         }
 
-        $cart = $this->resolveCart($request);
+        $partnerId = $this->resolvePartnerId($request);
+        $cart = Cart::firstOrCreate(['partner_id' => $partnerId]);
+
         $existing = CartItem::where('cart_id', $cart->id)
             ->where('book_id', $book->id)
             ->where('variant_id', $validated['variant_id'] ?? null)
@@ -96,67 +127,112 @@ class CartController extends Controller
         return back()->with('success', 'Buku berhasil ditambahkan ke keranjang.');
     }
 
-    public function updateItem(Request $request, CartItem $item): RedirectResponse
+    public function updateItem(Request $request, int $item): RedirectResponse|HttpResponse
     {
-        $cart = $this->resolveCart($request);
-        abort_unless($item->cart_id === $cart->id, 403);
-
         $validated = $request->validate([
             'qty' => ['required', 'integer', 'min:1'],
         ]);
 
-        $item->update(['qty' => $validated['qty']]);
+        $partnerId = $this->resolvePartnerId($request);
+
+        $updated = DB::update(
+            'UPDATE cart_items ci
+             SET qty = ?, updated_at = NOW()
+             FROM carts ca
+             WHERE ci.cart_id = ca.id AND ci.id = ? AND ca.partner_id = ?',
+            [$validated['qty'], $item, $partnerId]
+        );
+
+        abort_unless($updated > 0, 404);
+
         PortalCache::forgetUser($request->user()->id);
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
 
         return back();
     }
 
-    public function removeItem(Request $request, CartItem $item): RedirectResponse
+    public function removeItem(Request $request, int $item): RedirectResponse|HttpResponse
     {
-        $cart = $this->resolveCart($request);
-        abort_unless($item->cart_id === $cart->id, 403);
+        $partnerId = $this->resolvePartnerId($request);
 
-        $item->delete();
+        DB::delete(
+            'DELETE FROM cart_items ci
+             USING carts ca
+             WHERE ci.cart_id = ca.id AND ci.id = ? AND ca.partner_id = ?',
+            [$item, $partnerId]
+        );
+
         PortalCache::forgetUser($request->user()->id);
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
 
         return back()->with('success', 'Item dihapus dari keranjang.');
     }
 
-    public function clear(Request $request): RedirectResponse
+    public function clear(Request $request): RedirectResponse|HttpResponse
     {
-        $cart = $this->resolveCart($request);
-        $cart->items()->delete();
+        $partnerId = $this->resolvePartnerId($request);
+
+        DB::delete(
+            'DELETE FROM cart_items ci
+             USING carts ca
+             WHERE ci.cart_id = ca.id AND ca.partner_id = ?',
+            [$partnerId]
+        );
+
         PortalCache::forgetUser($request->user()->id);
+
+        if ($request->expectsJson()) {
+            return response()->noContent();
+        }
 
         return back()->with('success', 'Keranjang dikosongkan.');
     }
 
     public function check(Request $request): RedirectResponse
     {
-        $cart = $this->resolveCart($request);
-        $cart->load('items.book.stock');
+        $partnerId = $this->resolvePartnerId($request);
+        $rows = DB::select(
+            'SELECT ci.qty, b.title, COALESCE(s.available_qty, 0) AS available_qty
+             FROM carts ca
+             JOIN cart_items ci ON ci.cart_id = ca.id
+             JOIN books b ON b.id = ci.book_id
+             LEFT JOIN stocks s ON s.book_id = b.id
+             WHERE ca.partner_id = ?',
+            [$partnerId]
+        );
 
-        if ($cart->items->isEmpty()) {
+        if (count($rows) === 0) {
             return back()->with('error', 'Keranjang masih kosong.');
         }
 
-        foreach ($cart->items as $item) {
-            $avail = (int) ($item->book->stock?->available_qty ?? 0);
-            if ($item->qty > $avail) {
-                return back()->with('error', "Stok buku {$item->book->title} tidak mencukupi (tersedia {$avail}).");
+        foreach ($rows as $row) {
+            if ((int) $row->qty > (int) $row->available_qty) {
+                return back()->with('error', "Stok buku {$row->title} tidak mencukupi (tersedia {$row->available_qty}).");
             }
         }
 
         return back()->with('success', 'Keranjang siap digunakan dan dilanjutkan ke pembuatan pesanan.');
     }
 
-    private function resolveCart(Request $request): Cart
+    private function resolvePartnerId(Request $request): string
     {
+        $ctx = PortalCache::userContext($request->user());
+        if ($ctx['partner_id']) {
+            return $ctx['partner_id'];
+        }
+
         $partner = Partner::firstOrCreate(
             ['user_id' => $request->user()->id],
             ['business_name' => $request->user()->name, 'status' => 'active']
         );
+        PortalCache::forgetUser($request->user()->id);
 
-        return Cart::firstOrCreate(['partner_id' => $partner->id]);
+        return $partner->id;
     }
 }

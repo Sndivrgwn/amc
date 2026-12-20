@@ -8,6 +8,8 @@ import {
     ShoppingCart,
     Trash2,
 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { BookCover } from '@/components/portal/book-cover';
 import { formatRupiah } from '@/data/mock-data';
 
@@ -28,29 +30,103 @@ type CartItemRow = {
 
 type Props = {
     items: CartItemRow[];
-    summary: {
-        total_qty: number;
-        total_types: number;
-        subtotal: number;
-    };
 };
 
-export default function PartnerKeranjang({ items, summary }: Props) {
+function getXsrfToken(): string {
+    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+export default function PartnerKeranjang({ items }: Props) {
+    const [localItems, setLocalItems] = useState<CartItemRow[]>(items);
+    const debounceTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
+
+    useEffect(() => {
+        setLocalItems(items);
+    }, [items]);
+
+    useEffect(() => {
+        const timers = debounceTimers.current;
+        return () => {
+            Object.values(timers).forEach(clearTimeout);
+        };
+    }, []);
+
+    const totalQty = localItems.reduce((sum, item) => sum + item.qty, 0);
+    const totalTypes = localItems.length;
+    const subtotal = localItems.reduce(
+        (sum, item) => sum + item.unit_price * item.qty,
+        0,
+    );
+
     const updateQty = (item: CartItemRow, nextQty: number) => {
-        if (nextQty < 1) return;
-        router.patch(
-            `/partner/keranjang/items/${item.id}`,
-            { qty: nextQty },
-            { preserveScroll: true },
+        const clamped = Math.max(1, Math.min(nextQty, Math.max(1, item.available_stock)));
+        if (clamped === item.qty) return;
+
+        // Instant 0ms optimistic UI update
+        setLocalItems((prev) =>
+            prev.map((row) =>
+                row.id === item.id
+                    ? { ...row, qty: clamped, subtotal: row.unit_price * clamped }
+                    : row,
+            ),
         );
+
+        // Debounce rapid +/- clicks into 1 single lightweight PATCH request
+        if (debounceTimers.current[item.id]) {
+            clearTimeout(debounceTimers.current[item.id]);
+        }
+
+        debounceTimers.current[item.id] = setTimeout(() => {
+            void fetch(`/partner/keranjang/items/${item.id}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': getXsrfToken(),
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ qty: clamped }),
+            }).then((res) => {
+                if (!res.ok) {
+                    toast.error('Gagal memperbarui jumlah buku.');
+                    router.reload({ only: ['items', 'cartCount'] });
+                }
+            });
+        }, 250);
     };
 
     const removeItem = (id: number) => {
-        router.delete(`/partner/keranjang/items/${id}`, { preserveScroll: true });
+        if (debounceTimers.current[id]) {
+            clearTimeout(debounceTimers.current[id]);
+        }
+        // Instant 0ms optimistic removal
+        setLocalItems((prev) => prev.filter((row) => row.id !== id));
+        toast.success('Item dihapus dari keranjang.');
+
+        void fetch(`/partner/keranjang/items/${id}`, {
+            method: 'DELETE',
+            headers: {
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': getXsrfToken(),
+            },
+            credentials: 'same-origin',
+        });
     };
 
     const clearCart = () => {
-        router.delete('/partner/keranjang', { preserveScroll: true });
+        Object.values(debounceTimers.current).forEach(clearTimeout);
+        setLocalItems([]);
+        toast.success('Keranjang dikosongkan.');
+
+        void fetch('/partner/keranjang', {
+            method: 'DELETE',
+            headers: {
+                Accept: 'application/json',
+                'X-XSRF-TOKEN': getXsrfToken(),
+            },
+            credentials: 'same-origin',
+        });
     };
 
     const checkCart = () => {
@@ -89,7 +165,7 @@ export default function PartnerKeranjang({ items, summary }: Props) {
                 </p>
             </div>
 
-            {items.length === 0 ? (
+            {localItems.length === 0 ? (
                 <div className="portal-card mt-6 p-6">
                     <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-100 bg-slate-50/40 px-6 py-16 text-center">
                         <div className="flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
@@ -113,7 +189,7 @@ export default function PartnerKeranjang({ items, summary }: Props) {
             ) : (
                 <div className="mt-6 grid gap-5 lg:grid-cols-[1.6fr_340px]">
                     <div className="space-y-4">
-                        {items.map((item) => (
+                        {localItems.map((item) => (
                             <div key={item.id} className="portal-card p-5">
                                 <div className="flex flex-col gap-4 sm:flex-row">
                                     <BookCover
@@ -160,7 +236,7 @@ export default function PartnerKeranjang({ items, summary }: Props) {
                                                     Subtotal
                                                 </p>
                                                 <p className="mt-0.5 text-sm font-bold text-slate-950">
-                                                    {formatRupiah(item.subtotal)}
+                                                    {formatRupiah(item.unit_price * item.qty)}
                                                 </p>
                                             </div>
                                             <div className="rounded-xl bg-slate-50 p-3">
@@ -180,7 +256,7 @@ export default function PartnerKeranjang({ items, summary }: Props) {
                                                     onClick={() =>
                                                         updateQty(item, item.qty - 1)
                                                     }
-                                                    className="flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                                                    className="flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 active:scale-95"
                                                 >
                                                     <Minus className="size-3.5" />
                                                 </button>
@@ -192,7 +268,7 @@ export default function PartnerKeranjang({ items, summary }: Props) {
                                                     onClick={() =>
                                                         updateQty(item, item.qty + 1)
                                                     }
-                                                    className="flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                                                    className="flex size-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-50 active:scale-95"
                                                 >
                                                     <Plus className="size-3.5" />
                                                 </button>
@@ -222,13 +298,13 @@ export default function PartnerKeranjang({ items, summary }: Props) {
                             <div className="flex items-center justify-between text-xs text-slate-600">
                                 <span>Total Buku</span>
                                 <span className="font-bold text-slate-900">
-                                    {summary.total_qty} item
+                                    {totalQty} item
                                 </span>
                             </div>
                             <div className="mt-2.5 flex items-center justify-between text-xs text-slate-600">
                                 <span>Jenis buku</span>
                                 <span className="font-bold text-slate-900">
-                                    {summary.total_types} buku
+                                    {totalTypes} buku
                                 </span>
                             </div>
                             <div className="mt-3.5 flex items-center justify-between border-t border-slate-200/80 pt-3.5">
@@ -236,7 +312,7 @@ export default function PartnerKeranjang({ items, summary }: Props) {
                                     Subtotal
                                 </span>
                                 <span className="text-base font-extrabold text-slate-950">
-                                    {formatRupiah(summary.subtotal)}
+                                    {formatRupiah(subtotal)}
                                 </span>
                             </div>
                         </div>
