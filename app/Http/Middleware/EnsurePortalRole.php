@@ -18,14 +18,23 @@ class EnsurePortalRole
         }
 
         $ctx = PortalCache::userContext($user);
-        $isWarehouse = in_array($ctx['role_code'], ['warehouse_admin', 'finance_admin', 'super_admin'], true);
+        $roleCode = $ctx['role_code'];
 
-        if ($portal === 'warehouse' && ! $isWarehouse) {
-            return redirect('/partner');
+        $isAdmin = in_array($roleCode, ['super_admin', 'owner', 'finance_admin', 'product_admin', 'sales'], true);
+        $isWarehouse = $roleCode === 'warehouse_admin';
+
+        $home = $isAdmin ? '/admin' : ($isWarehouse ? '/warehouse' : '/partner');
+
+        if ($portal === 'admin' && ! $isAdmin) {
+            return redirect($home);
         }
 
-        if ($portal === 'partner' && $isWarehouse) {
-            return redirect('/warehouse');
+        if ($portal === 'warehouse' && ! $isWarehouse && ! $isAdmin) {
+            return redirect($home);
+        }
+
+        if ($portal === 'partner' && ($isWarehouse || $isAdmin)) {
+            return redirect($home);
         }
 
         return $next($request);

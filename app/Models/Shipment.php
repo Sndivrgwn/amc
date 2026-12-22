@@ -41,4 +41,9 @@ class Shipment extends Model
     {
         return $this->belongsTo(Order::class);
     }
+
+    public function printer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'printed_by');
+    }
 }

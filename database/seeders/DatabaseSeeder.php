@@ -32,8 +32,11 @@ class DatabaseSeeder extends Seeder
         // 1. Roles
         $partnerRole = Role::updateOrCreate(['code' => 'partner'], ['name' => 'Pengguna']);
         $warehouseRole = Role::updateOrCreate(['code' => 'warehouse_admin'], ['name' => 'Warehouse Admin']);
-        Role::updateOrCreate(['code' => 'finance_admin'], ['name' => 'Finance Admin']);
-        Role::updateOrCreate(['code' => 'super_admin'], ['name' => 'Super Admin']);
+        $financeRole = Role::updateOrCreate(['code' => 'finance_admin'], ['name' => 'Finance Admin']);
+        $superAdminRole = Role::updateOrCreate(['code' => 'super_admin'], ['name' => 'Super Admin']);
+        $ownerRole = Role::updateOrCreate(['code' => 'owner'], ['name' => 'Owner']);
+        $productAdminRole = Role::updateOrCreate(['code' => 'product_admin'], ['name' => 'Product Admin']);
+        $salesRole = Role::updateOrCreate(['code' => 'sales'], ['name' => 'Sales']);
 
         // 2. Payment Methods
         $qris = PaymentMethod::updateOrCreate(
@@ -61,7 +64,42 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 3. Users (Demo Partner + Demo Warehouse Admin)
+        // 3. Users (Super Admin + Staff + Demo Partner + Demo Warehouse Admin)
+        User::firstOrCreate(
+            ['email' => 'admin@amcbook.store'],
+            [
+                'role_id' => $superAdminRole->id,
+                'name' => 'Super Admin',
+                'full_name' => 'Super Admin',
+                'username' => 'superadmin',
+                'phone' => '081200000000',
+                'password' => Hash::make('Password123!'),
+                'status' => 'active',
+                'email_verified_at' => now(),
+                'last_login_at' => now(),
+            ]
+        );
+
+        foreach ([
+            ['email' => 'finance-admin@amcbook.store', 'name' => 'Finance Admin', 'username' => 'financeadmin', 'role_id' => $financeRole->id],
+            ['email' => 'product-admin@amcbook.store', 'name' => 'Product Admin', 'username' => 'productadmin', 'role_id' => $productAdminRole->id],
+            ['email' => 'owner@amcbook.store', 'name' => 'Owner', 'username' => 'owner', 'role_id' => $ownerRole->id],
+            ['email' => 'sales@amcbook.store', 'name' => 'Sales', 'username' => 'sales', 'role_id' => $salesRole->id],
+        ] as $staff) {
+            User::firstOrCreate(
+                ['email' => $staff['email']],
+                [
+                    'role_id' => $staff['role_id'],
+                    'name' => $staff['name'],
+                    'full_name' => $staff['name'],
+                    'username' => $staff['username'],
+                    'password' => Hash::make('Password123!'),
+                    'status' => 'active',
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
+
         $adminUser = User::firstOrCreate(
             ['email' => 'admin@amc.test'],
             [

@@ -1,6 +1,7 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import AdminLayout from '@/layouts/admin-layout';
 import AppLayout from '@/layouts/app-layout';
 import PartnerLayout from '@/layouts/partner-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -15,6 +16,8 @@ void createInertiaApp({
             case name === 'welcome':
             case name.startsWith('auth/'):
                 return null;
+            case name.startsWith('admin/'):
+                return AdminLayout;
             case name.startsWith('partner/'):
                 return PartnerLayout;
             case name.startsWith('warehouse/'):

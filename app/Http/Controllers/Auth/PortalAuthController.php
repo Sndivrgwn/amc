@@ -7,6 +7,7 @@ use App\Models\Partner;
 use App\Models\PartnerCredit;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -70,6 +71,9 @@ class PortalAuthController extends Controller
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->save();
 
+        AuditLogger::log('AUTH', 'auth.login', User::class, $user->id, ['identifier' => $identifier], $request, $user);
+        AuditLogger::securityEvent('login_succeeded', 'Login pengguna berhasil.', 'info', $user, $request);
+
         return redirect()->intended($this->homeFor($user));
     }
 
@@ -128,18 +132,31 @@ class PortalAuthController extends Controller
 
     public function quickDemoLogin(Request $request, string $portal): RedirectResponse
     {
-        $email = $portal === 'warehouse' ? 'admin@amc.test' : 'riafaturrohmann@gmail.com';
+        $email = match ($portal) {
+            'admin' => 'admin@amcbook.store',
+            'warehouse' => 'admin@amc.test',
+            default => 'riafaturrohmann@gmail.com',
+        };
         $user = User::with('role')->where('email', $email)->firstOrFail();
 
         Auth::login($user, true);
         $request->session()->regenerate();
         $user->forceFill(['last_login_at' => now()])->save();
 
+        AuditLogger::log('AUTH', 'auth.login', User::class, $user->id, ['demo_portal' => $portal], $request, $user);
+        AuditLogger::securityEvent('login_succeeded', 'Login pengguna berhasil.', 'info', $user, $request);
+
         return redirect($this->homeFor($user));
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        if ($user) {
+            AuditLogger::log('AUTH', 'auth.logout', User::class, $user->id, [], $request, $user);
+            AuditLogger::securityEvent('logout', 'Pengguna logout dan token aktif dicabut.', 'info', $user, $request);
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -149,6 +166,6 @@ class PortalAuthController extends Controller
 
     private function homeFor(User $user): string
     {
-        return $user->isWarehouseStaff() ? '/warehouse' : '/partner';
+        return $user->homePath();
     }
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::login
- * @see app/Http/Controllers/Auth/PortalAuthController.php:33
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:34
  * @route '/login'
  */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ login.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::login
- * @see app/Http/Controllers/Auth/PortalAuthController.php:33
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:34
  * @route '/login'
  */
 login.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ login.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::login
- * @see app/Http/Controllers/Auth/PortalAuthController.php:33
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:34
  * @route '/login'
  */
 login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::login
- * @see app/Http/Controllers/Auth/PortalAuthController.php:33
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:34
  * @route '/login'
  */
     const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::login
- * @see app/Http/Controllers/Auth/PortalAuthController.php:33
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:34
  * @route '/login'
  */
         loginForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     login.form = loginForm
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::register
- * @see app/Http/Controllers/Auth/PortalAuthController.php:85
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:89
  * @route '/register'
  */
 export const register = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -71,7 +71,7 @@ register.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::register
- * @see app/Http/Controllers/Auth/PortalAuthController.php:85
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:89
  * @route '/register'
  */
 register.url = (options?: RouteQueryOptions) => {
@@ -80,7 +80,7 @@ register.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::register
- * @see app/Http/Controllers/Auth/PortalAuthController.php:85
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:89
  * @route '/register'
  */
 register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -90,7 +90,7 @@ register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::register
- * @see app/Http/Controllers/Auth/PortalAuthController.php:85
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:89
  * @route '/register'
  */
     const registerForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -100,7 +100,7 @@ register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::register
- * @see app/Http/Controllers/Auth/PortalAuthController.php:85
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:89
  * @route '/register'
  */
         registerForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -111,7 +111,7 @@ register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     register.form = registerForm
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::demoLogin
- * @see app/Http/Controllers/Auth/PortalAuthController.php:129
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:133
  * @route '/demo-login/{portal}'
  */
 export const demoLogin = (args: { portal: string | number } | [portal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -126,7 +126,7 @@ demoLogin.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::demoLogin
- * @see app/Http/Controllers/Auth/PortalAuthController.php:129
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:133
  * @route '/demo-login/{portal}'
  */
 demoLogin.url = (args: { portal: string | number } | [portal: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -154,7 +154,7 @@ demoLogin.url = (args: { portal: string | number } | [portal: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::demoLogin
- * @see app/Http/Controllers/Auth/PortalAuthController.php:129
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:133
  * @route '/demo-login/{portal}'
  */
 demoLogin.post = (args: { portal: string | number } | [portal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -164,7 +164,7 @@ demoLogin.post = (args: { portal: string | number } | [portal: string | number ]
 
     /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::demoLogin
- * @see app/Http/Controllers/Auth/PortalAuthController.php:129
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:133
  * @route '/demo-login/{portal}'
  */
     const demoLoginForm = (args: { portal: string | number } | [portal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -174,7 +174,7 @@ demoLogin.post = (args: { portal: string | number } | [portal: string | number ]
 
             /**
 * @see \App\Http\Controllers\Auth\PortalAuthController::demoLogin
- * @see app/Http/Controllers/Auth/PortalAuthController.php:129
+ * @see app/Http/Controllers/Auth/PortalAuthController.php:133
  * @route '/demo-login/{portal}'
  */
         demoLoginForm.post = (args: { portal: string | number } | [portal: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

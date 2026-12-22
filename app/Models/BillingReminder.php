@@ -34,4 +34,9 @@ class BillingReminder extends Model
     {
         return $this->belongsTo(Invoice::class);
     }
+
+    public function sender(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'sent_by');
+    }
 }

@@ -53,6 +53,13 @@ export default function Login({ status }: Props) {
                             >
                                 Warehouse Admin (riaa) →
                             </button>
+                            <button
+                                type="button"
+                                onClick={() => router.post('/demo-login/admin')}
+                                className="rounded-full border border-[#007bff]/30 bg-[#eff6ff] px-3.5 py-1.5 font-semibold text-[#007bff] shadow-2xs transition hover:bg-[#007bff] hover:text-white"
+                            >
+                                Super Admin →
+                            </button>
                         </div>
                     </div>
 

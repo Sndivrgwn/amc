@@ -438,5 +438,105 @@ class DummyDataSeeder extends Seeder
                 ],
             ]);
         }
+
+        // 6. Pending approval partner sample for Superadmin approval workflow
+        $superAdminId = DB::table('users')->where('email', 'admin@amcbook.store')->value('id') ?? $adminId;
+        if (! DB::table('users')->where('email', 'testing@gmail.com')->exists()) {
+            $pendingUserId = (string) Str::uuid();
+            DB::table('users')->insert([
+                'id' => $pendingUserId,
+                'role_id' => $partnerRoleId,
+                'name' => 'Testing',
+                'full_name' => 'Testing',
+                'username' => 'testingaccount',
+                'email' => 'testing@gmail.com',
+                'phone' => '081299990001',
+                'password' => $passwordHash,
+                'status' => 'pending_approval',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $pendingPartnerId = (string) Str::uuid();
+            DB::table('partners')->insert([
+                'id' => $pendingPartnerId,
+                'user_id' => $pendingUserId,
+                'business_name' => 'Testing Account',
+                'pic_name' => 'Testing',
+                'status' => 'active',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            DB::table('partner_credits')->insert([
+                'partner_id' => $pendingPartnerId,
+                'credit_limit' => 0,
+                'used_amount' => 0,
+                'reserved_amount' => 0,
+                'status' => 'active',
+                'updated_at' => $now,
+            ]);
+        }
+
+        // 7. Sample Audit Logs & Security Events
+        if (DB::table('audit_logs')->count() === 0) {
+            DB::table('audit_logs')->insert([
+                [
+                    'id' => (string) Str::uuid(),
+                    'user_id' => $superAdminId,
+                    'module' => 'AUTH',
+                    'action' => 'auth.login',
+                    'entity_type' => \App\Models\User::class,
+                    'entity_id' => $superAdminId,
+                    'ip_address' => '127.0.0.1',
+                    'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'payload' => json_encode(['note' => 'Initial super admin login']),
+                    'created_at' => now()->subMinutes(15),
+                ],
+                [
+                    'id' => (string) Str::uuid(),
+                    'user_id' => $adminId,
+                    'module' => 'INVENTORY',
+                    'action' => 'stock.adjust',
+                    'entity_type' => \App\Models\Stock::class,
+                    'entity_id' => (string) DB::table('stocks')->value('id'),
+                    'ip_address' => '127.0.0.1',
+                    'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'payload' => json_encode(['type' => 'stock_in', 'qty' => 10]),
+                    'created_at' => now()->subHours(2),
+                ],
+            ]);
+        }
+
+        if (DB::table('security_events')->count() === 0) {
+            $corr1 = (string) Str::uuid();
+            $corr2 = (string) Str::uuid();
+            DB::table('security_events')->insert([
+                [
+                    'id' => (string) Str::uuid(),
+                    'event_type' => 'login_succeeded',
+                    'description' => 'Login pengguna berhasil.',
+                    'severity' => 'info',
+                    'user_id' => $superAdminId,
+                    'correlation_id' => $corr1,
+                    'endpoint' => 'POST /login',
+                    'ip_address' => '127.0.0.1',
+                    'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'integrity_hash' => \App\Support\AuditLogger::computeHash('login_succeeded', 'Login pengguna berhasil.', 'info', $superAdminId, $corr1, 'POST /login'),
+                    'created_at' => now()->subMinutes(15),
+                ],
+                [
+                    'id' => (string) Str::uuid(),
+                    'event_type' => 'logout',
+                    'description' => 'Pengguna logout dan token aktif dicabut.',
+                    'severity' => 'info',
+                    'user_id' => $adminId,
+                    'correlation_id' => $corr2,
+                    'endpoint' => 'POST /logout',
+                    'ip_address' => '127.0.0.1',
+                    'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+                    'integrity_hash' => \App\Support\AuditLogger::computeHash('logout', 'Pengguna logout dan token aktif dicabut.', 'info', $adminId, $corr2, 'POST /logout'),
+                    'created_at' => now()->subHour(),
+                ],
+            ]);
+        }
     }
 }

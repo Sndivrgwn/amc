@@ -91,8 +91,26 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasOne(Partner::class);
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return in_array($this->role?->code, ['super_admin', 'owner', 'finance_admin', 'product_admin', 'sales'], true);
+    }
+
     public function isWarehouseStaff(): bool
     {
-        return in_array($this->role?->code, ['warehouse_admin', 'finance_admin', 'super_admin'], true);
+        return $this->role?->code === 'warehouse_admin';
+    }
+
+    public function homePath(): string
+    {
+        if ($this->isSuperAdmin()) {
+            return '/admin';
+        }
+
+        if ($this->isWarehouseStaff()) {
+            return '/warehouse';
+        }
+
+        return '/partner';
     }
 }
