@@ -19,6 +19,7 @@ use App\Http\Controllers\Partner\DashboardController as PartnerDashboardControll
 use App\Http\Controllers\Partner\InvoiceController as PartnerInvoiceController;
 use App\Http\Controllers\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Partner\ProfileController as PartnerProfileController;
+use App\Http\Controllers\Partner\RegionController as PartnerRegionController;
 use App\Http\Controllers\Warehouse\BookController as WarehouseBookController;
 use App\Http\Controllers\Warehouse\DashboardController as WarehouseDashboardController;
 use App\Http\Controllers\Warehouse\PasswordController as WarehousePasswordController;
@@ -158,6 +159,11 @@ Route::prefix('partner')
 
         Route::get('/buat-pesanan', [PartnerOrderController::class, 'checkout'])->name('buat-pesanan');
         Route::post('/buat-pesanan', [PartnerOrderController::class, 'store'])->name('buat-pesanan.store');
+
+        Route::get('/wilayah/provinces', [PartnerRegionController::class, 'provinces'])->name('wilayah.provinces');
+        Route::get('/wilayah/regencies/{provinceCode}', [PartnerRegionController::class, 'regencies'])->name('wilayah.regencies');
+        Route::get('/wilayah/districts/{regencyCode}', [PartnerRegionController::class, 'districts'])->name('wilayah.districts');
+        Route::get('/wilayah/villages/{districtCode}', [PartnerRegionController::class, 'villages'])->name('wilayah.villages');
 
         Route::get('/pesanan', [PartnerOrderController::class, 'index'])->name('pesanan.index');
         Route::get('/pesanan/{order}', [PartnerOrderController::class, 'show'])->name('pesanan.show');

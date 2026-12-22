@@ -56,11 +56,22 @@ class OrderController extends Controller
             ],
             'available_credit' => $availableCredit,
             'payment_methods' => PaymentMethod::where('is_active', true)->orderBy('id')->get(['id', 'code', 'name', 'instructions']),
+            'partner_profile' => [
+                'business_name' => $partner->business_name ?? '',
+                'pic_name' => $partner->pic_name ?? '',
+                'phone' => $partner->pic_phone ?: ($partner->business_phone ?? ''),
+                'province' => $partner->province ?? '',
+                'city' => $partner->city ?? '',
+                'address' => $partner->address ?? '',
+            ],
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $isDeliveryWithoutLabel = $request->input('fulfillment_method') === 'delivery'
+            && ! $request->hasFile('shipping_label_file');
+
         $validated = $request->validate([
             'payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
             'fulfillment_method' => ['required', 'in:pickup,delivery'],
@@ -68,6 +79,28 @@ class OrderController extends Controller
             'reference_number' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'proof_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'shipping_label_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'recipient_name' => [$isDeliveryWithoutLabel ? 'required' : 'nullable', 'string', 'max:150'],
+            'recipient_phone' => [$isDeliveryWithoutLabel ? 'required' : 'nullable', 'string', 'max:20'],
+            'recipient_province' => ['nullable', 'string', 'max:100'],
+            'recipient_city' => ['nullable', 'string', 'max:100'],
+            'recipient_district' => ['nullable', 'string', 'max:100'],
+            'recipient_village' => ['nullable', 'string', 'max:100'],
+            'recipient_postal_code' => ['nullable', 'string', 'max:20'],
+            'recipient_address' => [$isDeliveryWithoutLabel ? 'required' : 'nullable', 'string', 'max:1000'],
+            'sender_store' => ['nullable', 'string', 'max:150'],
+            'sender_name' => ['nullable', 'string', 'max:150'],
+            'sender_phone' => ['nullable', 'string', 'max:20'],
+            'sender_province' => ['nullable', 'string', 'max:100'],
+            'sender_city' => ['nullable', 'string', 'max:100'],
+            'sender_district' => ['nullable', 'string', 'max:100'],
+            'sender_village' => ['nullable', 'string', 'max:100'],
+            'sender_postal_code' => ['nullable', 'string', 'max:20'],
+            'sender_address' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'recipient_name.required' => 'Nama penerima wajib diisi jika tidak mengunggah resi.',
+            'recipient_phone.required' => 'Nomor telepon penerima wajib diisi jika tidak mengunggah resi.',
+            'recipient_address.required' => 'Alamat lengkap penerima wajib diisi jika tidak mengunggah resi.',
         ]);
 
         $user = $request->user();
@@ -85,7 +118,12 @@ class OrderController extends Controller
             $proofPath = '/storage/'.$request->file('proof_file')->store('payment-proofs', 'public');
         }
 
-        $order = DB::transaction(function () use ($validated, $user, $partner, $cart, $proofPath): Order {
+        $shippingLabelPath = null;
+        if ($request->hasFile('shipping_label_file')) {
+            $shippingLabelPath = '/storage/'.$request->file('shipping_label_file')->store('shipping-labels', 'public');
+        }
+
+        $order = DB::transaction(function () use ($validated, $user, $partner, $cart, $proofPath, $shippingLabelPath): Order {
             $seq = str_pad((string) (Order::count() + 1), 4, '0', STR_PAD_LEFT);
             $dateCode = now()->format('Ymd');
             $orderNumber = "ORD-{$dateCode}-{$seq}";
@@ -203,14 +241,37 @@ class OrderController extends Controller
             ]);
 
             if ($validated['fulfillment_method'] === 'delivery') {
+                $recipientAddress = trim(implode(', ', array_filter([
+                    $validated['recipient_address'] ?? null,
+                    $validated['recipient_village'] ?? null,
+                    $validated['recipient_district'] ?? null,
+                    $validated['recipient_city'] ?? null,
+                    $validated['recipient_province'] ?? null,
+                    $validated['recipient_postal_code'] ?? null,
+                ])));
+
+                $senderAddress = trim(implode(', ', array_filter([
+                    $validated['sender_address'] ?? null,
+                    $validated['sender_village'] ?? null,
+                    $validated['sender_district'] ?? null,
+                    $validated['sender_city'] ?? null,
+                    $validated['sender_province'] ?? null,
+                    $validated['sender_postal_code'] ?? null,
+                ])));
+
                 Shipment::create([
                     'order_id' => $order->id,
-                    'source' => 'partner_address',
-                    'recipient_name' => $partner->pic_name ?: $partner->business_name,
-                    'recipient_phone' => $partner->pic_phone ?: $partner->business_phone,
-                    'recipient_address' => trim(implode(', ', array_filter([$partner->address, $partner->city, $partner->province]))) ?: 'Alamat usaha partner',
-                    'sender_name' => 'Toko Buku AMC',
-                    'sender_store' => 'AMC Book Distribution',
+                    'source' => $shippingLabelPath ? 'partner_upload' : 'auto',
+                    'label_file_url' => $shippingLabelPath,
+                    'recipient_name' => ($validated['recipient_name'] ?? null) ?: ($partner->pic_name ?: $partner->business_name),
+                    'recipient_phone' => ($validated['recipient_phone'] ?? null) ?: ($partner->pic_phone ?: $partner->business_phone),
+                    'recipient_address' => $recipientAddress ?: ($shippingLabelPath
+                        ? 'Alamat mengikuti resi unggahan partner'
+                        : (trim(implode(', ', array_filter([$partner->address, $partner->city, $partner->province]))) ?: 'Alamat usaha partner')),
+                    'sender_name' => ($validated['sender_name'] ?? null) ?: ($partner->pic_name ?: $partner->business_name ?: 'Toko Buku AMC'),
+                    'sender_store' => ($validated['sender_store'] ?? null) ?: ($partner->business_name ?: 'AMC Book Distribution'),
+                    'sender_phone' => ($validated['sender_phone'] ?? null) ?: ($partner->pic_phone ?: $partner->business_phone),
+                    'sender_address' => $senderAddress ?: null,
                     'is_printed' => false,
                 ]);
             }

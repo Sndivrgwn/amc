@@ -3,6 +3,7 @@ import profilE0c6b8 from './profil'
 import buku from './buku'
 import keranjangC18fce from './keranjang'
 import buatPesananE12f98 from './buat-pesanan'
+import wilayah from './wilayah'
 import pesanan from './pesanan'
 import invoice from './invoice'
 /**
@@ -636,6 +637,7 @@ profil: Object.assign(profil, profilE0c6b8),
 buku: Object.assign(buku, buku),
 keranjang: Object.assign(keranjang, keranjangC18fce),
 buatPesanan: Object.assign(buatPesanan, buatPesananE12f98),
+wilayah: Object.assign(wilayah, wilayah),
 pesanan: Object.assign(pesanan, pesanan),
 invoice: Object.assign(invoice, invoice),
 tagihan: Object.assign(tagihan, tagihan),

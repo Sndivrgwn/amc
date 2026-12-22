@@ -4,13 +4,18 @@ import {
     ChevronRight,
     CreditCard,
     FileUp,
+    MapPin,
     QrCode,
     Send,
+    Store,
     Truck,
     UploadCloud,
     Wallet,
+    X,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
+import { useEffect, useState } from 'react';
+import { RegionCombobox, type RegionOption } from '@/components/region-combobox';
 import { formatRupiah } from '@/data/mock-data';
 
 type Props = {
@@ -33,13 +38,35 @@ type Props = {
         name: string;
         instructions?: string | null;
     }>;
+    partner_profile?: {
+        business_name: string;
+        pic_name: string;
+        phone: string;
+        province: string;
+        city: string;
+        address: string;
+    };
 };
+
+async function fetchRegions(url: string): Promise<RegionOption[]> {
+    try {
+        const res = await fetch(url, {
+            headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) return [];
+        const json = (await res.json()) as { data?: RegionOption[] };
+        return Array.isArray(json.data) ? json.data : [];
+    } catch {
+        return [];
+    }
+}
 
 export default function PartnerBuatPesanan({
     items,
     summary,
     available_credit,
     payment_methods,
+    partner_profile,
 }: Props) {
     const defaultMethod = payment_methods[0];
     const form = useForm<{
@@ -49,6 +76,24 @@ export default function PartnerBuatPesanan({
         reference_number: string;
         notes: string;
         proof_file: File | null;
+        shipping_label_file: File | null;
+        recipient_name: string;
+        recipient_phone: string;
+        recipient_province: string;
+        recipient_city: string;
+        recipient_district: string;
+        recipient_village: string;
+        recipient_postal_code: string;
+        recipient_address: string;
+        sender_store: string;
+        sender_name: string;
+        sender_phone: string;
+        sender_province: string;
+        sender_city: string;
+        sender_district: string;
+        sender_village: string;
+        sender_postal_code: string;
+        sender_address: string;
     }>({
         payment_method_id: defaultMethod?.id ?? 1,
         fulfillment_method: 'pickup',
@@ -56,7 +101,199 @@ export default function PartnerBuatPesanan({
         reference_number: '',
         notes: '',
         proof_file: null,
+        shipping_label_file: null,
+        recipient_name: '',
+        recipient_phone: '',
+        recipient_province: '',
+        recipient_city: '',
+        recipient_district: '',
+        recipient_village: '',
+        recipient_postal_code: '',
+        recipient_address: '',
+        sender_store: partner_profile?.business_name ?? '',
+        sender_name: partner_profile?.pic_name ?? '',
+        sender_phone: partner_profile?.phone ?? '',
+        sender_province: partner_profile?.province ?? '',
+        sender_city: partner_profile?.city ?? '',
+        sender_district: '',
+        sender_village: '',
+        sender_postal_code: '',
+        sender_address: partner_profile?.address ?? '',
     });
+
+    const [provinces, setProvinces] = useState<RegionOption[]>([]);
+    const [loadingProvinces, setLoadingProvinces] = useState(false);
+
+    // Recipient cascading regions
+    const [recipientProvinceCode, setRecipientProvinceCode] = useState<string | null>(null);
+    const [recipientCityCode, setRecipientCityCode] = useState<string | null>(null);
+    const [recipientDistrictCode, setRecipientDistrictCode] = useState<string | null>(null);
+    const [recipientCities, setRecipientCities] = useState<RegionOption[]>([]);
+    const [recipientDistricts, setRecipientDistricts] = useState<RegionOption[]>([]);
+    const [recipientVillages, setRecipientVillages] = useState<RegionOption[]>([]);
+    const [loadingRecipientCities, setLoadingRecipientCities] = useState(false);
+    const [loadingRecipientDistricts, setLoadingRecipientDistricts] = useState(false);
+    const [loadingRecipientVillages, setLoadingRecipientVillages] = useState(false);
+
+    // Sender cascading regions
+    const [senderProvinceCode, setSenderProvinceCode] = useState<string | null>(null);
+    const [senderCityCode, setSenderCityCode] = useState<string | null>(null);
+    const [senderDistrictCode, setSenderDistrictCode] = useState<string | null>(null);
+    const [senderCities, setSenderCities] = useState<RegionOption[]>([]);
+    const [senderDistricts, setSenderDistricts] = useState<RegionOption[]>([]);
+    const [senderVillages, setSenderVillages] = useState<RegionOption[]>([]);
+    const [loadingSenderCities, setLoadingSenderCities] = useState(false);
+    const [loadingSenderDistricts, setLoadingSenderDistricts] = useState(false);
+    const [loadingSenderVillages, setLoadingSenderVillages] = useState(false);
+
+    const isDelivery = form.data.fulfillment_method === 'delivery';
+    const hasShippingLabel = form.data.shipping_label_file !== null;
+
+    useEffect(() => {
+        if (!isDelivery || provinces.length > 0) return;
+
+        let active = true;
+        setLoadingProvinces(true);
+        fetchRegions('/partner/wilayah/provinces').then((list) => {
+            if (!active) return;
+            setProvinces(list);
+            setLoadingProvinces(false);
+
+            if (partner_profile?.province) {
+                const matched = list.find(
+                    (p) =>
+                        p.name.toLowerCase() ===
+                        partner_profile.province.trim().toLowerCase(),
+                );
+                if (matched) {
+                    setSenderProvinceCode(matched.code);
+                }
+            }
+        });
+
+        return () => {
+            active = false;
+        };
+    }, [isDelivery, provinces.length, partner_profile?.province]);
+
+    // Load recipient cities
+    useEffect(() => {
+        if (!recipientProvinceCode) {
+            setRecipientCities([]);
+            return;
+        }
+        let active = true;
+        setLoadingRecipientCities(true);
+        fetchRegions(`/partner/wilayah/regencies/${recipientProvinceCode}`).then((list) => {
+            if (!active) return;
+            setRecipientCities(list);
+            setLoadingRecipientCities(false);
+        });
+        return () => {
+            active = false;
+        };
+    }, [recipientProvinceCode]);
+
+    // Load recipient districts
+    useEffect(() => {
+        if (!recipientCityCode) {
+            setRecipientDistricts([]);
+            return;
+        }
+        let active = true;
+        setLoadingRecipientDistricts(true);
+        fetchRegions(`/partner/wilayah/districts/${recipientCityCode}`).then((list) => {
+            if (!active) return;
+            setRecipientDistricts(list);
+            setLoadingRecipientDistricts(false);
+        });
+        return () => {
+            active = false;
+        };
+    }, [recipientCityCode]);
+
+    // Load recipient villages
+    useEffect(() => {
+        if (!recipientDistrictCode) {
+            setRecipientVillages([]);
+            return;
+        }
+        let active = true;
+        setLoadingRecipientVillages(true);
+        fetchRegions(`/partner/wilayah/villages/${recipientDistrictCode}`).then((list) => {
+            if (!active) return;
+            setRecipientVillages(list);
+            setLoadingRecipientVillages(false);
+        });
+        return () => {
+            active = false;
+        };
+    }, [recipientDistrictCode]);
+
+    // Load sender cities
+    useEffect(() => {
+        if (!senderProvinceCode) {
+            setSenderCities([]);
+            return;
+        }
+        let active = true;
+        setLoadingSenderCities(true);
+        fetchRegions(`/partner/wilayah/regencies/${senderProvinceCode}`).then((list) => {
+            if (!active) return;
+            setSenderCities(list);
+            setLoadingSenderCities(false);
+
+            if (partner_profile?.city && !senderCityCode) {
+                const matched = list.find(
+                    (c) =>
+                        c.name.toLowerCase() ===
+                        partner_profile.city.trim().toLowerCase(),
+                );
+                if (matched) {
+                    setSenderCityCode(matched.code);
+                }
+            }
+        });
+        return () => {
+            active = false;
+        };
+    }, [senderProvinceCode, partner_profile?.city, senderCityCode]);
+
+    // Load sender districts
+    useEffect(() => {
+        if (!senderCityCode) {
+            setSenderDistricts([]);
+            return;
+        }
+        let active = true;
+        setLoadingSenderDistricts(true);
+        fetchRegions(`/partner/wilayah/districts/${senderCityCode}`).then((list) => {
+            if (!active) return;
+            setSenderDistricts(list);
+            setLoadingSenderDistricts(false);
+        });
+        return () => {
+            active = false;
+        };
+    }, [senderCityCode]);
+
+    // Load sender villages
+    useEffect(() => {
+        if (!senderDistrictCode) {
+            setSenderVillages([]);
+            return;
+        }
+        let active = true;
+        setLoadingSenderVillages(true);
+        fetchRegions(`/partner/wilayah/villages/${senderDistrictCode}`).then((list) => {
+            if (!active) return;
+            setSenderVillages(list);
+            setLoadingSenderVillages(false);
+        });
+        return () => {
+            active = false;
+        };
+    }, [senderDistrictCode]);
 
     const selectedMethod = payment_methods.find(
         (m) => m.id === Number(form.data.payment_method_id),
@@ -296,6 +533,10 @@ export default function PartnerBuatPesanan({
                                 3. Cara Menerima Barang
                             </h2>
                         </div>
+                        <p className="mt-1 text-xs text-slate-500">
+                            Jika memilih ambil di toko, petugas Gudang akan memindai kode Invoice dan menekan tombol Sudah Diambil saat barang diserahkan.
+                        </p>
+
                         <div className="mt-4">
                             <label className="block text-xs font-semibold text-slate-800">
                                 Penerimaan Barang
@@ -311,9 +552,492 @@ export default function PartnerBuatPesanan({
                                 className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#007bff] focus:outline-none"
                             >
                                 <option value="pickup">Ambil di Toko</option>
-                                <option value="delivery">Kirim Ekspedisi</option>
+                                <option value="delivery">Dikirim ke Alamat</option>
                             </select>
                         </div>
+
+                        {isDelivery && (
+                            <div className="mt-5 space-y-6">
+                                {/* Resi Pengiriman ke Customer (Opsional) */}
+                                <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div>
+                                            <h3 className="text-xs font-bold text-slate-900">
+                                                Resi Pengiriman ke Customer (Opsional)
+                                            </h3>
+                                            <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                                                Unggah foto atau PDF resi jika sudah tersedia. Setelah resi diunggah, alamat pengiriman di bawah menjadi opsional. Tanpa resi, lengkapi alamat penerima dan data pengirim untuk pembuatan label pengiriman otomatis.
+                                            </p>
+                                        </div>
+                                        {hasShippingLabel && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    form.setData(
+                                                        'shipping_label_file',
+                                                        null,
+                                                    )
+                                                }
+                                                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                                            >
+                                                <X className="size-3" />
+                                                <span>Hapus</span>
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    <label className="mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-6 text-center transition hover:border-[#007bff] hover:bg-[#eff6ff]/40">
+                                        <UploadCloud className="size-6 text-[#007bff]" />
+                                        <span className="mt-2 text-xs font-bold text-slate-800">
+                                            {form.data.shipping_label_file?.name ??
+                                                'Pilih file resi'}
+                                        </span>
+                                        <span className="mt-0.5 text-[11px] text-slate-400">
+                                            JPG, PNG, WEBP, atau PDF · maksimal 5 MB
+                                        </span>
+                                        <input
+                                            type="file"
+                                            accept=".jpg,.jpeg,.png,.webp,.pdf"
+                                            className="hidden"
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'shipping_label_file',
+                                                    e.target.files?.[0] ?? null,
+                                                )
+                                            }
+                                        />
+                                    </label>
+                                    {form.errors.shipping_label_file && (
+                                        <p className="mt-1.5 text-xs text-rose-600">
+                                            {form.errors.shipping_label_file}
+                                        </p>
+                                    )}
+                                </div>
+
+                                {/* Alamat Pengiriman */}
+                                <div className="border-t border-slate-100 pt-5">
+                                    <div className="flex items-center gap-1.5">
+                                        <MapPin className="size-4 text-[#007bff]" />
+                                        <h3 className="text-xs font-bold text-slate-950">
+                                            Alamat Pengiriman{' '}
+                                            <span className="font-semibold text-slate-600">
+                                                {hasShippingLabel
+                                                    ? '(Opsional karena resi sudah diunggah)'
+                                                    : '(Wajib jika tanpa resi)'}
+                                            </span>
+                                        </h3>
+                                    </div>
+                                    <p className="mt-1 text-[11px] text-slate-500">
+                                        {hasShippingLabel
+                                            ? 'Resi pengiriman sudah diunggah. Anda dapat mengosongkan alamat penerima di bawah ini.'
+                                            : 'Belum ada resi yang diunggah. Lengkapi alamat penerima agar sistem dapat membuat label pengiriman.'}
+                                    </p>
+
+                                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Nama Penerima{' '}
+                                                {!hasShippingLabel && (
+                                                    <span className="text-rose-500">*</span>
+                                                )}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={form.data.recipient_name}
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'recipient_name',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                            />
+                                            {form.errors.recipient_name && (
+                                                <p className="mt-1 text-xs text-rose-600">
+                                                    {form.errors.recipient_name}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Nomor Telepon{' '}
+                                                {!hasShippingLabel && (
+                                                    <span className="text-rose-500">*</span>
+                                                )}
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={form.data.recipient_phone}
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'recipient_phone',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                            />
+                                            {form.errors.recipient_phone && (
+                                                <p className="mt-1 text-xs text-rose-600">
+                                                    {form.errors.recipient_phone}
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Provinsi
+                                            </label>
+                                            <RegionCombobox
+                                                value={form.data.recipient_province}
+                                                options={provinces}
+                                                loading={loadingProvinces}
+                                                placeholder="Ketik untuk cari provinsi..."
+                                                onChange={(name, code) => {
+                                                    form.setData((prev) => ({
+                                                        ...prev,
+                                                        recipient_province: name,
+                                                        recipient_city: '',
+                                                        recipient_district: '',
+                                                        recipient_village: '',
+                                                    }));
+                                                    setRecipientProvinceCode(code);
+                                                    setRecipientCityCode(null);
+                                                    setRecipientDistrictCode(null);
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Kota / Kabupaten
+                                            </label>
+                                            <RegionCombobox
+                                                value={form.data.recipient_city}
+                                                options={recipientCities}
+                                                loading={loadingRecipientCities}
+                                                disabled={!recipientProvinceCode}
+                                                placeholder={
+                                                    recipientProvinceCode
+                                                        ? 'Ketik untuk cari kota/kabupaten...'
+                                                        : 'Pilih provinsi dahulu'
+                                                }
+                                                onChange={(name, code) => {
+                                                    form.setData((prev) => ({
+                                                        ...prev,
+                                                        recipient_city: name,
+                                                        recipient_district: '',
+                                                        recipient_village: '',
+                                                    }));
+                                                    setRecipientCityCode(code);
+                                                    setRecipientDistrictCode(null);
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Kecamatan
+                                            </label>
+                                            <RegionCombobox
+                                                value={form.data.recipient_district}
+                                                options={recipientDistricts}
+                                                loading={loadingRecipientDistricts}
+                                                disabled={!recipientCityCode}
+                                                placeholder={
+                                                    recipientCityCode
+                                                        ? 'Ketik untuk cari kecamatan...'
+                                                        : 'Pilih kota/kabupaten dahulu'
+                                                }
+                                                onChange={(name, code) => {
+                                                    form.setData((prev) => ({
+                                                        ...prev,
+                                                        recipient_district: name,
+                                                        recipient_village: '',
+                                                    }));
+                                                    setRecipientDistrictCode(code);
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Kelurahan / Desa
+                                            </label>
+                                            <RegionCombobox
+                                                value={form.data.recipient_village}
+                                                options={recipientVillages}
+                                                loading={loadingRecipientVillages}
+                                                disabled={!recipientDistrictCode}
+                                                placeholder={
+                                                    recipientDistrictCode
+                                                        ? 'Ketik untuk cari kelurahan/desa...'
+                                                        : 'Pilih kecamatan dahulu'
+                                                }
+                                                onChange={(name) => {
+                                                    form.setData(
+                                                        'recipient_village',
+                                                        name,
+                                                    );
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Kode Pos
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={form.data.recipient_postal_code}
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'recipient_postal_code',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                            />
+                                            <p className="mt-1 text-[11px] text-slate-400">
+                                                Terisi otomatis jika data tersedia. Dapat diubah.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-4">
+                                        <label className="block text-xs font-semibold text-slate-800">
+                                            Alamat Lengkap{' '}
+                                            {!hasShippingLabel && (
+                                                <span className="text-rose-500">*</span>
+                                            )}
+                                        </label>
+                                        <textarea
+                                            rows={3}
+                                            value={form.data.recipient_address}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'recipient_address',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="Nama jalan, nomor bangunan, patokan, dan detail lainnya."
+                                            className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                        />
+                                        {form.errors.recipient_address && (
+                                            <p className="mt-1 text-xs text-rose-600">
+                                                {form.errors.recipient_address}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Data Pengirim (Opsional) */}
+                                <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
+                                    <div className="flex items-center gap-1.5">
+                                        <Store className="size-4 text-[#007bff]" />
+                                        <h3 className="text-xs font-bold text-slate-950">
+                                            Data Pengirim{' '}
+                                            <span className="font-normal text-slate-500">
+                                                (Opsional)
+                                            </span>
+                                        </h3>
+                                    </div>
+                                    <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                                        Data yang tersedia dari profil Partner akan terisi otomatis. Lengkapi atau ubah sesuai kebutuhan. Perubahan ini hanya berlaku untuk pesanan ini dan tidak mengubah profil usaha.
+                                    </p>
+
+                                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Nama Usaha
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={form.data.sender_store}
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'sender_store',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Nama Pengirim / PIC
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={form.data.sender_name}
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'sender_name',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Nomor Telepon Pengirim
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={form.data.sender_phone}
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'sender_phone',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Provinsi Pengirim
+                                            </label>
+                                            <RegionCombobox
+                                                value={form.data.sender_province}
+                                                options={provinces}
+                                                loading={loadingProvinces}
+                                                placeholder="Ketik untuk cari provinsi..."
+                                                onChange={(name, code) => {
+                                                    form.setData((prev) => ({
+                                                        ...prev,
+                                                        sender_province: name,
+                                                        sender_city: '',
+                                                        sender_district: '',
+                                                        sender_village: '',
+                                                    }));
+                                                    setSenderProvinceCode(code);
+                                                    setSenderCityCode(null);
+                                                    setSenderDistrictCode(null);
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Kota / Kabupaten Pengirim
+                                            </label>
+                                            <RegionCombobox
+                                                value={form.data.sender_city}
+                                                options={senderCities}
+                                                loading={loadingSenderCities}
+                                                disabled={!senderProvinceCode}
+                                                placeholder={
+                                                    senderProvinceCode
+                                                        ? 'Ketik untuk cari kota/kabupaten...'
+                                                        : 'Pilih provinsi dahulu'
+                                                }
+                                                onChange={(name, code) => {
+                                                    form.setData((prev) => ({
+                                                        ...prev,
+                                                        sender_city: name,
+                                                        sender_district: '',
+                                                        sender_village: '',
+                                                    }));
+                                                    setSenderCityCode(code);
+                                                    setSenderDistrictCode(null);
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Kecamatan Pengirim
+                                            </label>
+                                            <RegionCombobox
+                                                value={form.data.sender_district}
+                                                options={senderDistricts}
+                                                loading={loadingSenderDistricts}
+                                                disabled={!senderCityCode}
+                                                placeholder={
+                                                    senderCityCode
+                                                        ? 'Ketik untuk cari kecamatan...'
+                                                        : 'Pilih kota/kabupaten dahulu'
+                                                }
+                                                onChange={(name, code) => {
+                                                    form.setData((prev) => ({
+                                                        ...prev,
+                                                        sender_district: name,
+                                                        sender_village: '',
+                                                    }));
+                                                    setSenderDistrictCode(code);
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Kelurahan / Desa Pengirim
+                                            </label>
+                                            <RegionCombobox
+                                                value={form.data.sender_village}
+                                                options={senderVillages}
+                                                loading={loadingSenderVillages}
+                                                disabled={!senderDistrictCode}
+                                                placeholder={
+                                                    senderDistrictCode
+                                                        ? 'Ketik untuk cari kelurahan/desa...'
+                                                        : 'Pilih kecamatan dahulu'
+                                                }
+                                                onChange={(name) => {
+                                                    form.setData(
+                                                        'sender_village',
+                                                        name,
+                                                    );
+                                                }}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-xs font-semibold text-slate-800">
+                                                Kode Pos Pengirim
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={form.data.sender_postal_code}
+                                                onChange={(e) =>
+                                                    form.setData(
+                                                        'sender_postal_code',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                            />
+                                            <p className="mt-1 text-[11px] text-slate-400">
+                                                Terisi otomatis jika data tersedia. Dapat diubah.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-4">
+                                        <label className="block text-xs font-semibold text-slate-800">
+                                            Alamat Lengkap Pengirim
+                                        </label>
+                                        <textarea
+                                            rows={3}
+                                            value={form.data.sender_address}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'sender_address',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="Nama jalan, nomor bangunan, patokan, dan detail alamat usaha."
+                                            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white p-3 text-sm placeholder:text-slate-400 focus:border-[#007bff] focus:outline-none"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <div className="portal-card p-5">
@@ -360,7 +1084,7 @@ export default function PartnerBuatPesanan({
                                 <span className="font-bold text-slate-900">
                                     {form.data.fulfillment_method === 'pickup'
                                         ? 'Ambil di Toko'
-                                        : 'Kirim Ekspedisi'}
+                                        : 'Dikirim ke Alamat'}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between border-t border-slate-100 pt-3">

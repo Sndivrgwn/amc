@@ -160,7 +160,7 @@ security.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
  * @see app/Http/Controllers/Admin/SecurityController.php:100
  * @route '/admin/security/{securityEvent}/verify'
  */
-export const verifyEvent = (args: { securityEvent: string | number | { id: string | number } } | [securityEvent: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const verifyEvent = (args: { securityEvent: string | { id: string } } | [securityEvent: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: verifyEvent.url(args, options),
     method: 'post',
 })
@@ -175,7 +175,7 @@ verifyEvent.definition = {
  * @see app/Http/Controllers/Admin/SecurityController.php:100
  * @route '/admin/security/{securityEvent}/verify'
  */
-verifyEvent.url = (args: { securityEvent: string | number | { id: string | number } } | [securityEvent: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+verifyEvent.url = (args: { securityEvent: string | { id: string } } | [securityEvent: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { securityEvent: args }
     }
@@ -208,7 +208,7 @@ verifyEvent.url = (args: { securityEvent: string | number | { id: string | numbe
  * @see app/Http/Controllers/Admin/SecurityController.php:100
  * @route '/admin/security/{securityEvent}/verify'
  */
-verifyEvent.post = (args: { securityEvent: string | number | { id: string | number } } | [securityEvent: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+verifyEvent.post = (args: { securityEvent: string | { id: string } } | [securityEvent: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: verifyEvent.url(args, options),
     method: 'post',
 })
@@ -218,7 +218,7 @@ verifyEvent.post = (args: { securityEvent: string | number | { id: string | numb
  * @see app/Http/Controllers/Admin/SecurityController.php:100
  * @route '/admin/security/{securityEvent}/verify'
  */
-    const verifyEventForm = (args: { securityEvent: string | number | { id: string | number } } | [securityEvent: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const verifyEventForm = (args: { securityEvent: string | { id: string } } | [securityEvent: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: verifyEvent.url(args, options),
         method: 'post',
     })
@@ -228,7 +228,7 @@ verifyEvent.post = (args: { securityEvent: string | number | { id: string | numb
  * @see app/Http/Controllers/Admin/SecurityController.php:100
  * @route '/admin/security/{securityEvent}/verify'
  */
-        verifyEventForm.post = (args: { securityEvent: string | number | { id: string | number } } | [securityEvent: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        verifyEventForm.post = (args: { securityEvent: string | { id: string } } | [securityEvent: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: verifyEvent.url(args, options),
             method: 'post',
         })

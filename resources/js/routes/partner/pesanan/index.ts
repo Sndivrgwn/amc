@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Partner\OrderController::index
- * @see app/Http/Controllers/Partner/OrderController.php:230
+ * @see app/Http/Controllers/Partner/OrderController.php:291
  * @route '/partner/pesanan'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\OrderController::index
- * @see app/Http/Controllers/Partner/OrderController.php:230
+ * @see app/Http/Controllers/Partner/OrderController.php:291
  * @route '/partner/pesanan'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Partner\OrderController::index
- * @see app/Http/Controllers/Partner/OrderController.php:230
+ * @see app/Http/Controllers/Partner/OrderController.php:291
  * @route '/partner/pesanan'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Partner\OrderController::index
- * @see app/Http/Controllers/Partner/OrderController.php:230
+ * @see app/Http/Controllers/Partner/OrderController.php:291
  * @route '/partner/pesanan'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Partner\OrderController::index
- * @see app/Http/Controllers/Partner/OrderController.php:230
+ * @see app/Http/Controllers/Partner/OrderController.php:291
  * @route '/partner/pesanan'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Partner\OrderController::index
- * @see app/Http/Controllers/Partner/OrderController.php:230
+ * @see app/Http/Controllers/Partner/OrderController.php:291
  * @route '/partner/pesanan'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Partner\OrderController::index
- * @see app/Http/Controllers/Partner/OrderController.php:230
+ * @see app/Http/Controllers/Partner/OrderController.php:291
  * @route '/partner/pesanan'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Partner\OrderController::show
- * @see app/Http/Controllers/Partner/OrderController.php:250
+ * @see app/Http/Controllers/Partner/OrderController.php:311
  * @route '/partner/pesanan/{order}'
  */
 export const show = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\OrderController::show
- * @see app/Http/Controllers/Partner/OrderController.php:250
+ * @see app/Http/Controllers/Partner/OrderController.php:311
  * @route '/partner/pesanan/{order}'
  */
 show.url = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ show.url = (args: { order: string | { id: string } } | [order: string | { id: st
 
 /**
 * @see \App\Http\Controllers\Partner\OrderController::show
- * @see app/Http/Controllers/Partner/OrderController.php:250
+ * @see app/Http/Controllers/Partner/OrderController.php:311
  * @route '/partner/pesanan/{order}'
  */
 show.get = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -136,7 +136,7 @@ show.get = (args: { order: string | { id: string } } | [order: string | { id: st
 })
 /**
 * @see \App\Http\Controllers\Partner\OrderController::show
- * @see app/Http/Controllers/Partner/OrderController.php:250
+ * @see app/Http/Controllers/Partner/OrderController.php:311
  * @route '/partner/pesanan/{order}'
  */
 show.head = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -146,7 +146,7 @@ show.head = (args: { order: string | { id: string } } | [order: string | { id: s
 
     /**
 * @see \App\Http\Controllers\Partner\OrderController::show
- * @see app/Http/Controllers/Partner/OrderController.php:250
+ * @see app/Http/Controllers/Partner/OrderController.php:311
  * @route '/partner/pesanan/{order}'
  */
     const showForm = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -156,7 +156,7 @@ show.head = (args: { order: string | { id: string } } | [order: string | { id: s
 
             /**
 * @see \App\Http\Controllers\Partner\OrderController::show
- * @see app/Http/Controllers/Partner/OrderController.php:250
+ * @see app/Http/Controllers/Partner/OrderController.php:311
  * @route '/partner/pesanan/{order}'
  */
         showForm.get = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +165,7 @@ show.head = (args: { order: string | { id: string } } | [order: string | { id: s
         })
             /**
 * @see \App\Http\Controllers\Partner\OrderController::show
- * @see app/Http/Controllers/Partner/OrderController.php:250
+ * @see app/Http/Controllers/Partner/OrderController.php:311
  * @route '/partner/pesanan/{order}'
  */
         showForm.head = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ show.head = (args: { order: string | { id: string } } | [order: string | { id: s
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Partner\OrderController::cancel
- * @see app/Http/Controllers/Partner/OrderController.php:282
+ * @see app/Http/Controllers/Partner/OrderController.php:343
  * @route '/partner/pesanan/{order}/cancel'
  */
 export const cancel = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ cancel.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\OrderController::cancel
- * @see app/Http/Controllers/Partner/OrderController.php:282
+ * @see app/Http/Controllers/Partner/OrderController.php:343
  * @route '/partner/pesanan/{order}/cancel'
  */
 cancel.url = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -229,7 +229,7 @@ cancel.url = (args: { order: string | { id: string } } | [order: string | { id: 
 
 /**
 * @see \App\Http\Controllers\Partner\OrderController::cancel
- * @see app/Http/Controllers/Partner/OrderController.php:282
+ * @see app/Http/Controllers/Partner/OrderController.php:343
  * @route '/partner/pesanan/{order}/cancel'
  */
 cancel.post = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -239,7 +239,7 @@ cancel.post = (args: { order: string | { id: string } } | [order: string | { id:
 
     /**
 * @see \App\Http\Controllers\Partner\OrderController::cancel
- * @see app/Http/Controllers/Partner/OrderController.php:282
+ * @see app/Http/Controllers/Partner/OrderController.php:343
  * @route '/partner/pesanan/{order}/cancel'
  */
     const cancelForm = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -249,7 +249,7 @@ cancel.post = (args: { order: string | { id: string } } | [order: string | { id:
 
             /**
 * @see \App\Http\Controllers\Partner\OrderController::cancel
- * @see app/Http/Controllers/Partner/OrderController.php:282
+ * @see app/Http/Controllers/Partner/OrderController.php:343
  * @route '/partner/pesanan/{order}/cancel'
  */
         cancelForm.post = (args: { order: string | { id: string } } | [order: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
