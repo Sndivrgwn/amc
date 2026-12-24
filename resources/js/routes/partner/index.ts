@@ -633,7 +633,7 @@ laporan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     laporan.form = laporanForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:22
+ * @see app/Http/Controllers/Partner/ChatController.php:23
  * @route '/partner/chat'
  */
 export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -648,7 +648,7 @@ chat.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:22
+ * @see app/Http/Controllers/Partner/ChatController.php:23
  * @route '/partner/chat'
  */
 chat.url = (options?: RouteQueryOptions) => {
@@ -657,7 +657,7 @@ chat.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:22
+ * @see app/Http/Controllers/Partner/ChatController.php:23
  * @route '/partner/chat'
  */
 chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -666,7 +666,7 @@ chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:22
+ * @see app/Http/Controllers/Partner/ChatController.php:23
  * @route '/partner/chat'
  */
 chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -676,7 +676,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:22
+ * @see app/Http/Controllers/Partner/ChatController.php:23
  * @route '/partner/chat'
  */
     const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -686,7 +686,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:22
+ * @see app/Http/Controllers/Partner/ChatController.php:23
  * @route '/partner/chat'
  */
         chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -695,7 +695,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:22
+ * @see app/Http/Controllers/Partner/ChatController.php:23
  * @route '/partner/chat'
  */
         chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

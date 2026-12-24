@@ -90,12 +90,19 @@ class ChatPresenter
             ->where('is_read', false)
             ->count();
 
+        $uiStatus = match (true) {
+            $session->status === 'closed' => 'closed',
+            $session->status === 'waiting_agent' && $session->handled_by === 'bot' => 'pending',
+            default => 'active',
+        };
+
         return [
             'id' => $session->id,
             'user_id' => $session->user_id,
+            'partner_id' => $session->partner_id,
             'title' => $session->title ?: ($order ? "Status pesanan {$order->order_number}" : "Percakapan {$partnerName}"),
             'group' => self::historyGroup($lastTimeObj),
-            'status' => $session->status === 'closed' ? 'closed' : 'active',
+            'status' => $uiStatus,
             'mode' => $session->handled_by === 'human' ? 'admin' : 'ai',
             'lastTime' => self::shortTimeLabel($lastTimeObj),
             'activeSince' => ($session->started_at ?? now())->format('H.i'),

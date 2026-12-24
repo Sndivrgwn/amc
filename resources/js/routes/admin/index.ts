@@ -176,7 +176,7 @@ cetakResi.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     cetakResi.form = cetakResiForm
 /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:24
+ * @see app/Http/Controllers/Admin/ChatController.php:25
  * @route '/admin/chat'
  */
 export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -191,7 +191,7 @@ chat.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:24
+ * @see app/Http/Controllers/Admin/ChatController.php:25
  * @route '/admin/chat'
  */
 chat.url = (options?: RouteQueryOptions) => {
@@ -200,7 +200,7 @@ chat.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:24
+ * @see app/Http/Controllers/Admin/ChatController.php:25
  * @route '/admin/chat'
  */
 chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -209,7 +209,7 @@ chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:24
+ * @see app/Http/Controllers/Admin/ChatController.php:25
  * @route '/admin/chat'
  */
 chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -219,7 +219,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:24
+ * @see app/Http/Controllers/Admin/ChatController.php:25
  * @route '/admin/chat'
  */
     const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -229,7 +229,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:24
+ * @see app/Http/Controllers/Admin/ChatController.php:25
  * @route '/admin/chat'
  */
         chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -238,7 +238,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:24
+ * @see app/Http/Controllers/Admin/ChatController.php:25
  * @route '/admin/chat'
  */
         chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -9,6 +9,7 @@ use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\Order;
 use App\Models\Partner;
+use App\Services\ChatLifecycleService;
 use App\Services\PartnerAiAssistant;
 use App\Support\ChatPresenter;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,8 @@ class ChatController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
+        app(ChatLifecycleService::class)->reconcile($user->id);
+
         $partner = Partner::where('user_id', $user->id)->first();
         $latestOrder = $partner
             ? Order::where('partner_id', $partner->id)->latest('created_at')->first()
@@ -86,6 +89,23 @@ class ChatController extends Controller
     public function storeSession(Request $request): JsonResponse
     {
         $user = $request->user();
+        app(ChatLifecycleService::class)->reconcile($user->id);
+
+        // Enforce 1 active chat session per partner
+        $existingActive = ChatSession::with(['user', 'partner', 'relatedOrder', 'messages.sender'])
+            ->where('user_id', $user->id)
+            ->where('status', '!=', 'closed')
+            ->latest('started_at')
+            ->first();
+
+        if ($existingActive) {
+            return response()->json([
+                'session' => ChatPresenter::formatSession($existingActive, 'partner'),
+                'already_active' => true,
+                'message' => 'Anda masih memiliki sesi chat yang aktif.',
+            ]);
+        }
+
         $partner = Partner::where('user_id', $user->id)->first();
         $latestOrder = $partner
             ? Order::where('partner_id', $partner->id)->latest('created_at')->first()
@@ -132,6 +152,12 @@ class ChatController extends Controller
     {
         abort_unless((string) $session->user_id === (string) $request->user()->id, 403);
 
+        if ($session->status === 'closed') {
+            return response()->json([
+                'message' => 'Sesi chat ini sudah selesai dan tidak dapat menerima pesan baru. Silakan buat chat baru.',
+            ], 422);
+        }
+
         $validated = $request->validate([
             'message_text' => ['nullable', 'string', 'max:4000'],
             'attachment' => ['nullable', 'file', 'max:5120'],
@@ -160,9 +186,9 @@ class ChatController extends Controller
             $session->title = mb_substr($text, 0, 50);
         }
 
-        if ($session->status === 'closed') {
+        // If session was pending (returned to AI after 10 min inactivity), reactivate as open
+        if ($session->status === 'waiting_agent' && $session->handled_by === 'bot') {
             $session->status = 'open';
-            $session->ended_at = null;
         }
         $session->save();
 
@@ -317,44 +343,9 @@ class ChatController extends Controller
 
     public function close(Request $request, ChatSession $session): JsonResponse
     {
-        abort_unless((string) $session->user_id === (string) $request->user()->id, 403);
-
-        $now = now();
-        $session->update([
-            'status' => 'closed',
-            'ended_at' => $now,
-        ]);
-
-        $sysMsg = ChatMessage::create([
-            'session_id' => $session->id,
-            'sender_type' => 'seller',
-            'sender_id' => $request->user()->id,
-            'message_text' => 'Sesi ditandai selesai · '.$now->format('H.i'),
-            'is_read' => true,
-        ]);
-
-        $formattedSys = ChatPresenter::formatMessage($sysMsg);
-
-        try {
-            broadcast(new ChatMessageSent(
-                sessionId: $session->id,
-                partnerUserId: $session->user_id,
-                message: $formattedSys,
-                sessionMeta: ['status' => 'closed'],
-            ));
-            broadcast(new ChatSessionUpdated(
-                sessionId: $session->id,
-                partnerUserId: $session->user_id,
-                payload: ['status' => 'closed'],
-            ));
-        } catch (\Throwable) {
-            // Keep HTTP response resilient
-        }
-
         return response()->json([
-            'status' => 'closed',
-            'system_message' => $formattedSys,
-        ]);
+            'message' => 'Hanya admin yang dapat menandai sesi chat selesai.',
+        ], 403);
     }
 
     public function markRead(Request $request, ChatSession $session): JsonResponse

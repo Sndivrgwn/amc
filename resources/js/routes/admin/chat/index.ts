@@ -3,7 +3,7 @@ import sessions from './sessions'
 import messages from './messages'
 /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:233
+ * @see app/Http/Controllers/Admin/ChatController.php:257
  * @route '/admin/chat/read-all'
  */
 export const readAll = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -18,7 +18,7 @@ readAll.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:233
+ * @see app/Http/Controllers/Admin/ChatController.php:257
  * @route '/admin/chat/read-all'
  */
 readAll.url = (options?: RouteQueryOptions) => {
@@ -27,7 +27,7 @@ readAll.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:233
+ * @see app/Http/Controllers/Admin/ChatController.php:257
  * @route '/admin/chat/read-all'
  */
 readAll.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -37,7 +37,7 @@ readAll.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:233
+ * @see app/Http/Controllers/Admin/ChatController.php:257
  * @route '/admin/chat/read-all'
  */
     const readAllForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -47,7 +47,7 @@ readAll.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:233
+ * @see app/Http/Controllers/Admin/ChatController.php:257
  * @route '/admin/chat/read-all'
  */
         readAllForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

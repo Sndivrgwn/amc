@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::index
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::index
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::index
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::index
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::index
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::index
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::index
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeSession
- * @see app/Http/Controllers/Warehouse/ChatController.php:57
+ * @see app/Http/Controllers/Warehouse/ChatController.php:60
  * @route '/warehouse/chat/sessions'
  */
 export const storeSession = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ storeSession.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeSession
- * @see app/Http/Controllers/Warehouse/ChatController.php:57
+ * @see app/Http/Controllers/Warehouse/ChatController.php:60
  * @route '/warehouse/chat/sessions'
  */
 storeSession.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ storeSession.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeSession
- * @see app/Http/Controllers/Warehouse/ChatController.php:57
+ * @see app/Http/Controllers/Warehouse/ChatController.php:60
  * @route '/warehouse/chat/sessions'
  */
 storeSession.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ storeSession.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeSession
- * @see app/Http/Controllers/Warehouse/ChatController.php:57
+ * @see app/Http/Controllers/Warehouse/ChatController.php:60
  * @route '/warehouse/chat/sessions'
  */
     const storeSessionForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ storeSession.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeSession
- * @see app/Http/Controllers/Warehouse/ChatController.php:57
+ * @see app/Http/Controllers/Warehouse/ChatController.php:60
  * @route '/warehouse/chat/sessions'
  */
         storeSessionForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ storeSession.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     storeSession.form = storeSessionForm
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeMessage
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
 export const storeMessage = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -149,7 +149,7 @@ storeMessage.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeMessage
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
 storeMessage.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ storeMessage.url = (args: { session: string | { id: string } } | [session: strin
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeMessage
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
 storeMessage.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -192,7 +192,7 @@ storeMessage.post = (args: { session: string | { id: string } } | [session: stri
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeMessage
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
     const storeMessageForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -202,7 +202,7 @@ storeMessage.post = (args: { session: string | { id: string } } | [session: stri
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::storeMessage
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
         storeMessageForm.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -213,7 +213,7 @@ storeMessage.post = (args: { session: string | { id: string } } | [session: stri
     storeMessage.form = storeMessageForm
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::close
- * @see app/Http/Controllers/Warehouse/ChatController.php:171
+ * @see app/Http/Controllers/Warehouse/ChatController.php:195
  * @route '/warehouse/chat/sessions/{session}/close'
  */
 export const close = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -228,7 +228,7 @@ close.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::close
- * @see app/Http/Controllers/Warehouse/ChatController.php:171
+ * @see app/Http/Controllers/Warehouse/ChatController.php:195
  * @route '/warehouse/chat/sessions/{session}/close'
  */
 close.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -261,7 +261,7 @@ close.url = (args: { session: string | { id: string } } | [session: string | { i
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::close
- * @see app/Http/Controllers/Warehouse/ChatController.php:171
+ * @see app/Http/Controllers/Warehouse/ChatController.php:195
  * @route '/warehouse/chat/sessions/{session}/close'
  */
 close.patch = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -271,7 +271,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::close
- * @see app/Http/Controllers/Warehouse/ChatController.php:171
+ * @see app/Http/Controllers/Warehouse/ChatController.php:195
  * @route '/warehouse/chat/sessions/{session}/close'
  */
     const closeForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -286,7 +286,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::close
- * @see app/Http/Controllers/Warehouse/ChatController.php:171
+ * @see app/Http/Controllers/Warehouse/ChatController.php:195
  * @route '/warehouse/chat/sessions/{session}/close'
  */
         closeForm.patch = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -302,7 +302,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
     close.form = closeForm
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:211
+ * @see app/Http/Controllers/Warehouse/ChatController.php:235
  * @route '/warehouse/chat/sessions/{session}/read'
  */
 export const markRead = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -317,7 +317,7 @@ markRead.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:211
+ * @see app/Http/Controllers/Warehouse/ChatController.php:235
  * @route '/warehouse/chat/sessions/{session}/read'
  */
 markRead.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -350,7 +350,7 @@ markRead.url = (args: { session: string | { id: string } } | [session: string | 
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:211
+ * @see app/Http/Controllers/Warehouse/ChatController.php:235
  * @route '/warehouse/chat/sessions/{session}/read'
  */
 markRead.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -360,7 +360,7 @@ markRead.post = (args: { session: string | { id: string } } | [session: string |
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:211
+ * @see app/Http/Controllers/Warehouse/ChatController.php:235
  * @route '/warehouse/chat/sessions/{session}/read'
  */
     const markReadForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -370,7 +370,7 @@ markRead.post = (args: { session: string | { id: string } } | [session: string |
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:211
+ * @see app/Http/Controllers/Warehouse/ChatController.php:235
  * @route '/warehouse/chat/sessions/{session}/read'
  */
         markReadForm.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -381,7 +381,7 @@ markRead.post = (args: { session: string | { id: string } } | [session: string |
     markRead.form = markReadForm
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markAllRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:233
+ * @see app/Http/Controllers/Warehouse/ChatController.php:257
  * @route '/warehouse/chat/read-all'
  */
 export const markAllRead = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -396,7 +396,7 @@ markAllRead.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markAllRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:233
+ * @see app/Http/Controllers/Warehouse/ChatController.php:257
  * @route '/warehouse/chat/read-all'
  */
 markAllRead.url = (options?: RouteQueryOptions) => {
@@ -405,7 +405,7 @@ markAllRead.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markAllRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:233
+ * @see app/Http/Controllers/Warehouse/ChatController.php:257
  * @route '/warehouse/chat/read-all'
  */
 markAllRead.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -415,7 +415,7 @@ markAllRead.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markAllRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:233
+ * @see app/Http/Controllers/Warehouse/ChatController.php:257
  * @route '/warehouse/chat/read-all'
  */
     const markAllReadForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -425,7 +425,7 @@ markAllRead.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::markAllRead
- * @see app/Http/Controllers/Warehouse/ChatController.php:233
+ * @see app/Http/Controllers/Warehouse/ChatController.php:257
  * @route '/warehouse/chat/read-all'
  */
         markAllReadForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

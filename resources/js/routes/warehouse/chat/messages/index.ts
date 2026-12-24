@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::store
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
 export const store = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::store
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
 store.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ store.url = (args: { session: string | { id: string } } | [session: string | { i
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::store
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
 store.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ store.post = (args: { session: string | { id: string } } | [session: string | { 
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::store
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
     const storeForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ store.post = (args: { session: string | { id: string } } | [session: string | { 
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::store
- * @see app/Http/Controllers/Warehouse/ChatController.php:97
+ * @see app/Http/Controllers/Warehouse/ChatController.php:115
  * @route '/warehouse/chat/sessions/{session}/messages'
  */
         storeForm.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -8,6 +8,7 @@ use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\Order;
 use App\Models\Partner;
+use App\Services\ChatLifecycleService;
 use App\Support\ChatPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,8 @@ trait HandlesStaffChat
 
     public function index(Request $request): Response
     {
+        app(ChatLifecycleService::class)->reconcile();
+
         $portalBase = $this->portalBase();
 
         $sessions = ChatSession::with(['user', 'partner', 'relatedOrder', 'messages.sender'])
@@ -62,6 +65,21 @@ trait HandlesStaffChat
         ]);
 
         $partner = Partner::with('user')->findOrFail($validated['partner_id']);
+
+        // Reuse existing active session if partner already has one (1 active chat per partner)
+        $existingActive = ChatSession::with(['user', 'partner', 'relatedOrder', 'messages.sender'])
+            ->where('user_id', $partner->user_id)
+            ->where('status', '!=', 'closed')
+            ->latest('started_at')
+            ->first();
+
+        if ($existingActive) {
+            return response()->json([
+                'session' => ChatPresenter::formatSession($existingActive, $this->portalBase()),
+                'already_active' => true,
+            ]);
+        }
+
         $latestOrder = Order::where('partner_id', $partner->id)->latest('created_at')->first();
 
         $session = ChatSession::create([
@@ -96,6 +114,12 @@ trait HandlesStaffChat
 
     public function storeMessage(Request $request, ChatSession $session): JsonResponse
     {
+        if ($session->status === 'closed') {
+            return response()->json([
+                'message' => 'Sesi chat ini sudah selesai dan tidak dapat menerima pesan baru.',
+            ], 422);
+        }
+
         $validated = $request->validate([
             'message_text' => ['nullable', 'string', 'max:4000'],
             'attachment' => ['nullable', 'file', 'max:5120'],

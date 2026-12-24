@@ -87,9 +87,10 @@ export type RelatedOrderInfo = {
 export type SerializedChatSession = {
     id: string;
     user_id?: string;
+    partner_id?: string | null;
     title: string;
     group: 'HARI INI' | 'KEMARIN' | '7 HARI TERAKHIR' | 'LEBIH LAMA';
-    status: 'active' | 'closed';
+    status: 'active' | 'pending' | 'closed';
     mode: 'ai' | 'admin';
     lastTime: string;
     activeSince: string;

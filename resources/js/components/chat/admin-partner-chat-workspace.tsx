@@ -3,6 +3,8 @@ import {
     ArrowRight,
     CheckCheck,
     CheckCircle2,
+    Clock,
+    History,
     Loader2,
     MoreVertical,
     PanelLeft,
@@ -84,6 +86,7 @@ export function AdminPartnerChatWorkspace({
     const [sending, setSending] = useState(false);
     const [notificationsEnabled, setNotificationsEnabled] = useState(true);
     const [showNewModal, setShowNewModal] = useState(false);
+    const [showHistoryModal, setShowHistoryModal] = useState(false);
     const [showListDrawer, setShowListDrawer] = useState(false);
     const [showDetailDrawer, setShowDetailDrawer] = useState(false);
 
@@ -100,21 +103,69 @@ export function AdminPartnerChatWorkspace({
         notifyRef.current = notificationsEnabled;
     }, [notificationsEnabled]);
 
+    const partnerKeyFor = (t: SerializedChatSession): string =>
+        t.partner_id || t.user_id || t.partnerName;
+
     const activeThread = useMemo(
         () => threads.find((t) => t.id === activeId) ?? threads[0],
         [threads, activeId],
     );
 
-    const filteredThreads = useMemo(() => {
+    const activePartnerKey = activeThread ? partnerKeyFor(activeThread) : '';
+
+    // All historical & active sessions for the currently selected partner
+    const activePartnerSessions = useMemo(() => {
+        if (!activePartnerKey) return [];
+        return threads.filter((t) => partnerKeyFor(t) === activePartnerKey);
+    }, [threads, activePartnerKey]);
+
+    // Group left sidebar strictly by unique Partner (1 row per partner!)
+    const groupedPartners = useMemo(() => {
+        const map = new Map<
+            string,
+            {
+                key: string;
+                latest: SerializedChatSession;
+                sessions: SerializedChatSession[];
+                totalUnread: number;
+                hasFromAi: boolean;
+            }
+        >();
+
+        for (const t of threads) {
+            const key = partnerKeyFor(t);
+            const existing = map.get(key);
+            if (!existing) {
+                map.set(key, {
+                    key,
+                    latest: t,
+                    sessions: [t],
+                    totalUnread: t.unreadCount,
+                    hasFromAi: t.fromAi,
+                });
+            } else {
+                existing.sessions.push(t);
+                existing.totalUnread += t.unreadCount;
+                existing.hasFromAi = existing.hasFromAi || t.fromAi;
+                // Prefer showing an active/pending session as the primary row if latest was closed
+                if (
+                    existing.latest.status === 'closed' &&
+                    t.status !== 'closed'
+                ) {
+                    existing.latest = t;
+                }
+            }
+        }
+
         const q = search.trim().toLowerCase();
-        return threads.filter((t) => {
-            if (filterTab === 'unread' && t.unreadCount === 0) return false;
-            if (filterTab === 'ai' && !t.fromAi) return false;
+        return Array.from(map.values()).filter((group) => {
+            if (filterTab === 'unread' && group.totalUnread === 0) return false;
+            if (filterTab === 'ai' && !group.hasFromAi) return false;
             if (!q) return true;
             return (
-                t.partnerName.toLowerCase().includes(q) ||
-                t.lastPreview.toLowerCase().includes(q) ||
-                t.title.toLowerCase().includes(q)
+                group.latest.partnerName.toLowerCase().includes(q) ||
+                group.latest.lastPreview.toLowerCase().includes(q) ||
+                group.latest.title.toLowerCase().includes(q)
             );
         });
     }, [threads, search, filterTab]);
@@ -209,7 +260,7 @@ export function AdminPartnerChatWorkspace({
             (event: {
                 session_id: string;
                 action?: string;
-                status?: 'active' | 'closed';
+                status?: 'active' | 'pending' | 'closed';
                 mode?: 'ai' | 'admin';
                 handoffNotice?: string;
                 aiSummary?: string;
@@ -347,7 +398,14 @@ export function AdminPartnerChatWorkspace({
 
     const sendMessage = async (content: string) => {
         const trimmed = content.trim();
-        if ((!trimmed && !pendingFile) || !activeThread || sending) return;
+        if (
+            (!trimmed && !pendingFile) ||
+            !activeThread ||
+            activeThread.status === 'closed' ||
+            sending
+        ) {
+            return;
+        }
 
         setSending(true);
         const sessionId = activeThread.id;
@@ -467,11 +525,12 @@ export function AdminPartnerChatWorkspace({
             </div>
 
             <div className="flex-1 divide-y divide-slate-100 overflow-y-auto p-2">
-                {filteredThreads.map((thread) => {
-                    const selected = thread.id === activeThread?.id;
+                {groupedPartners.map((group) => {
+                    const thread = group.latest;
+                    const selected = group.key === activePartnerKey;
                     return (
                         <button
-                            key={thread.id}
+                            key={group.key}
                             type="button"
                             onClick={() => handleSelectThread(thread.id)}
                             className={cn(
@@ -496,7 +555,7 @@ export function AdminPartnerChatWorkspace({
                                     <span
                                         className={cn(
                                             'shrink-0 text-[11px]',
-                                            thread.unreadCount > 0
+                                            group.totalUnread > 0
                                                 ? 'font-semibold text-[#007bff]'
                                                 : 'text-slate-400',
                                         )}
@@ -515,9 +574,32 @@ export function AdminPartnerChatWorkspace({
                                         </span>
                                     </p>
 
-                                    {thread.unreadCount > 0 && (
+                                    {group.totalUnread > 0 && (
                                         <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#007bff] text-[10.5px] font-bold text-white">
-                                            {thread.unreadCount}
+                                            {group.totalUnread}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="mt-1 flex items-center gap-2 text-[10.5px]">
+                                    {thread.status === 'pending' ? (
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700">
+                                            <Clock className="size-2.5" />
+                                            Pending (AI)
+                                        </span>
+                                    ) : thread.status === 'closed' ? (
+                                        <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-500">
+                                            Selesai
+                                        </span>
+                                    ) : (
+                                        <span className="inline-flex items-center gap-1 text-emerald-600 font-medium">
+                                            <span className="size-1.5 rounded-full bg-emerald-500" />
+                                            Aktif
+                                        </span>
+                                    )}
+                                    {group.sessions.length > 1 && (
+                                        <span className="text-slate-400">
+                                            · {group.sessions.length} sesi
                                         </span>
                                     )}
                                 </div>
@@ -526,7 +608,7 @@ export function AdminPartnerChatWorkspace({
                     );
                 })}
 
-                {filteredThreads.length === 0 && (
+                {groupedPartners.length === 0 && (
                     <div className="px-4 py-10 text-center text-xs text-slate-400">
                         Belum ada percakapan partner. Klik tombol + di atas
                         untuk memulai.
@@ -562,6 +644,20 @@ export function AdminPartnerChatWorkspace({
                         </div>
                     </div>
                 </div>
+
+                <button
+                    type="button"
+                    onClick={() => setShowHistoryModal(true)}
+                    className="mt-4 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff]"
+                >
+                    <span className="flex items-center gap-2">
+                        <History className="size-3.5" />
+                        <span>Lihat Riwayat Chat</span>
+                    </span>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600 shadow-2xs">
+                        {activePartnerSessions.length}
+                    </span>
+                </button>
 
                 {activeThread.relatedOrder && (
                     <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
@@ -748,6 +844,18 @@ export function AdminPartnerChatWorkspace({
                                                         · Sesi selesai
                                                     </span>
                                                 </>
+                                            ) : activeThread.status ===
+                                              'pending' ? (
+                                                <>
+                                                    <Clock className="size-3.5 text-amber-500" />
+                                                    <span className="text-amber-700">
+                                                        {
+                                                            activeThread.partnerName
+                                                        }{' '}
+                                                        · Pending (kembali ke
+                                                        Asisten AI)
+                                                    </span>
+                                                </>
                                             ) : (
                                                 <>
                                                     <span className="size-2 rounded-full bg-emerald-500" />
@@ -773,6 +881,24 @@ export function AdminPartnerChatWorkspace({
                             </div>
 
                             <div className="flex items-center gap-2">
+                                {activeThread && (
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setShowHistoryModal(true)
+                                        }
+                                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                                    >
+                                        <History className="size-3.5" />
+                                        <span className="hidden sm:inline">
+                                            Riwayat
+                                        </span>
+                                        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                                            {activePartnerSessions.length}
+                                        </span>
+                                    </button>
+                                )}
+
                                 {activeThread &&
                                     activeThread.status !== 'closed' && (
                                         <button
@@ -995,98 +1121,124 @@ export function AdminPartnerChatWorkspace({
                         </div>
 
                         <div className="border-t border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
-                            <div className="mb-3 flex flex-wrap items-center gap-2">
-                                <span className="text-xs text-slate-400">
-                                    Balasan cepat:
-                                </span>
-                                {ADMIN_QUICK_REPLIES.map((qr) => (
-                                    <button
-                                        key={qr}
-                                        type="button"
-                                        disabled={!activeThread || sending}
-                                        onClick={() => void sendMessage(qr)}
-                                        className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] disabled:opacity-50"
-                                    >
-                                        {qr}
-                                    </button>
-                                ))}
-                            </div>
-
-                            {pendingFile && (
-                                <div className="mb-2.5 inline-flex items-center gap-2 rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1.5 text-xs text-[#007bff]">
-                                    <Paperclip className="size-3.5" />
-                                    <span className="max-w-[200px] truncate font-medium">
-                                        {pendingFile.name}
-                                    </span>
-                                    <span className="text-[11px] text-[#007bff]/70">
-                                        (
-                                        {Math.max(
-                                            1,
-                                            Math.round(pendingFile.size / 1024),
-                                        )}{' '}
-                                        KB)
-                                    </span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setPendingFile(null)}
-                                        className="rounded-full p-0.5 hover:bg-[#007bff]/10"
-                                    >
-                                        <X className="size-3.5" />
-                                    </button>
+                            {activeThread?.status === 'closed' ? (
+                                <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-slate-600">
+                                    <CheckCircle2 className="size-4.5 shrink-0 text-slate-400" />
+                                    <div className="text-xs">
+                                        <span className="font-semibold text-slate-800">
+                                            Sesi chat ini telah ditandai selesai.
+                                        </span>{' '}
+                                        <span className="text-slate-500">
+                                            Percakapan ini sudah ditutup dan tidak dapat dibalas lagi.
+                                        </span>
+                                    </div>
                                 </div>
-                            )}
+                            ) : (
+                                <>
+                                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                                        <span className="text-xs text-slate-400">
+                                            Balasan cepat:
+                                        </span>
+                                        {ADMIN_QUICK_REPLIES.map((qr) => (
+                                            <button
+                                                key={qr}
+                                                type="button"
+                                                disabled={
+                                                    !activeThread || sending
+                                                }
+                                                onClick={() =>
+                                                    void sendMessage(qr)
+                                                }
+                                                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] disabled:opacity-50"
+                                            >
+                                                {qr}
+                                            </button>
+                                        ))}
+                                    </div>
 
-                            <form
-                                onSubmit={handleSubmit}
-                                className="flex items-center gap-2.5"
-                            >
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    onChange={handleFileSelect}
-                                    className="hidden"
-                                />
-                                <button
-                                    type="button"
-                                    disabled={!activeThread}
-                                    onClick={() =>
-                                        fileInputRef.current?.click()
-                                    }
-                                    aria-label="Lampirkan file"
-                                    title="Lampirkan file"
-                                    className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50"
-                                >
-                                    <Plus className="size-4.5" />
-                                </button>
-
-                                <input
-                                    type="text"
-                                    value={draft}
-                                    onChange={(e) => setDraft(e.target.value)}
-                                    disabled={!activeThread || sending}
-                                    placeholder="Tulis pesan untuk partner..."
-                                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-100/70 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:bg-white focus:outline-none disabled:opacity-60"
-                                />
-
-                                <button
-                                    type="submit"
-                                    disabled={
-                                        !activeThread ||
-                                        sending ||
-                                        (!draft.trim() && !pendingFile)
-                                    }
-                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60"
-                                >
-                                    {sending ? (
-                                        <Loader2 className="size-4 animate-spin" />
-                                    ) : (
-                                        <>
-                                            <span>Kirim</span>
-                                            <ArrowRight className="size-4" />
-                                        </>
+                                    {pendingFile && (
+                                        <div className="mb-2.5 inline-flex items-center gap-2 rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1.5 text-xs text-[#007bff]">
+                                            <Paperclip className="size-3.5" />
+                                            <span className="max-w-[200px] truncate font-medium">
+                                                {pendingFile.name}
+                                            </span>
+                                            <span className="text-[11px] text-[#007bff]/70">
+                                                (
+                                                {Math.max(
+                                                    1,
+                                                    Math.round(
+                                                        pendingFile.size / 1024,
+                                                    ),
+                                                )}{' '}
+                                                KB)
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setPendingFile(null)
+                                                }
+                                                className="rounded-full p-0.5 hover:bg-[#007bff]/10"
+                                            >
+                                                <X className="size-3.5" />
+                                            </button>
+                                        </div>
                                     )}
-                                </button>
-                            </form>
+
+                                    <form
+                                        onSubmit={handleSubmit}
+                                        className="flex items-center gap-2.5"
+                                    >
+                                        <input
+                                            ref={fileInputRef}
+                                            type="file"
+                                            onChange={handleFileSelect}
+                                            className="hidden"
+                                        />
+                                        <button
+                                            type="button"
+                                            disabled={!activeThread}
+                                            onClick={() =>
+                                                fileInputRef.current?.click()
+                                            }
+                                            aria-label="Lampirkan file"
+                                            title="Lampirkan file"
+                                            className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50"
+                                        >
+                                            <Plus className="size-4.5" />
+                                        </button>
+
+                                        <input
+                                            type="text"
+                                            value={draft}
+                                            onChange={(e) =>
+                                                setDraft(e.target.value)
+                                            }
+                                            disabled={!activeThread || sending}
+                                            placeholder="Tulis pesan untuk partner..."
+                                            className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-100/70 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:bg-white focus:outline-none disabled:opacity-60"
+                                        />
+
+                                        <button
+                                            type="submit"
+                                            disabled={
+                                                !activeThread ||
+                                                sending ||
+                                                (!draft.trim() && !pendingFile)
+                                            }
+                                            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60"
+                                        >
+                                            {sending ? (
+                                                <Loader2 className="size-4 animate-spin" />
+                                            ) : (
+                                                <>
+                                                    <span>Kirim</span>
+                                                    <ArrowRight className="size-4" />
+                                                </>
+                                            )}
+                                        </button>
+                                    </form>
+                                </>
+                            )}
                         </div>
                     </section>
 
@@ -1095,6 +1247,101 @@ export function AdminPartnerChatWorkspace({
                     </aside>
                 </div>
             </ChatRevealWrapper>
+
+            {showHistoryModal && activeThread && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+                    onClick={() => setShowHistoryModal(false)}
+                >
+                    <div
+                        className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                            <div>
+                                <h3 className="text-sm font-bold text-slate-900">
+                                    Riwayat Chat · {activeThread.partnerName}
+                                </h3>
+                                <p className="mt-0.5 text-xs text-slate-500">
+                                    Pilih sesi percakapan untuk melihat riwayat pesan.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowHistoryModal(false)}
+                                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            >
+                                <X className="size-4" />
+                            </button>
+                        </div>
+
+                        <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto p-2">
+                            {activePartnerSessions.map((session) => {
+                                const isCurrent = session.id === activeThread.id;
+                                return (
+                                    <button
+                                        key={session.id}
+                                        type="button"
+                                        onClick={() => {
+                                            setActiveId(session.id);
+                                            setShowHistoryModal(false);
+                                        }}
+                                        className={cn(
+                                            'flex w-full items-start justify-between gap-3 rounded-xl px-3.5 py-3 text-left transition',
+                                            isCurrent
+                                                ? 'bg-[#e8f2ff]'
+                                                : 'hover:bg-slate-50',
+                                        )}
+                                    >
+                                        <div className="min-w-0 flex-1">
+                                            <div className="truncate text-sm font-semibold text-slate-900">
+                                                {session.title}
+                                            </div>
+                                            <div className="mt-0.5 truncate text-xs text-slate-500">
+                                                {session.lastPreview}
+                                            </div>
+                                            <div className="mt-1.5 flex items-center gap-2 text-[11px] text-slate-400">
+                                                <span>{session.dateLabel}</span>
+                                                <span>·</span>
+                                                <span>
+                                                    {session.messages.length}{' '}
+                                                    pesan
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex shrink-0 flex-col items-end gap-1.5">
+                                            <span
+                                                className={cn(
+                                                    'rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold',
+                                                    session.status === 'active'
+                                                        ? 'bg-emerald-50 text-emerald-700'
+                                                        : session.status ===
+                                                            'pending'
+                                                          ? 'bg-amber-50 text-amber-700'
+                                                          : 'bg-slate-100 text-slate-600',
+                                                )}
+                                            >
+                                                {session.status === 'active'
+                                                    ? 'Aktif'
+                                                    : session.status ===
+                                                        'pending'
+                                                      ? 'Pending'
+                                                      : 'Selesai'}
+                                            </span>
+                                            {isCurrent && (
+                                                <span className="text-[10.5px] font-semibold text-[#007bff]">
+                                                    Sedang dibuka
+                                                </span>
+                                            )}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {showNewModal && (
                 <div

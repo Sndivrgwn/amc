@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     CheckCircle2,
+    Clock,
     FileText,
     Loader2,
     PanelLeft,
@@ -91,6 +92,11 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
     const activeSession = useMemo(
         () => sessions.find((s) => s.id === activeId) ?? sessions[0],
         [sessions, activeId],
+    );
+
+    const openSession = useMemo(
+        () => sessions.find((s) => s.status !== 'closed') ?? null,
+        [sessions],
     );
 
     const filteredSessions = useMemo(() => {
@@ -202,7 +208,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
             (event: {
                 session_id: string;
                 action?: string;
-                status?: 'active' | 'closed';
+                status?: 'active' | 'pending' | 'closed';
                 mode?: 'ai' | 'admin';
                 handoffNotice?: string;
                 aiSummary?: string;
@@ -248,18 +254,33 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
 
     const handleNewChat = async () => {
         if (creating) return;
+
+        if (openSession) {
+            setActiveId(openSession.id);
+            setShowHistoryDrawer(false);
+            toast.info(
+                'Anda masih memiliki sesi chat yang aktif. Selesaikan sesi ini bersama admin sebelum membuat chat baru.',
+            );
+            return;
+        }
+
         setCreating(true);
         try {
-            const data = await chatRequest<{ session: SerializedChatSession }>(
-                '/partner/chat/sessions',
-                { method: 'POST' },
-            );
+            const data = await chatRequest<{
+                session: SerializedChatSession;
+                already_active?: boolean;
+                message?: string;
+            }>('/partner/chat/sessions', { method: 'POST' });
+
             setSessions((prev) => [
                 data.session,
                 ...prev.filter((s) => s.id !== data.session.id),
             ]);
             setActiveId(data.session.id);
             setShowHistoryDrawer(false);
+            if (data.already_active && data.message) {
+                toast.info(data.message);
+            }
         } catch (err) {
             toast.error(
                 err instanceof Error ? err.message : 'Gagal membuat chat baru.',
@@ -320,40 +341,6 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
         );
     };
 
-    const handleMarkResolved = async () => {
-        if (!activeSession) return;
-        try {
-            const data = await chatRequest<{
-                status: 'closed';
-                system_message: ChatMessageItem;
-            }>(`/partner/chat/sessions/${activeSession.id}/close`, {
-                method: 'PATCH',
-            });
-            setSessions((prev) =>
-                prev.map((s) => {
-                    if (s.id !== activeSession.id) return s;
-                    const exists = s.messages.some(
-                        (m) => m.id === data.system_message.id,
-                    );
-                    return {
-                        ...s,
-                        status: 'closed',
-                        messages: exists
-                            ? s.messages
-                            : [...s.messages, data.system_message],
-                    };
-                }),
-            );
-            toast.success('Sesi chat ditandai selesai.');
-        } catch (err) {
-            toast.error(
-                err instanceof Error
-                    ? err.message
-                    : 'Gagal menyelesaikan sesi.',
-            );
-        }
-    };
-
     const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -368,7 +355,14 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
 
     const sendMessage = async (content: string) => {
         const trimmed = content.trim();
-        if ((!trimmed && !pendingFile) || !activeSession || sending) return;
+        if (
+            (!trimmed && !pendingFile) ||
+            !activeSession ||
+            activeSession.status === 'closed' ||
+            sending
+        ) {
+            return;
+        }
 
         setSending(true);
         const sessionId = activeSession.id;
@@ -472,6 +466,8 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                         session.id === activeSession?.id;
                                     const isActive =
                                         session.status === 'active';
+                                    const isPending =
+                                        session.status === 'pending';
                                     return (
                                         <button
                                             key={session.id}
@@ -503,7 +499,9 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                                         'size-1.5 rounded-full',
                                                         isActive
                                                             ? 'bg-emerald-500'
-                                                            : 'bg-slate-300',
+                                                            : isPending
+                                                              ? 'bg-amber-500'
+                                                              : 'bg-slate-300',
                                                     )}
                                                 />
                                                 <span
@@ -512,12 +510,16 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                                             ? selected
                                                                 ? 'font-medium text-[#007bff]'
                                                                 : 'text-slate-500'
-                                                            : 'text-slate-400',
+                                                            : isPending
+                                                              ? 'font-medium text-amber-600'
+                                                              : 'text-slate-400',
                                                     )}
                                                 >
                                                     {isActive
                                                         ? 'Aktif'
-                                                        : 'Selesai'}{' '}
+                                                        : isPending
+                                                          ? 'Pending'
+                                                          : 'Selesai'}{' '}
                                                     · {session.lastTime}
                                                 </span>
                                             </div>
@@ -749,6 +751,15 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                                 <CheckCircle2 className="size-3.5 text-slate-400" />
                                                 <span>Sesi selesai</span>
                                             </>
+                                        ) : activeSession?.status ===
+                                          'pending' ? (
+                                            <>
+                                                <Clock className="size-3.5 text-amber-500" />
+                                                <span className="text-amber-700">
+                                                    Pending · kembali ditangani
+                                                    Asisten AI
+                                                </span>
+                                            </>
                                         ) : activeSession?.mode === 'ai' ? (
                                             <>
                                                 <Sparkles className="size-3.5 text-[#007bff]" />
@@ -769,7 +780,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
 
                             <div className="flex items-center gap-2">
                                 {activeSession?.status !== 'closed' &&
-                                    (activeSession?.mode === 'ai' ? (
+                                    activeSession?.mode === 'ai' && (
                                         <button
                                             type="button"
                                             onClick={() =>
@@ -779,17 +790,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                         >
                                             Hubungkan ke Admin
                                         </button>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                void handleMarkResolved()
-                                            }
-                                            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                                        >
-                                            Tandai Selesai
-                                        </button>
-                                    ))}
+                                    )}
 
                                 {activeSession?.relatedOrder && (
                                     <Link
@@ -1010,100 +1011,135 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                         </div>
 
                         <div className="border-t border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
-                            <div className="mb-3 flex flex-wrap items-center gap-2">
-                                <span className="text-xs text-slate-400">
-                                    Balasan cepat:
-                                </span>
-                                {QUICK_REPLIES.map((qr) => (
-                                    <button
-                                        key={qr}
-                                        type="button"
-                                        disabled={sending}
-                                        onClick={() => void sendMessage(qr)}
-                                        className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] disabled:opacity-50"
-                                    >
-                                        {qr}
-                                    </button>
-                                ))}
-                            </div>
-
-                            {pendingFile && (
-                                <div className="mb-2.5 inline-flex items-center gap-2 rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1.5 text-xs text-[#007bff]">
-                                    <Paperclip className="size-3.5" />
-                                    <span className="max-w-[200px] truncate font-medium">
-                                        {pendingFile.name}
-                                    </span>
-                                    <span className="text-[11px] text-[#007bff]/70">
-                                        (
-                                        {Math.max(
-                                            1,
-                                            Math.round(pendingFile.size / 1024),
-                                        )}{' '}
-                                        KB)
-                                    </span>
+                            {activeSession?.status === 'closed' ? (
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3">
+                                    <div className="flex items-center gap-2.5 text-slate-600">
+                                        <CheckCircle2 className="size-4.5 shrink-0 text-slate-400" />
+                                        <div className="text-xs">
+                                            <span className="font-semibold text-slate-800">
+                                                Sesi chat ini telah ditandai selesai.
+                                            </span>{' '}
+                                            <span className="text-slate-500">
+                                                Anda tidak dapat mengirim pesan lagi pada sesi ini.
+                                            </span>
+                                        </div>
+                                    </div>
                                     <button
                                         type="button"
-                                        onClick={() => setPendingFile(null)}
-                                        className="rounded-full p-0.5 hover:bg-[#007bff]/10"
+                                        disabled={creating}
+                                        onClick={() => void handleNewChat()}
+                                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#007bff] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(0,123,255,0.25)] transition hover:bg-[#0069d9] disabled:opacity-60"
                                     >
-                                        <X className="size-3.5" />
+                                        <Plus className="size-3.5" />
+                                        <span>Chat Baru</span>
                                     </button>
                                 </div>
-                            )}
+                            ) : (
+                                <>
+                                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                                        <span className="text-xs text-slate-400">
+                                            Balasan cepat:
+                                        </span>
+                                        {QUICK_REPLIES.map((qr) => (
+                                            <button
+                                                key={qr}
+                                                type="button"
+                                                disabled={sending}
+                                                onClick={() =>
+                                                    void sendMessage(qr)
+                                                }
+                                                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] disabled:opacity-50"
+                                            >
+                                                {qr}
+                                            </button>
+                                        ))}
+                                    </div>
 
-                            <form
-                                onSubmit={handleSubmit}
-                                className="flex items-center gap-2.5"
-                            >
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    onChange={handleFileSelect}
-                                    className="hidden"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        fileInputRef.current?.click()
-                                    }
-                                    aria-label="Lampirkan file"
-                                    title="Lampirkan file"
-                                    className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
-                                >
-                                    <Plus className="size-4.5" />
-                                </button>
-
-                                <input
-                                    type="text"
-                                    value={draft}
-                                    onChange={(e) => setDraft(e.target.value)}
-                                    disabled={sending}
-                                    placeholder={
-                                        activeSession?.mode === 'ai'
-                                            ? 'Tanya Asisten AI...'
-                                            : 'Tulis pesan untuk admin...'
-                                    }
-                                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-100/70 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:bg-white focus:outline-none disabled:opacity-60"
-                                />
-
-                                <button
-                                    type="submit"
-                                    disabled={
-                                        sending ||
-                                        (!draft.trim() && !pendingFile)
-                                    }
-                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60"
-                                >
-                                    {sending ? (
-                                        <Loader2 className="size-4 animate-spin" />
-                                    ) : (
-                                        <>
-                                            <span>Kirim</span>
-                                            <ArrowRight className="size-4" />
-                                        </>
+                                    {pendingFile && (
+                                        <div className="mb-2.5 inline-flex items-center gap-2 rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1.5 text-xs text-[#007bff]">
+                                            <Paperclip className="size-3.5" />
+                                            <span className="max-w-[200px] truncate font-medium">
+                                                {pendingFile.name}
+                                            </span>
+                                            <span className="text-[11px] text-[#007bff]/70">
+                                                (
+                                                {Math.max(
+                                                    1,
+                                                    Math.round(
+                                                        pendingFile.size / 1024,
+                                                    ),
+                                                )}{' '}
+                                                KB)
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setPendingFile(null)
+                                                }
+                                                className="rounded-full p-0.5 hover:bg-[#007bff]/10"
+                                            >
+                                                <X className="size-3.5" />
+                                            </button>
+                                        </div>
                                     )}
-                                </button>
-                            </form>
+
+                                    <form
+                                        onSubmit={handleSubmit}
+                                        className="flex items-center gap-2.5"
+                                    >
+                                        <input
+                                            ref={fileInputRef}
+                                            type="file"
+                                            onChange={handleFileSelect}
+                                            className="hidden"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                fileInputRef.current?.click()
+                                            }
+                                            aria-label="Lampirkan file"
+                                            title="Lampirkan file"
+                                            className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                                        >
+                                            <Plus className="size-4.5" />
+                                        </button>
+
+                                        <input
+                                            type="text"
+                                            value={draft}
+                                            onChange={(e) =>
+                                                setDraft(e.target.value)
+                                            }
+                                            disabled={sending}
+                                            placeholder={
+                                                activeSession?.mode === 'ai'
+                                                    ? 'Tanya Asisten AI...'
+                                                    : 'Tulis pesan untuk admin...'
+                                            }
+                                            className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-100/70 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:bg-white focus:outline-none disabled:opacity-60"
+                                        />
+
+                                        <button
+                                            type="submit"
+                                            disabled={
+                                                sending ||
+                                                (!draft.trim() && !pendingFile)
+                                            }
+                                            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60"
+                                        >
+                                            {sending ? (
+                                                <Loader2 className="size-4 animate-spin" />
+                                            ) : (
+                                                <>
+                                                    <span>Kirim</span>
+                                                    <ArrowRight className="size-4" />
+                                                </>
+                                            )}
+                                        </button>
+                                    </form>
+                                </>
+                            )}
                         </div>
                     </section>
 

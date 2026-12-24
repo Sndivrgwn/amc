@@ -163,7 +163,7 @@ cetakResi.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     cetakResi.form = cetakResiForm
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
 export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -178,7 +178,7 @@ chat.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
 chat.url = (options?: RouteQueryOptions) => {
@@ -187,7 +187,7 @@ chat.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
 chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -196,7 +196,7 @@ chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
 chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -206,7 +206,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
     const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -216,7 +216,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
         chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -225,7 +225,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:24
+ * @see app/Http/Controllers/Warehouse/ChatController.php:25
  * @route '/warehouse/chat'
  */
         chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
