@@ -70,6 +70,7 @@ export type ChatMessageItem = {
     created_at?: string;
     attachment?: ChatAttachment | null;
     cards?: ChatCard[];
+    suggestHandoff?: boolean;
 };
 
 export type RelatedOrderInfo = {

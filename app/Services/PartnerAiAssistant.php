@@ -20,7 +20,7 @@ class PartnerAiAssistant
     }
 
     /**
-     * @return array{text: string, cards: array<int, array<string, mixed>>}
+     * @return array{text: string, cards: array<int, array<string, mixed>>, suggest_handoff: bool}
      */
     public function replyWithCards(ChatSession $session, string $userMessage): array
     {
@@ -33,6 +33,7 @@ class PartnerAiAssistant
             return [
                 'text' => ChatPresenter::generateAiReply($userMessage, $session->relatedOrder),
                 'cards' => $this->buildFallbackCards($bundle, $userMessage),
+                'suggest_handoff' => $this->shouldSuggestHandoffFallback($userMessage),
             ];
         }
 
@@ -52,11 +53,13 @@ class PartnerAiAssistant
             '7. FORMAT OUTPUT WAJIB JSON VALID tanpa markdown code fence:',
             '   {',
             '     "reply": "jawaban singkat, ramah, jelas dalam Bahasa Indonesia (tanpa tabel markdown)",',
+            '     "suggest_admin_handoff": true | false,',
             '     "widgets": ["orders" | "invoices" | "credit" | "books" | "actions"],',
             '     "order_numbers": ["ORD-... opsional jika menyebut pesanan spesifik"],',
             '     "book_skus": ["SKU-... opsional jika menyebut buku spesifik"],',
             '     "action_keys": ["profil" | "keranjang" | "buat_pesanan" | "kredit" | "laporan" | "daftar_buku" | "pesanan" | "invoice" | "tagihan"]',
             '   }',
+            '   Aturan "suggest_admin_handoff": set TRUE HANYA jika user secara eksplisit meminta bicara/terhubung ke admin/CS, ATAU kamu tidak bisa menjawab karena data tidak ditemukan / butuh tindakan manual admin (ubah alamat, verifikasi transfer, komplain, pengajuan kredit). Untuk pertanyaan yang sudah berhasil dijawab dengan data atau sapaan/penolakan off-topic, set FALSE.',
             '   Isi "widgets" HANYA dengan kartu yang benar-benar relevan dengan pertanyaan user (kosongkan [] jika sapaan umum, penolakan off-topic, atau data tidak ditemukan).',
             '',
             '=== DATA PARTNER ===',
@@ -97,6 +100,7 @@ class PartnerAiAssistant
                     return [
                         'text' => $parsed['reply'],
                         'cards' => $cards,
+                        'suggest_handoff' => $parsed['suggest_admin_handoff'],
                     ];
                 }
 
@@ -104,6 +108,7 @@ class PartnerAiAssistant
                     return [
                         'text' => $rawText,
                         'cards' => [],
+                        'suggest_handoff' => $this->shouldSuggestHandoffFallback($userMessage),
                     ];
                 }
             }
@@ -114,6 +119,7 @@ class PartnerAiAssistant
         return [
             'text' => ChatPresenter::generateAiReply($userMessage, $session->relatedOrder),
             'cards' => $this->buildFallbackCards($bundle, $userMessage),
+            'suggest_handoff' => $this->shouldSuggestHandoffFallback($userMessage),
         ];
     }
 
@@ -635,6 +641,7 @@ class PartnerAiAssistant
     /**
      * @return array{
      *     reply: string,
+     *     suggest_admin_handoff: bool,
      *     widgets: array<int, string>,
      *     order_numbers: array<int, string>,
      *     book_skus: array<int, string>,
@@ -655,6 +662,7 @@ class PartnerAiAssistant
 
         return [
             'reply' => trim($decoded['reply']),
+            'suggest_admin_handoff' => (bool) ($decoded['suggest_admin_handoff'] ?? false),
             'widgets' => is_array($decoded['widgets'] ?? null)
                 ? array_values(array_filter($decoded['widgets'], 'is_string'))
                 : [],
@@ -668,6 +676,14 @@ class PartnerAiAssistant
                 ? array_values(array_filter($decoded['action_keys'], 'is_string'))
                 : [],
         ];
+    }
+
+    private function shouldSuggestHandoffFallback(string $userMessage): bool
+    {
+        return (bool) preg_match(
+            '/admin|cs|customer service|manusia|orang|hubungkan|ubah alamat|komplain|keluhan|verifikasi/i',
+            $userMessage,
+        );
     }
 
     /**

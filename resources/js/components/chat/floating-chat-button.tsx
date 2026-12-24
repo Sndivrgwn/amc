@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { MessageSquare } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 export const CHAT_REVEAL_STORAGE_KEY = 'amc_chat_reveal_origin';
@@ -24,6 +24,13 @@ export function FloatingChatButton({
         y: number;
     } | null>(null);
 
+    // Reset animation state whenever the button hides (e.g. arrived on chat page)
+    useEffect(() => {
+        if (hidden && expandingOrigin) {
+            setExpandingOrigin(null);
+        }
+    }, [hidden, expandingOrigin]);
+
     if (hidden) {
         return null;
     }
@@ -42,8 +49,12 @@ export function FloatingChatButton({
         }
 
         const rect = buttonRef.current?.getBoundingClientRect();
-        const x = rect ? Math.round(rect.left + rect.width / 2) : window.innerWidth - 52;
-        const y = rect ? Math.round(rect.top + rect.height / 2) : window.innerHeight - 52;
+        const x = rect
+            ? Math.round(rect.left + rect.width / 2)
+            : window.innerWidth - 52;
+        const y = rect
+            ? Math.round(rect.top + rect.height / 2)
+            : window.innerHeight - 52;
 
         try {
             window.sessionStorage.setItem(
@@ -59,6 +70,11 @@ export function FloatingChatButton({
         window.setTimeout(() => {
             router.visit(href);
         }, 190);
+
+        // Safety cleanup so the overlay never stays stuck if navigation completes or aborts
+        window.setTimeout(() => {
+            setExpandingOrigin(null);
+        }, 520);
     };
 
     return (

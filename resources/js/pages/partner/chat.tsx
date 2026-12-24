@@ -106,6 +106,21 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
             .filter((att): att is ChatAttachment => Boolean(att));
     }, [activeSession]);
 
+    const showHandoffPrompt = useMemo(() => {
+        if (
+            !activeSession ||
+            activeSession.mode !== 'ai' ||
+            activeSession.status === 'closed' ||
+            activeSession.handoffDismissed
+        ) {
+            return false;
+        }
+        const lastAiMsg = [...activeSession.messages]
+            .reverse()
+            .find((m) => m.sender === 'ai');
+        return Boolean(lastAiMsg?.suggestHandoff);
+    }, [activeSession]);
+
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [activeSession?.messages.length, activeId]);
@@ -957,10 +972,8 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                 );
                             })}
 
-                            {activeSession?.mode === 'ai' &&
-                                activeSession.status !== 'closed' &&
-                                !activeSession.handoffDismissed && (
-                                    <div className="pt-2">
+                            {showHandoffPrompt && (
+                                <div className="pt-2">
                                         <div className="mx-auto max-w-md rounded-2xl border border-[#bfdbfe] bg-[#eff6ff] p-4 shadow-2xs">
                                             <div className="text-sm font-bold text-slate-900">
                                                 Belum terjawab?

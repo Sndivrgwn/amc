@@ -156,7 +156,7 @@
         width: 56px;
         height: 56px;
         transform: translate(-50%, -50%) scale(42);
-        opacity: 0.12;
+        opacity: 0;
     }
 }
 

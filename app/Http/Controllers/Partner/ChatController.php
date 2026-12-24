@@ -209,11 +209,19 @@ class ChatController extends Controller
                 $text !== '' ? $text : "Mengirim lampiran {$attachmentName}",
             );
 
+            $aiMeta = [];
+            if (! empty($aiResult['cards'])) {
+                $aiMeta['cards'] = $aiResult['cards'];
+            }
+            if ($aiResult['suggest_handoff']) {
+                $aiMeta['suggest_handoff'] = true;
+            }
+
             $aiMessage = ChatMessage::create([
                 'session_id' => $session->id,
                 'sender_type' => 'bot',
                 'message_text' => $aiResult['text'],
-                'metadata' => ! empty($aiResult['cards']) ? ['cards' => $aiResult['cards']] : null,
+                'metadata' => ! empty($aiMeta) ? $aiMeta : null,
                 'is_read' => true,
             ]);
 
