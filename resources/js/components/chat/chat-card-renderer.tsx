@@ -265,7 +265,7 @@ export function ChatCardRenderer({
                                 />
                             </div>
 
-                            <div className="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+                            <div className="mt-3 grid grid-cols-1 gap-2 text-[11px] sm:grid-cols-3">
                                 <div>
                                     <div className="text-slate-400">Limit</div>
                                     <div className="font-bold text-slate-800">

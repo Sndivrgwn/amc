@@ -254,7 +254,7 @@ export default function AdminPayments({ summary, payments, filters }: Props) {
             {/* Verify Modal */}
             {verifyTarget && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]">
-                    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+                    <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
                         <div className="flex items-center justify-between">
                             <h3 className="text-base font-bold text-slate-950">Verifikasi Pembayaran</h3>
                             <button type="button" onClick={() => setVerifyTarget(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
@@ -292,7 +292,7 @@ export default function AdminPayments({ summary, payments, filters }: Props) {
             {/* Reject Modal */}
             {rejectTarget && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]">
-                    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+                    <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
                         <div className="flex items-center justify-between">
                             <h3 className="text-base font-bold text-slate-950">Tolak Bukti Pembayaran</h3>
                             <button type="button" onClick={() => setRejectTarget(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">

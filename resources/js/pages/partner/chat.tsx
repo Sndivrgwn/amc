@@ -344,8 +344,8 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
     const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        if (file.size > 5 * 1024 * 1024) {
-            toast.error('Ukuran file maksimal 5 MB.');
+        if (file.size > 4 * 1024 * 1024) {
+            toast.error('Ukuran file maksimal 4 MB.');
             e.target.value = '';
             return;
         }
@@ -375,6 +375,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
             const data = await chatRequest<{
                 message: ChatMessageItem;
                 ai_message?: ChatMessageItem | null;
+                system_message?: ChatMessageItem | null;
                 session_meta?: Partial<SerializedChatSession>;
             }>(`/partner/chat/sessions/${sessionId}/messages`, {
                 method: 'POST',
@@ -394,6 +395,14 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                     ) {
                         nextMessages = [...nextMessages, data.ai_message];
                     }
+                    if (
+                        data.system_message &&
+                        !nextMessages.some(
+                            (m) => m.id === data.system_message?.id,
+                        )
+                    ) {
+                        nextMessages = [...nextMessages, data.system_message];
+                    }
                     return {
                         ...s,
                         ...(data.session_meta ?? {}),
@@ -402,6 +411,10 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                     };
                 }),
             );
+
+            if (data.session_meta?.status === 'closed') {
+                toast.success('Sesi chat telah diselesaikan.');
+            }
 
             setDraft('');
             setPendingFile(null);
@@ -697,14 +710,14 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
             <Head title="Chat Admin" />
 
             <ChatRevealWrapper>
-                <div className="flex h-[calc(100vh-7rem)] min-h-[580px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div className="flex h-[calc(100dvh-5.5rem)] min-h-[460px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] sm:h-[calc(100dvh-7rem)] sm:min-h-[580px]">
                     {showHistoryDrawer && (
                         <div
                             className="fixed inset-0 z-50 flex bg-slate-900/40 backdrop-blur-[1px] md:hidden"
                             onClick={() => setShowHistoryDrawer(false)}
                         >
                             <div
-                                className="h-full w-72 bg-white shadow-xl"
+                                className="h-full w-72 max-w-[85vw] bg-white shadow-xl"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 {renderHistoryPanel()}
@@ -718,7 +731,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                             onClick={() => setShowDetailDrawer(false)}
                         >
                             <div
-                                className="h-full w-80 bg-white shadow-xl"
+                                className="h-full w-80 max-w-[85vw] bg-white shadow-xl"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 {renderDetailPanel()}
@@ -731,7 +744,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                     </aside>
 
                     <section className="flex min-w-0 flex-1 flex-col bg-[#f8fafc]">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
                             <div className="flex min-w-0 items-center gap-2.5">
                                 <button
                                     type="button"
@@ -786,7 +799,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                             onClick={() =>
                                                 void handleConnectAdmin()
                                             }
-                                            className="rounded-xl bg-[#007bff] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9]"
+                                            className="rounded-xl bg-[#007bff] px-2.5 py-1.5 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] sm:px-3.5 sm:py-2"
                                         >
                                             Hubungkan ke Admin
                                         </button>
@@ -846,7 +859,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                             className="flex justify-end"
                                         >
                                             <div className="max-w-[82%] rounded-2xl bg-[#007bff] px-4 py-3 text-white shadow-[0_2px_10px_rgba(0,123,255,0.22)] sm:max-w-[70%]">
-                                                <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap">
+                                                <p className="break-words text-[13.5px] leading-relaxed whitespace-pre-wrap">
                                                     {msg.text}
                                                 </p>
                                                 {msg.attachment && (
@@ -921,7 +934,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                                 </span>
                                             </div>
 
-                                            <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap text-slate-800">
+                                            <p className="break-words text-[13.5px] leading-relaxed whitespace-pre-wrap text-slate-800">
                                                 {msg.text}
                                             </p>
 
@@ -1010,7 +1023,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                             <div ref={messagesEndRef} />
                         </div>
 
-                        <div className="border-t border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
+                        <div className="border-t border-slate-200/80 bg-white px-3 py-3 sm:px-5 sm:py-3.5">
                             {activeSession?.status === 'closed' ? (
                                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3">
                                     <div className="flex items-center gap-2.5 text-slate-600">
@@ -1036,8 +1049,8 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                 </div>
                             ) : (
                                 <>
-                                    <div className="mb-3 flex flex-wrap items-center gap-2">
-                                        <span className="text-xs text-slate-400">
+                                    <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1 sm:mb-3 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
+                                        <span className="shrink-0 text-xs text-slate-400">
                                             Balasan cepat:
                                         </span>
                                         {QUICK_REPLIES.map((qr) => (
@@ -1048,7 +1061,7 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                                 onClick={() =>
                                                     void sendMessage(qr)
                                                 }
-                                                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] disabled:opacity-50"
+                                                className="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] disabled:opacity-50"
                                             >
                                                 {qr}
                                             </button>
@@ -1122,17 +1135,18 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
 
                                         <button
                                             type="submit"
+                                            aria-label="Kirim pesan"
                                             disabled={
                                                 sending ||
                                                 (!draft.trim() && !pendingFile)
                                             }
-                                            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60"
+                                            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-3 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60 sm:px-4"
                                         >
                                             {sending ? (
                                                 <Loader2 className="size-4 animate-spin" />
                                             ) : (
                                                 <>
-                                                    <span>Kirim</span>
+                                                    <span className="hidden sm:inline">Kirim</span>
                                                     <ArrowRight className="size-4" />
                                                 </>
                                             )}

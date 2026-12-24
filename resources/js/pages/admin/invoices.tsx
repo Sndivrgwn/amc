@@ -235,26 +235,28 @@ export default function AdminInvoices({ invoices, filters }: Props) {
                             </div>
                         </div>
 
-                        <table className="mt-5 w-full text-left text-xs">
-                            <thead className="border-y border-slate-100 bg-slate-50/70 text-[10.5px] font-bold text-slate-500 uppercase">
-                                <tr>
-                                    <th className="py-2.5 pr-3">Judul Buku</th>
-                                    <th className="px-3 py-2.5 text-right">Qty</th>
-                                    <th className="px-3 py-2.5 text-right">Harga</th>
-                                    <th className="py-2.5 pl-3 text-right">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {activeInvoice.items.map((it, idx) => (
-                                    <tr key={idx}>
-                                        <td className="py-2.5 pr-3 font-medium text-slate-800">{it.title}</td>
-                                        <td className="px-3 py-2.5 text-right text-slate-700">{it.qty}</td>
-                                        <td className="px-3 py-2.5 text-right text-slate-700">{formatRupiah(it.unit_price)}</td>
-                                        <td className="py-2.5 pl-3 text-right font-semibold text-slate-900">{formatRupiah(it.subtotal)}</td>
+                        <div className="mt-5 overflow-x-auto">
+                            <table className="w-full min-w-[460px] text-left text-xs">
+                                <thead className="border-y border-slate-100 bg-slate-50/70 text-[10.5px] font-bold text-slate-500 uppercase">
+                                    <tr>
+                                        <th className="py-2.5 pr-3">Judul Buku</th>
+                                        <th className="px-3 py-2.5 text-right">Qty</th>
+                                        <th className="px-3 py-2.5 text-right">Harga</th>
+                                        <th className="py-2.5 pl-3 text-right">Subtotal</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {activeInvoice.items.map((it, idx) => (
+                                        <tr key={idx}>
+                                            <td className="py-2.5 pr-3 font-medium text-slate-800">{it.title}</td>
+                                            <td className="px-3 py-2.5 text-right text-slate-700">{it.qty}</td>
+                                            <td className="px-3 py-2.5 text-right text-slate-700">{formatRupiah(it.unit_price)}</td>
+                                            <td className="py-2.5 pl-3 text-right font-semibold text-slate-900">{formatRupiah(it.subtotal)}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
 
                         <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-xs">
                             <div className="flex justify-between">

@@ -260,28 +260,30 @@ export default function AdminReports({
                             <h3 className="text-sm font-bold text-slate-950">Partner dengan Penjualan Terbesar</h3>
                             <p className="mt-0.5 text-xs text-slate-500">Daftar Partner dengan nilai pesanan terbesar pada periode yang dipilih.</p>
                         </div>
-                        <table className="w-full text-left text-xs">
-                            <thead className="border-b border-slate-100 bg-slate-50/70 text-[10.5px] font-bold text-slate-500 uppercase">
-                                <tr>
-                                    <th className="px-5 py-3">Nama Partner</th>
-                                    <th className="px-4 py-3 text-right">Jumlah Pesanan</th>
-                                    <th className="px-5 py-3 text-right">Nilai Penjualan</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {top_sales_partners.length === 0 ? (
-                                    <tr><td colSpan={3} className="px-5 py-10 text-center text-slate-500">Tidak ada data pada periode ini.</td></tr>
-                                ) : (
-                                    top_sales_partners.map((row, i) => (
-                                        <tr key={i}>
-                                            <td className="px-5 py-3 font-semibold text-slate-900">{row.partner_name}</td>
-                                            <td className="px-4 py-3 text-right text-slate-700">{row.orders_count}</td>
-                                            <td className="px-5 py-3 text-right font-bold text-slate-950">{formatRupiah(row.sales_total)}</td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[380px] text-left text-xs">
+                                <thead className="border-b border-slate-100 bg-slate-50/70 text-[10.5px] font-bold text-slate-500 uppercase">
+                                    <tr>
+                                        <th className="px-5 py-3">Nama Partner</th>
+                                        <th className="px-4 py-3 text-right">Jumlah Pesanan</th>
+                                        <th className="px-5 py-3 text-right">Nilai Penjualan</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {top_sales_partners.length === 0 ? (
+                                        <tr><td colSpan={3} className="px-5 py-10 text-center text-slate-500">Tidak ada data pada periode ini.</td></tr>
+                                    ) : (
+                                        top_sales_partners.map((row, i) => (
+                                            <tr key={i}>
+                                                <td className="px-5 py-3 font-semibold text-slate-900">{row.partner_name}</td>
+                                                <td className="px-4 py-3 text-right text-slate-700">{row.orders_count}</td>
+                                                <td className="px-5 py-3 text-right font-bold text-slate-950">{formatRupiah(row.sales_total)}</td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </section>
 
                     <section className="portal-card overflow-hidden">
@@ -289,28 +291,30 @@ export default function AdminReports({
                             <h3 className="text-sm font-bold text-slate-950">Sisa Tagihan Terbesar</h3>
                             <p className="mt-0.5 text-xs text-slate-500">Partner dengan jumlah tagihan yang belum lunas paling besar.</p>
                         </div>
-                        <table className="w-full text-left text-xs">
-                            <thead className="border-b border-slate-100 bg-slate-50/70 text-[10.5px] font-bold text-slate-500 uppercase">
-                                <tr>
-                                    <th className="px-5 py-3">Nama Partner</th>
-                                    <th className="px-4 py-3 text-right">Jumlah Tagihan</th>
-                                    <th className="px-5 py-3 text-right">Sisa Tagihan</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {top_debt_partners.length === 0 ? (
-                                    <tr><td colSpan={3} className="px-5 py-10 text-center text-slate-500">Tidak ada sisa tagihan.</td></tr>
-                                ) : (
-                                    top_debt_partners.map((row, i) => (
-                                        <tr key={i}>
-                                            <td className="px-5 py-3 font-semibold text-slate-900">{row.partner_name}</td>
-                                            <td className="px-4 py-3 text-right text-slate-700">{row.invoice_count}</td>
-                                            <td className="px-5 py-3 text-right font-bold text-slate-950">{formatRupiah(row.outstanding)}</td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[380px] text-left text-xs">
+                                <thead className="border-b border-slate-100 bg-slate-50/70 text-[10.5px] font-bold text-slate-500 uppercase">
+                                    <tr>
+                                        <th className="px-5 py-3">Nama Partner</th>
+                                        <th className="px-4 py-3 text-right">Jumlah Tagihan</th>
+                                        <th className="px-5 py-3 text-right">Sisa Tagihan</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {top_debt_partners.length === 0 ? (
+                                        <tr><td colSpan={3} className="px-5 py-10 text-center text-slate-500">Tidak ada sisa tagihan.</td></tr>
+                                    ) : (
+                                        top_debt_partners.map((row, i) => (
+                                            <tr key={i}>
+                                                <td className="px-5 py-3 font-semibold text-slate-900">{row.partner_name}</td>
+                                                <td className="px-4 py-3 text-right text-slate-700">{row.invoice_count}</td>
+                                                <td className="px-5 py-3 text-right font-bold text-slate-950">{formatRupiah(row.outstanding)}</td>
+                                            </tr>
+                                        ))
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </section>
                 </div>
             )}

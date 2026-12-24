@@ -185,7 +185,7 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
     );
 
     return (
-        <div className="flex min-h-screen bg-[#f8fafc] text-slate-900">
+        <div className="flex min-h-screen overflow-x-clip bg-[#f8fafc] text-slate-900">
             {mobileOpen && (
                 <div
                     className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
@@ -195,7 +195,7 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
 
             <aside
                 className={cn(
-                    'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200/80 bg-white transition-transform duration-200 lg:hidden',
+                    'fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-slate-200/80 bg-white transition-transform duration-200 lg:hidden',
                     mobileOpen ? 'translate-x-0' : '-translate-x-full',
                 )}
             >
@@ -294,27 +294,27 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
-                    <div className="flex items-center gap-3">
+                <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-3.5 backdrop-blur-xs sm:gap-4 sm:px-6 lg:px-8">
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                         <button
                             type="button"
                             onClick={() => setMobileOpen(true)}
-                            className="flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
+                            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
                             aria-label="Buka menu"
                         >
                             <Menu className="size-4.5" />
                         </button>
-                        <div className="leading-tight">
-                            <div className="text-[13.5px] font-bold text-slate-900">
+                        <div className="min-w-0 leading-tight">
+                            <div className="truncate text-[13.5px] font-bold text-slate-900">
                                 Portal Partner
                             </div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="truncate text-[11px] text-slate-500">
                                 Pesanan &amp; Pembayaran
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                         <div className="hidden text-right leading-tight sm:block">
                             <div className="text-xs font-semibold text-slate-900">
                                 {user?.username ?? user?.name ?? 'Partner'}
@@ -324,27 +324,28 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                             </div>
                         </div>
 
-                        <div className="flex size-9 items-center justify-center rounded-full bg-[#e8f2ff] text-xs font-bold text-[#007bff]">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e8f2ff] text-xs font-bold text-[#007bff]">
                             {user?.avatar_initial ?? 'P'}
                         </div>
 
                         <button
                             type="button"
                             onClick={handleLogout}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                            aria-label="Keluar"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:px-3.5"
                         >
-                            <LogOut className="size-3.5" />
-                            <span>Keluar</span>
+                            <LogOut className="size-3.5 shrink-0" />
+                            <span className="hidden sm:inline">Keluar</span>
                         </button>
                     </div>
                 </header>
 
                 <main
                     className={cn(
-                        'mx-auto w-full flex-1 px-4 sm:px-6 lg:px-8',
+                        'mx-auto w-full flex-1 px-3.5 sm:px-6 lg:px-8',
                         pathname === '/partner/chat'
-                            ? 'max-w-[1440px] py-4'
-                            : 'max-w-[1320px] py-6',
+                            ? 'max-w-[1440px] py-3 sm:py-4'
+                            : 'max-w-[1320px] pt-4 pb-24 sm:py-6',
                     )}
                 >
                     {children}

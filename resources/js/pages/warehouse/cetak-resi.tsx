@@ -260,7 +260,7 @@ export default function WarehouseCetakResi({ shipments }: Props) {
                     onClick={() => setPreviewLabel(null)}
                 >
                     <div
-                        className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl"
+                        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-5"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="mb-4 flex items-center justify-between">

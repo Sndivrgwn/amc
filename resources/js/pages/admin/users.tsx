@@ -473,7 +473,7 @@ export default function AdminUsers({ users, admin_roles, filters }: Props) {
             {/* Edit Admin Modal */}
             {editTarget && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]">
-                    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+                    <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-base font-bold text-slate-950">Edit Admin</h3>
                             <button type="button" onClick={() => setEditTarget(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">
@@ -550,7 +550,7 @@ export default function AdminUsers({ users, admin_roles, filters }: Props) {
             {/* Promote Customer/Partner Modal */}
             {promoteTarget && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]">
-                    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+                    <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-base font-bold text-slate-950">Jadikan Admin</h3>
                             <button type="button" onClick={() => setPromoteTarget(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100">

@@ -20,7 +20,7 @@ class PartnerAiAssistant
     }
 
     /**
-     * @return array{text: string, cards: array<int, array<string, mixed>>, suggest_handoff: bool}
+     * @return array{text: string, cards: array<int, array<string, mixed>>, suggest_handoff: bool, close_session: bool}
      */
     public function replyWithCards(ChatSession $session, string $userMessage): array
     {
@@ -30,10 +30,15 @@ class PartnerAiAssistant
         $bundle = $this->loadPartnerBundle($session, $userMessage);
 
         if ($apiKey === '') {
+            $shouldClose = $this->shouldCloseSessionFallback($userMessage);
+
             return [
-                'text' => ChatPresenter::generateAiReply($userMessage, $session->relatedOrder),
-                'cards' => $this->buildFallbackCards($bundle, $userMessage),
-                'suggest_handoff' => $this->shouldSuggestHandoffFallback($userMessage),
+                'text' => $shouldClose
+                    ? 'Baik, sesi chat ini sudah saya selesaikan. Jika Anda membutuhkan bantuan lagi nanti, silakan mulai chat baru kapan saja. Terima kasih!'
+                    : ChatPresenter::generateAiReply($userMessage, $session->relatedOrder),
+                'cards' => $shouldClose ? [] : $this->buildFallbackCards($bundle, $userMessage),
+                'suggest_handoff' => $shouldClose ? false : $this->shouldSuggestHandoffFallback($userMessage),
+                'close_session' => $shouldClose,
             ];
         }
 
@@ -54,12 +59,14 @@ class PartnerAiAssistant
             '   {',
             '     "reply": "jawaban singkat, ramah, jelas dalam Bahasa Indonesia (tanpa tabel markdown)",',
             '     "suggest_admin_handoff": true | false,',
+            '     "close_session": true | false,',
             '     "widgets": ["orders" | "invoices" | "credit" | "books" | "actions"],',
             '     "order_numbers": ["ORD-... opsional jika menyebut pesanan spesifik"],',
             '     "book_skus": ["SKU-... opsional jika menyebut buku spesifik"],',
             '     "action_keys": ["profil" | "keranjang" | "buat_pesanan" | "kredit" | "laporan" | "daftar_buku" | "pesanan" | "invoice" | "tagihan"]',
             '   }',
-            '   Aturan "suggest_admin_handoff": set TRUE HANYA jika user secara eksplisit meminta bicara/terhubung ke admin/CS, ATAU kamu tidak bisa menjawab karena data tidak ditemukan / butuh tindakan manual admin (ubah alamat, verifikasi transfer, komplain, pengajuan kredit). Untuk pertanyaan yang sudah berhasil dijawab dengan data atau sapaan/penolakan off-topic, set FALSE.',
+            '   Aturan "close_session": set TRUE HANYA jika partner secara jelas meminta menghentikan, menutup, mengakhiri, atau menyelesaikan sesi chat ini (misalnya: "selesaikan chat", "tutup sesi", "akhiri percakapan", "hentikan chat", "sudah selesai, tutup saja", "cukup sekian"). Jika TRUE, berikan pesan penutup yang ramah, set "suggest_admin_handoff": false, dan "widgets": []. Jangan set TRUE jika partner hanya mengucapkan terima kasih sambil masih bertanya atau butuh bantuan lanjutan.',
+            '   Aturan "suggest_admin_handoff": set TRUE HANYA jika user secara eksplisit meminta bicara/terhubung ke admin/CS, ATAU kamu tidak bisa menjawab karena data tidak ditemukan / butuh tindakan manual admin (ubah alamat, verifikasi transfer, komplain, pengajuan kredit). Untuk pertanyaan yang sudah berhasil dijawab dengan data, permintaan menutup sesi, atau sapaan/penolakan off-topic, set FALSE.',
             '   Isi "widgets" HANYA dengan kartu yang benar-benar relevan dengan pertanyaan user (kosongkan [] jika sapaan umum, penolakan off-topic, atau data tidak ditemukan).',
             '',
             '=== DATA PARTNER ===',
@@ -89,26 +96,33 @@ class PartnerAiAssistant
                 $parsed = $this->parseStructuredJson($rawText);
 
                 if ($parsed !== null && $parsed['reply'] !== '') {
-                    $cards = $this->buildCardsFromSelection(
-                        $bundle,
-                        $parsed['widgets'],
-                        $parsed['order_numbers'],
-                        $parsed['book_skus'],
-                        $parsed['action_keys'],
-                    );
+                    $closeSession = $parsed['close_session'];
+                    $cards = $closeSession
+                        ? []
+                        : $this->buildCardsFromSelection(
+                            $bundle,
+                            $parsed['widgets'],
+                            $parsed['order_numbers'],
+                            $parsed['book_skus'],
+                            $parsed['action_keys'],
+                        );
 
                     return [
                         'text' => $parsed['reply'],
                         'cards' => $cards,
-                        'suggest_handoff' => $parsed['suggest_admin_handoff'],
+                        'suggest_handoff' => $closeSession ? false : $parsed['suggest_admin_handoff'],
+                        'close_session' => $closeSession,
                     ];
                 }
 
                 if ($rawText !== '') {
+                    $shouldClose = $this->shouldCloseSessionFallback($userMessage);
+
                     return [
                         'text' => $rawText,
                         'cards' => [],
-                        'suggest_handoff' => $this->shouldSuggestHandoffFallback($userMessage),
+                        'suggest_handoff' => $shouldClose ? false : $this->shouldSuggestHandoffFallback($userMessage),
+                        'close_session' => $shouldClose,
                     ];
                 }
             }
@@ -116,10 +130,15 @@ class PartnerAiAssistant
             // Fall back cleanly if Gemini API is unreachable or times out
         }
 
+        $shouldClose = $this->shouldCloseSessionFallback($userMessage);
+
         return [
-            'text' => ChatPresenter::generateAiReply($userMessage, $session->relatedOrder),
-            'cards' => $this->buildFallbackCards($bundle, $userMessage),
-            'suggest_handoff' => $this->shouldSuggestHandoffFallback($userMessage),
+            'text' => $shouldClose
+                ? 'Baik, sesi chat ini sudah saya selesaikan. Jika Anda membutuhkan bantuan lagi nanti, silakan mulai chat baru kapan saja. Terima kasih!'
+                : ChatPresenter::generateAiReply($userMessage, $session->relatedOrder),
+            'cards' => $shouldClose ? [] : $this->buildFallbackCards($bundle, $userMessage),
+            'suggest_handoff' => $shouldClose ? false : $this->shouldSuggestHandoffFallback($userMessage),
+            'close_session' => $shouldClose,
         ];
     }
 
@@ -642,6 +661,7 @@ class PartnerAiAssistant
      * @return array{
      *     reply: string,
      *     suggest_admin_handoff: bool,
+     *     close_session: bool,
      *     widgets: array<int, string>,
      *     order_numbers: array<int, string>,
      *     book_skus: array<int, string>,
@@ -663,6 +683,7 @@ class PartnerAiAssistant
         return [
             'reply' => trim($decoded['reply']),
             'suggest_admin_handoff' => (bool) ($decoded['suggest_admin_handoff'] ?? false),
+            'close_session' => (bool) ($decoded['close_session'] ?? false),
             'widgets' => is_array($decoded['widgets'] ?? null)
                 ? array_values(array_filter($decoded['widgets'], 'is_string'))
                 : [],
@@ -678,6 +699,14 @@ class PartnerAiAssistant
         ];
     }
 
+    private function shouldCloseSessionFallback(string $userMessage): bool
+    {
+        return (bool) preg_match(
+            '/\b(selesaikan|tutup|akhiri|hentikan|stop|end|close)\s+(sesi|chat|percakapan|obrolan)(\s+ini)?\b|\bsudah\s+selesai\b.*\b(tutup|akhiri|hentikan|selesaikan)\b/i',
+            $userMessage,
+        );
+    }
+
     private function shouldSuggestHandoffFallback(string $userMessage): bool
     {
         return (bool) preg_match(
@@ -686,9 +715,6 @@ class PartnerAiAssistant
         );
     }
 
-    /**
-     * @param  mixed  $json
-     */
     private function extractText(mixed $json): string
     {
         if (! is_array($json)) {

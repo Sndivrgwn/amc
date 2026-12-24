@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\Publisher;
 use App\Models\Stock;
 use App\Support\AuditLogger;
+use App\Support\MediaStorage;
 use App\Support\PortalCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -203,7 +204,12 @@ class CatalogController extends Controller
     {
         $title = $book->title;
         $id = $book->id;
+        $imageUrls = $book->images()->pluck('file_url')->all();
         $book->delete();
+
+        foreach ($imageUrls as $imageUrl) {
+            MediaStorage::delete($imageUrl);
+        }
 
         AuditLogger::log('CATALOG', 'book.delete', Book::class, $id, ['title' => $title], $request);
         PortalCache::bump('warehouse', 'catalog');
@@ -214,12 +220,12 @@ class CatalogController extends Controller
     public function storeBookImage(Request $request, Book $book): RedirectResponse
     {
         $validated = $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'alt_text' => ['nullable', 'string', 'max:255'],
             'is_primary' => ['nullable', 'boolean'],
         ]);
 
-        $url = '/storage/'.$request->file('image')->store('book-covers', 'public');
+        $url = MediaStorage::store($request->file('image'), 'book-covers', maxDimension: 1200, quality: 80);
         $isPrimary = (bool) ($validated['is_primary'] ?? false);
 
         if ($isPrimary) {
@@ -241,7 +247,9 @@ class CatalogController extends Controller
     public function destroyBookImage(Book $book, BookImage $image): RedirectResponse
     {
         abort_unless($image->book_id === $book->id, 404);
+        $fileUrl = $image->file_url;
         $image->delete();
+        MediaStorage::delete($fileUrl);
         PortalCache::bump('warehouse', 'catalog');
 
         return back()->with('success', 'Gambar buku dihapus.');

@@ -8,6 +8,7 @@ use App\Models\BookImage;
 use App\Models\Category;
 use App\Models\Publisher;
 use App\Models\Stock;
+use App\Support\MediaStorage;
 use App\Support\PortalCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -215,12 +216,12 @@ class BookController extends Controller
     public function storeImage(Request $request, Book $book): RedirectResponse
     {
         $validated = $request->validate([
-            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'alt_text' => ['nullable', 'string', 'max:255'],
             'is_primary' => ['nullable', 'boolean'],
         ]);
 
-        $url = '/storage/'.$request->file('image')->store('book-covers', 'public');
+        $url = MediaStorage::store($request->file('image'), 'book-covers', maxDimension: 1200, quality: 80);
         $isPrimary = (bool) ($validated['is_primary'] ?? false);
 
         if ($isPrimary) {
@@ -240,7 +241,9 @@ class BookController extends Controller
     public function destroyImage(Book $book, BookImage $image): RedirectResponse
     {
         abort_unless($image->book_id === $book->id, 404);
+        $fileUrl = $image->file_url;
         $image->delete();
+        MediaStorage::delete($fileUrl);
 
         return back()->with('success', 'Gambar buku dihapus.');
     }

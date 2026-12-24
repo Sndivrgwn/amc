@@ -12,9 +12,9 @@ use App\Models\Partner;
 use App\Services\ChatLifecycleService;
 use App\Services\PartnerAiAssistant;
 use App\Support\ChatPresenter;
+use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -160,7 +160,7 @@ class ChatController extends Controller
 
         $validated = $request->validate([
             'message_text' => ['nullable', 'string', 'max:4000'],
-            'attachment' => ['nullable', 'file', 'max:5120'],
+            'attachment' => ['nullable', 'file', 'max:4096'],
         ]);
 
         $text = trim((string) ($validated['message_text'] ?? ''));
@@ -175,8 +175,7 @@ class ChatController extends Controller
         $attachmentSize = null;
 
         if ($file) {
-            $path = $file->store('chat-attachments', 'public');
-            $attachmentUrl = Storage::disk('public')->url($path);
+            $attachmentUrl = MediaStorage::store($file, 'chat-attachments', maxDimension: 1600, quality: 78);
             $attachmentName = $file->getClientOriginalName();
             $kb = max(1, (int) round($file->getSize() / 1024));
             $attachmentSize = "{$kb} KB";
@@ -227,6 +226,7 @@ class ChatController extends Controller
         }
 
         $formattedAiMsg = null;
+        $formattedSystemMsg = null;
 
         if ($session->handled_by === 'bot') {
             $session->loadMissing('relatedOrder');
@@ -253,17 +253,54 @@ class ChatController extends Controller
 
             $formattedAiMsg = ChatPresenter::formatMessage($aiMessage);
 
+            $sessionMeta = [
+                ...$sessionMeta,
+                'lastTime' => $formattedAiMsg['time'],
+                'lastPreview' => $formattedAiMsg['text'],
+            ];
+
+            if ($aiResult['close_session']) {
+                $now = now();
+                $session->update([
+                    'status' => 'closed',
+                    'ended_at' => $now,
+                ]);
+                $sessionMeta['status'] = 'closed';
+
+                $sysMsg = ChatMessage::create([
+                    'session_id' => $session->id,
+                    'sender_type' => 'seller',
+                    'message_text' => 'Sesi chat diselesaikan oleh Asisten AI atas permintaan Partner · '.$now->format('H.i'),
+                    'is_read' => true,
+                ]);
+
+                $formattedSystemMsg = ChatPresenter::formatMessage($sysMsg);
+            }
+
             try {
                 broadcast(new ChatMessageSent(
                     sessionId: $session->id,
                     partnerUserId: $session->user_id,
                     message: $formattedAiMsg,
-                    sessionMeta: [
-                        ...$sessionMeta,
-                        'lastTime' => $formattedAiMsg['time'],
-                        'lastPreview' => $formattedAiMsg['text'],
-                    ],
+                    sessionMeta: $sessionMeta,
                 ));
+
+                if ($formattedSystemMsg !== null) {
+                    broadcast(new ChatMessageSent(
+                        sessionId: $session->id,
+                        partnerUserId: $session->user_id,
+                        message: $formattedSystemMsg,
+                        sessionMeta: ['status' => 'closed'],
+                    ));
+                    broadcast(new ChatSessionUpdated(
+                        sessionId: $session->id,
+                        partnerUserId: $session->user_id,
+                        payload: [
+                            'action' => 'closed',
+                            'status' => 'closed',
+                        ],
+                    ));
+                }
             } catch (\Throwable) {
                 // Keep HTTP response resilient
             }
@@ -272,6 +309,7 @@ class ChatController extends Controller
         return response()->json([
             'message' => $formattedPartnerMsg,
             'ai_message' => $formattedAiMsg,
+            'system_message' => $formattedSystemMsg,
             'session_meta' => $sessionMeta,
         ], 201);
     }

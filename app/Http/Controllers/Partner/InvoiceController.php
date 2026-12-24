@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
+use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -44,10 +45,10 @@ class InvoiceController extends Controller
             'payment_date' => ['required', 'date'],
             'payment_method_id' => ['required', 'integer', 'exists:payment_methods,id'],
             'reference_number' => ['nullable', 'string', 'max:100'],
-            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'proof_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:4096'],
         ]);
 
-        $proofUrl = '/storage/'.$request->file('proof_file')->store('payment-proofs', 'public');
+        $proofUrl = MediaStorage::store($request->file('proof_file'), 'payment-proofs', maxDimension: 1600, quality: 78);
 
         Payment::create([
             'invoice_id' => $invoice->id,

@@ -281,7 +281,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
     );
 
     return (
-        <div className="flex min-h-screen bg-[#f8fafc] text-slate-900">
+        <div className="flex min-h-screen overflow-x-clip bg-[#f8fafc] text-slate-900">
             {mobileOpen && (
                 <div
                     className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
@@ -291,7 +291,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
 
             <aside
                 className={cn(
-                    'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200/80 bg-white transition-transform duration-200 lg:hidden',
+                    'fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-slate-200/80 bg-white transition-transform duration-200 lg:hidden',
                     mobileOpen ? 'translate-x-0' : '-translate-x-full',
                 )}
             >
@@ -390,12 +390,12 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
             </aside>
 
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
-                    <div className="flex items-center gap-3">
+                <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-3.5 backdrop-blur-xs sm:gap-4 sm:px-6 lg:px-8">
+                    <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                         <button
                             type="button"
                             onClick={() => setMobileOpen(true)}
-                            className="flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
+                            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
                             aria-label="Buka menu"
                         >
                             <Menu className="size-4.5" />
@@ -404,13 +404,11 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                         <button
                             type="button"
                             onClick={() => setPaletteOpen(true)}
-                            className="flex h-10 w-60 items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 text-left text-xs text-slate-500 transition hover:border-slate-300 hover:bg-white sm:w-72"
+                            className="flex h-9 min-w-0 flex-1 max-w-[260px] items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-left text-xs text-slate-500 transition hover:border-slate-300 hover:bg-white sm:h-10 sm:w-72 sm:max-w-none sm:flex-none sm:gap-3 sm:px-3.5"
                         >
-                            <span className="flex items-center gap-2 truncate">
+                            <span className="flex min-w-0 items-center gap-2 truncate">
                                 <Search className="size-4 shrink-0 text-slate-400" />
-                                <span className="truncate">
-                                    Cari menu yang dapat diakses...
-                                </span>
+                                <span className="truncate">Cari menu...</span>
                             </span>
                             <kbd className="hidden rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 sm:inline-block">
                                 Ctrl K
@@ -418,7 +416,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                         </button>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                         <div className="hidden text-right leading-tight sm:block">
                             <div className="text-xs font-semibold text-slate-900">
                                 {user?.username ?? user?.name ?? 'Admin'}
@@ -428,27 +426,28 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                             </div>
                         </div>
 
-                        <div className="flex size-9 items-center justify-center rounded-full bg-[#e8f2ff] text-xs font-bold text-[#007bff]">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#e8f2ff] text-xs font-bold text-[#007bff]">
                             {user?.avatar_initial ?? 'A'}
                         </div>
 
                         <button
                             type="button"
                             onClick={() => router.post('/logout')}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                            aria-label="Keluar"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:px-3.5"
                         >
-                            <LogOut className="size-3.5" />
-                            <span>Keluar</span>
+                            <LogOut className="size-3.5 shrink-0" />
+                            <span className="hidden sm:inline">Keluar</span>
                         </button>
                     </div>
                 </header>
 
                 <main
                     className={cn(
-                        'mx-auto w-full flex-1 px-4 sm:px-6 lg:px-8',
+                        'mx-auto w-full flex-1 px-3.5 sm:px-6 lg:px-8',
                         pathname === '/warehouse/chat'
-                            ? 'max-w-[1440px] py-4'
-                            : 'max-w-[1320px] py-6',
+                            ? 'max-w-[1440px] py-3 sm:py-4'
+                            : 'max-w-[1320px] pt-4 pb-24 sm:py-6',
                     )}
                 >
                     {children}
@@ -464,7 +463,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
 
             {paletteOpen && (
                 <div
-                    className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/35 px-4 pt-16 backdrop-blur-[2px]"
+                    className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/35 px-3 pt-8 backdrop-blur-[2px] sm:px-4 sm:pt-16"
                     onClick={() => setPaletteOpen(false)}
                 >
                     <div
@@ -490,7 +489,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                             </button>
                         </div>
 
-                        <div className="max-h-[380px] overflow-y-auto p-2">
+                        <div className="max-h-[65vh] overflow-y-auto p-2 sm:max-h-[380px]">
                             {filteredItems.length === 0 ? (
                                 <div className="px-4 py-10 text-center text-sm text-slate-500">
                                     Halaman tidak ditemukan.

@@ -10,9 +10,9 @@ use App\Models\Order;
 use App\Models\Partner;
 use App\Services\ChatLifecycleService;
 use App\Support\ChatPresenter;
+use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -122,7 +122,7 @@ trait HandlesStaffChat
 
         $validated = $request->validate([
             'message_text' => ['nullable', 'string', 'max:4000'],
-            'attachment' => ['nullable', 'file', 'max:5120'],
+            'attachment' => ['nullable', 'file', 'max:4096'],
         ]);
 
         $text = trim((string) ($validated['message_text'] ?? ''));
@@ -137,8 +137,7 @@ trait HandlesStaffChat
         $attachmentSize = null;
 
         if ($file) {
-            $path = $file->store('chat-attachments', 'public');
-            $attachmentUrl = Storage::disk('public')->url($path);
+            $attachmentUrl = MediaStorage::store($file, 'chat-attachments', maxDimension: 1600, quality: 78);
             $attachmentName = $file->getClientOriginalName();
             $kb = max(1, (int) round($file->getSize() / 1024));
             $attachmentSize = "{$kb} KB";

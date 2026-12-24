@@ -497,7 +497,7 @@ export default function AdminPartners({ pending_partners, partners, filters }: P
                             </button>
                         </div>
 
-                        <div className="mt-4 grid grid-cols-3 gap-3 rounded-xl bg-slate-50 p-3 text-xs">
+                        <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-3 text-xs sm:grid-cols-3">
                             <div>
                                 <span className="text-slate-500">Used</span>
                                 <p className="font-bold text-slate-900">{formatRupiah(detailPartner.used_amount)}</p>

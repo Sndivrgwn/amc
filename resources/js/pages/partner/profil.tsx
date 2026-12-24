@@ -409,7 +409,7 @@ export default function PartnerProfil({ account, business }: Props) {
                     onClick={() => setAccountModalOpen(false)}
                 >
                     <div
-                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+                        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="flex items-start justify-between gap-4">

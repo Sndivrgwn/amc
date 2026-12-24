@@ -22,11 +22,11 @@ export default function Register() {
     return (
         <>
             <Head title="Daftar Sebagai Partner" />
-            <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-6 py-10">
-                <div className="grid w-full max-w-[1060px] items-center gap-12 lg:grid-cols-[1.05fr_440px]">
+            <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] px-4 py-8 sm:px-6 sm:py-10">
+                <div className="grid w-full max-w-[1060px] items-center gap-8 sm:gap-12 lg:grid-cols-[1.05fr_440px]">
                     <div className="max-w-lg">
                         <span className="portal-pill">Akses Akun</span>
-                        <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-[44px] sm:leading-[1.12]">
+                        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:mt-5 sm:text-[44px] sm:leading-[1.12]">
                             Bergabung sebagai Partner distribusi buku.
                         </h1>
                         <p className="mt-5 text-[15px] leading-relaxed text-slate-500">
@@ -34,7 +34,7 @@ export default function Register() {
                         </p>
                     </div>
 
-                    <div className="rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
+                    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_12px_36px_rgba(15,23,42,0.06)] sm:p-8">
                         <div className="flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#007bff] uppercase">
                             <UserPlus className="size-3.5" />
                             <span>Partner Registration</span>

@@ -525,7 +525,7 @@ export default function AdminBooks({ books, categories, publishers, authors, fil
             {/* Images Modal */}
             {imagesBook && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]">
-                    <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+                    <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:p-6">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                             <h3 className="text-base font-bold text-slate-950">Gambar: {imagesBook.title}</h3>
                             <button type="button" onClick={() => setImagesBook(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
@@ -533,9 +533,9 @@ export default function AdminBooks({ books, categories, publishers, authors, fil
                             </button>
                         </div>
 
-                        <div className="mt-4 grid grid-cols-3 gap-3">
+                        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                             {imagesBook.images.length === 0 ? (
-                                <p className="col-span-3 py-4 text-center text-xs text-slate-500">Belum ada gambar.</p>
+                                <p className="col-span-2 py-4 text-center text-xs text-slate-500 sm:col-span-3">Belum ada gambar.</p>
                             ) : (
                                 imagesBook.images.map((img) => (
                                     <div key={img.id} className="relative overflow-hidden rounded-xl border border-slate-200">

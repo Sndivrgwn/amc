@@ -15,6 +15,7 @@ use App\Models\PaymentMethod;
 use App\Models\Shipment;
 use App\Models\Stock;
 use App\Models\StockMovement;
+use App\Support\MediaStorage;
 use App\Support\PortalCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -78,8 +79,8 @@ class OrderController extends Controller
             'payment_date' => ['required', 'date'],
             'reference_number' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:1000'],
-            'proof_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
-            'shipping_label_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'proof_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:4096'],
+            'shipping_label_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:4096'],
             'recipient_name' => [$isDeliveryWithoutLabel ? 'required' : 'nullable', 'string', 'max:150'],
             'recipient_phone' => [$isDeliveryWithoutLabel ? 'required' : 'nullable', 'string', 'max:20'],
             'recipient_province' => ['nullable', 'string', 'max:100'],
@@ -115,12 +116,12 @@ class OrderController extends Controller
 
         $proofPath = null;
         if ($request->hasFile('proof_file')) {
-            $proofPath = '/storage/'.$request->file('proof_file')->store('payment-proofs', 'public');
+            $proofPath = MediaStorage::store($request->file('proof_file'), 'payment-proofs', maxDimension: 1600, quality: 78);
         }
 
         $shippingLabelPath = null;
         if ($request->hasFile('shipping_label_file')) {
-            $shippingLabelPath = '/storage/'.$request->file('shipping_label_file')->store('shipping-labels', 'public');
+            $shippingLabelPath = MediaStorage::store($request->file('shipping_label_file'), 'shipping-labels', maxDimension: 1600, quality: 82);
         }
 
         $order = DB::transaction(function () use ($validated, $user, $partner, $cart, $proofPath, $shippingLabelPath): Order {
