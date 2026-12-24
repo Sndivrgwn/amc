@@ -9,6 +9,7 @@ import {
     LayoutGrid,
     LogOut,
     Menu,
+    MessageSquare,
     PanelLeftClose,
     PanelLeftOpen,
     Printer,
@@ -18,6 +19,7 @@ import {
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { FloatingChatButton } from '@/components/chat/floating-chat-button';
 import { cn } from '@/lib/utils';
 
 type SharedProps = {
@@ -65,6 +67,13 @@ const WAREHOUSE_SECTIONS: Array<{ title: string; items: WarehouseNavItem[] }> = 
                 icon: Printer,
                 section: 'PARTNER',
                 description: 'Cetak resi pesanan dan kelola histori pencetakan.',
+            },
+            {
+                label: 'Chat Partner',
+                href: '/warehouse/chat',
+                icon: MessageSquare,
+                section: 'PARTNER',
+                description: 'Kelola pesan dan bantuan langsung bersama Partner.',
             },
         ],
     },
@@ -222,6 +231,18 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                                     />
                                     {!compact && (
                                         <span className="truncate">{item.label}</span>
+                                    )}
+                                    {!compact && item.href === '/warehouse/chat' && (
+                                        <span
+                                            className={cn(
+                                                'ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold',
+                                                active
+                                                    ? 'bg-white text-[#007bff]'
+                                                    : 'bg-[#eff6ff] text-[#007bff]',
+                                            )}
+                                        >
+                                            6
+                                        </span>
                                     )}
                                 </Link>
                             );
@@ -395,10 +416,24 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                     </div>
                 </header>
 
-                <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                <main
+                    className={cn(
+                        'mx-auto w-full flex-1 px-4 sm:px-6 lg:px-8',
+                        pathname === '/warehouse/chat'
+                            ? 'max-w-[1440px] py-4'
+                            : 'max-w-[1320px] py-6',
+                    )}
+                >
                     {children}
                 </main>
             </div>
+
+            <FloatingChatButton
+                href="/warehouse/chat"
+                label="Buka Chat Partner"
+                unreadCount={6}
+                hidden={pathname === '/warehouse/chat'}
+            />
 
             {paletteOpen && (
                 <div

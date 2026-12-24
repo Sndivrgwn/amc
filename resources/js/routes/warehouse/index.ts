@@ -161,6 +161,84 @@ cetakResi.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     cetakResi.form = cetakResiForm
 /**
+* @see \App\Http\Controllers\Warehouse\ChatController::chat
+ * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @route '/warehouse/chat'
+ */
+export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chat.url(options),
+    method: 'get',
+})
+
+chat.definition = {
+    methods: ["get","head"],
+    url: '/warehouse/chat',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Warehouse\ChatController::chat
+ * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @route '/warehouse/chat'
+ */
+chat.url = (options?: RouteQueryOptions) => {
+    return chat.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Warehouse\ChatController::chat
+ * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @route '/warehouse/chat'
+ */
+chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chat.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Warehouse\ChatController::chat
+ * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @route '/warehouse/chat'
+ */
+chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: chat.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Warehouse\ChatController::chat
+ * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @route '/warehouse/chat'
+ */
+    const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: chat.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Warehouse\ChatController::chat
+ * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @route '/warehouse/chat'
+ */
+        chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: chat.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Warehouse\ChatController::chat
+ * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @route '/warehouse/chat'
+ */
+        chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: chat.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    chat.form = chatForm
+/**
 * @see \App\Http\Controllers\Warehouse\BookController::daftarBuku
  * @see app/Http/Controllers/Warehouse/BookController.php:21
  * @route '/warehouse/daftar-buku'
@@ -631,6 +709,7 @@ gantiPassword.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
 const warehouse = {
     beranda: Object.assign(beranda, beranda),
 cetakResi: Object.assign(cetakResi, cetakResiAa3175),
+chat: Object.assign(chat, chat),
 daftarBuku: Object.assign(daftarBuku, daftarBuku88e976),
 stokBuku: Object.assign(stokBuku, stokBuku35ffc1),
 laporanGudang: Object.assign(laporanGudang, laporanGudang),

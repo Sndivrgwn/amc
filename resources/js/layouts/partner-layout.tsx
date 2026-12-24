@@ -9,6 +9,7 @@ import {
     LayoutGrid,
     LogOut,
     Menu,
+    MessageSquare,
     PanelLeftClose,
     PanelLeftOpen,
     Percent,
@@ -20,6 +21,7 @@ import {
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { FloatingChatButton } from '@/components/chat/floating-chat-button';
 import { cn } from '@/lib/utils';
 
 type SharedProps = {
@@ -57,6 +59,7 @@ const PARTNER_NAV: NavItem[] = [
     { label: 'Tagihan Saya', href: '/partner/tagihan', icon: Percent },
     { label: 'Pengingat Tagihan', href: '/partner/pengingat', icon: Bell },
     { label: 'Laporan', href: '/partner/laporan', icon: BarChart3 },
+    { label: 'Chat Admin', href: '/partner/chat', icon: MessageSquare },
 ];
 
 export default function PartnerLayout({ children }: { children: ReactNode }) {
@@ -130,6 +133,18 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                                 )}
                             >
                                 {totalQty}
+                            </span>
+                        )}
+                        {!compact && item.href === '/partner/chat' && (
+                            <span
+                                className={cn(
+                                    'ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold',
+                                    active
+                                        ? 'bg-white text-[#007bff]'
+                                        : 'bg-[#eff6ff] text-[#007bff]',
+                                )}
+                            >
+                                2
                             </span>
                         )}
                     </Link>
@@ -293,10 +308,23 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                     </div>
                 </header>
 
-                <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                <main
+                    className={cn(
+                        'mx-auto w-full flex-1 px-4 sm:px-6 lg:px-8',
+                        pathname === '/partner/chat'
+                            ? 'max-w-[1440px] py-4'
+                            : 'max-w-[1320px] py-6',
+                    )}
+                >
                     {children}
                 </main>
             </div>
+
+            <FloatingChatButton
+                href="/partner/chat"
+                label="Buka Chat Admin"
+                hidden={pathname === '/partner/chat'}
+            />
         </div>
     );
 }

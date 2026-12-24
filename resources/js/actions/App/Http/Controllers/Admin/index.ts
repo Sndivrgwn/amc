@@ -1,6 +1,7 @@
 import DashboardController from './DashboardController'
 import PartnerController from './PartnerController'
 import ShipmentController from './ShipmentController'
+import ChatController from './ChatController'
 import PartnerOrderController from './PartnerOrderController'
 import QrisController from './QrisController'
 import FinanceController from './FinanceController'
@@ -13,6 +14,7 @@ const Admin = {
     DashboardController: Object.assign(DashboardController, DashboardController),
 PartnerController: Object.assign(PartnerController, PartnerController),
 ShipmentController: Object.assign(ShipmentController, ShipmentController),
+ChatController: Object.assign(ChatController, ChatController),
 PartnerOrderController: Object.assign(PartnerOrderController, PartnerOrderController),
 QrisController: Object.assign(QrisController, QrisController),
 FinanceController: Object.assign(FinanceController, FinanceController),

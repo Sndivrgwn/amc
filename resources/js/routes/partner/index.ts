@@ -630,6 +630,84 @@ laporan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
     
     laporan.form = laporanForm
+/**
+* @see \App\Http\Controllers\Partner\ChatController::chat
+ * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @route '/partner/chat'
+ */
+export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chat.url(options),
+    method: 'get',
+})
+
+chat.definition = {
+    methods: ["get","head"],
+    url: '/partner/chat',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Partner\ChatController::chat
+ * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @route '/partner/chat'
+ */
+chat.url = (options?: RouteQueryOptions) => {
+    return chat.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Partner\ChatController::chat
+ * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @route '/partner/chat'
+ */
+chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chat.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Partner\ChatController::chat
+ * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @route '/partner/chat'
+ */
+chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: chat.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Partner\ChatController::chat
+ * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @route '/partner/chat'
+ */
+    const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: chat.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Partner\ChatController::chat
+ * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @route '/partner/chat'
+ */
+        chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: chat.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Partner\ChatController::chat
+ * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @route '/partner/chat'
+ */
+        chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: chat.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    chat.form = chatForm
 const partner = {
     beranda: Object.assign(beranda, beranda),
 kredit: Object.assign(kredit, kredit),
@@ -643,6 +721,7 @@ invoice: Object.assign(invoice, invoice),
 tagihan: Object.assign(tagihan, tagihan),
 pengingat: Object.assign(pengingat, pengingat),
 laporan: Object.assign(laporan, laporan),
+chat: Object.assign(chat, chat),
 }
 
 export default partner

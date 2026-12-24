@@ -15,6 +15,7 @@ import {
     LayoutGrid,
     LogOut,
     Menu,
+    MessageSquare,
     PanelLeftClose,
     PanelLeftOpen,
     PenLine,
@@ -33,6 +34,7 @@ import {
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { FloatingChatButton } from '@/components/chat/floating-chat-button';
 import { cn } from '@/lib/utils';
 
 type SharedProps = {
@@ -87,6 +89,13 @@ const ADMIN_SECTIONS: Array<{ title: string; items: AdminNavItem[] }> = [
                 icon: Printer,
                 section: 'PARTNER',
                 description: 'Cetak resi pesanan terpilih dan kelola histori pencetakan.',
+            },
+            {
+                label: 'Chat Partner',
+                href: '/admin/chat',
+                icon: MessageSquare,
+                section: 'PARTNER',
+                description: 'Kelola pesan dan bantuan langsung bersama Partner.',
             },
             {
                 label: 'Pesanan Partner',
@@ -353,6 +362,18 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                                         )}
                                     />
                                     {!compact && <span className="truncate">{item.label}</span>}
+                                    {!compact && item.href === '/admin/chat' && (
+                                        <span
+                                            className={cn(
+                                                'ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold',
+                                                active
+                                                    ? 'bg-white text-[#007bff]'
+                                                    : 'bg-[#eff6ff] text-[#007bff]',
+                                            )}
+                                        >
+                                            6
+                                        </span>
+                                    )}
                                 </Link>
                             );
                         })}
@@ -515,10 +536,24 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                     </div>
                 </header>
 
-                <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                <main
+                    className={cn(
+                        'mx-auto w-full flex-1 px-4 sm:px-6 lg:px-8',
+                        pathname === '/admin/chat'
+                            ? 'max-w-[1440px] py-4'
+                            : 'max-w-[1320px] py-6',
+                    )}
+                >
                     {children}
                 </main>
             </div>
+
+            <FloatingChatButton
+                href="/admin/chat"
+                label="Buka Chat Partner"
+                unreadCount={6}
+                hidden={pathname === '/admin/chat'}
+            />
 
             {/* Command Palette Modal */}
             {paletteOpen && (

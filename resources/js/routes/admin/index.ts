@@ -174,6 +174,84 @@ cetakResi.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     cetakResi.form = cetakResiForm
 /**
+* @see \App\Http\Controllers\Admin\ChatController::chat
+ * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @route '/admin/chat'
+ */
+export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chat.url(options),
+    method: 'get',
+})
+
+chat.definition = {
+    methods: ["get","head"],
+    url: '/admin/chat',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Admin\ChatController::chat
+ * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @route '/admin/chat'
+ */
+chat.url = (options?: RouteQueryOptions) => {
+    return chat.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\ChatController::chat
+ * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @route '/admin/chat'
+ */
+chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: chat.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\Admin\ChatController::chat
+ * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @route '/admin/chat'
+ */
+chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: chat.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\Admin\ChatController::chat
+ * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @route '/admin/chat'
+ */
+    const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: chat.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\Admin\ChatController::chat
+ * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @route '/admin/chat'
+ */
+        chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: chat.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\Admin\ChatController::chat
+ * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @route '/admin/chat'
+ */
+        chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: chat.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    chat.form = chatForm
+/**
 * @see \App\Http\Controllers\Admin\QrisController::qris
  * @see app/Http/Controllers/Admin/QrisController.php:15
  * @route '/admin/qris'
@@ -1035,6 +1113,7 @@ const admin = {
     beranda: Object.assign(beranda, beranda),
 partners: Object.assign(partners, partners),
 cetakResi: Object.assign(cetakResi, cetakResiAa3175),
+chat: Object.assign(chat, chat),
 partnerOrders: Object.assign(partnerOrders, partnerOrders),
 qris: Object.assign(qris, qris503955),
 invoices: Object.assign(invoices, invoices),

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CatalogController as AdminCatalogController;
+use App\Http\Controllers\Admin\ChatController as AdminChatController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FinanceController as AdminFinanceController;
 use App\Http\Controllers\Admin\InventoryController as AdminInventoryController;
@@ -15,12 +16,14 @@ use App\Http\Controllers\Auth\PortalAuthController;
 use App\Http\Controllers\Partner\BillingController as PartnerBillingController;
 use App\Http\Controllers\Partner\BookController as PartnerBookController;
 use App\Http\Controllers\Partner\CartController as PartnerCartController;
+use App\Http\Controllers\Partner\ChatController as PartnerChatController;
 use App\Http\Controllers\Partner\DashboardController as PartnerDashboardController;
 use App\Http\Controllers\Partner\InvoiceController as PartnerInvoiceController;
 use App\Http\Controllers\Partner\OrderController as PartnerOrderController;
 use App\Http\Controllers\Partner\ProfileController as PartnerProfileController;
 use App\Http\Controllers\Partner\RegionController as PartnerRegionController;
 use App\Http\Controllers\Warehouse\BookController as WarehouseBookController;
+use App\Http\Controllers\Warehouse\ChatController as WarehouseChatController;
 use App\Http\Controllers\Warehouse\DashboardController as WarehouseDashboardController;
 use App\Http\Controllers\Warehouse\PasswordController as WarehousePasswordController;
 use App\Http\Controllers\Warehouse\ReportController as WarehouseReportController;
@@ -60,6 +63,8 @@ Route::prefix('admin')
         Route::get('/cetak-resi', [AdminShipmentController::class, 'index'])->name('cetak-resi');
         Route::post('/cetak-resi/{shipment}/mark-printed', [AdminShipmentController::class, 'markPrinted'])->name('cetak-resi.mark-printed');
         Route::post('/cetak-resi/mark-printed-batch', [AdminShipmentController::class, 'markPrintedBatch'])->name('cetak-resi.mark-printed-batch');
+
+        Route::get('/chat', [AdminChatController::class, 'index'])->name('chat');
 
         Route::get('/partner-orders', [AdminPartnerOrderController::class, 'index'])->name('partner-orders.index');
         Route::get('/partner-orders/{order}', [AdminPartnerOrderController::class, 'show'])->name('partner-orders.show');
@@ -176,6 +181,7 @@ Route::prefix('partner')
         Route::get('/tagihan', [PartnerBillingController::class, 'tagihan'])->name('tagihan');
         Route::get('/pengingat', [PartnerBillingController::class, 'pengingat'])->name('pengingat');
         Route::get('/laporan', [PartnerBillingController::class, 'laporan'])->name('laporan');
+        Route::get('/chat', [PartnerChatController::class, 'index'])->name('chat');
     });
 
 // Warehouse Admin Portal Routes (Real Supabase DB)
@@ -187,6 +193,8 @@ Route::prefix('warehouse')
 
         Route::get('/cetak-resi', [WarehouseShipmentController::class, 'index'])->name('cetak-resi');
         Route::post('/cetak-resi/{shipment}/mark-printed', [WarehouseShipmentController::class, 'markPrinted'])->name('cetak-resi.mark-printed');
+
+        Route::get('/chat', [WarehouseChatController::class, 'index'])->name('chat');
 
         Route::get('/daftar-buku', [WarehouseBookController::class, 'index'])->name('daftar-buku');
         Route::post('/daftar-buku', [WarehouseBookController::class, 'store'])->name('daftar-buku.store');

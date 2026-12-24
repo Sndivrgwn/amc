@@ -143,3 +143,60 @@
 .portal-btn-primary:active {
     transform: scale(0.99);
 }
+
+/* Floating chat circular launch & page reveal animation */
+@keyframes chat-fab-launch {
+    0% {
+        width: 56px;
+        height: 56px;
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.95;
+    }
+    100% {
+        width: 56px;
+        height: 56px;
+        transform: translate(-50%, -50%) scale(42);
+        opacity: 0.12;
+    }
+}
+
+.chat-fab-launch-circle {
+    animation: chat-fab-launch 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+
+@keyframes chat-circle-reveal-anim {
+    0% {
+        clip-path: circle(28px at var(--chat-reveal-x, calc(100% - 52px)) var(--chat-reveal-y, calc(100% - 52px)));
+        opacity: 0.85;
+    }
+    100% {
+        clip-path: circle(165vmax at var(--chat-reveal-x, calc(100% - 52px)) var(--chat-reveal-y, calc(100% - 52px)));
+        opacity: 1;
+    }
+}
+
+.chat-circle-reveal {
+    animation: chat-circle-reveal-anim 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: clip-path, opacity;
+}
+
+@keyframes chat-reveal-ring-anim {
+    0% {
+        width: 56px;
+        height: 56px;
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.85;
+    }
+    100% {
+        width: 56px;
+        height: 56px;
+        transform: translate(-50%, -50%) scale(36);
+        opacity: 0;
+    }
+}
+
+.chat-reveal-ring {
+    animation: chat-reveal-ring-anim 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
