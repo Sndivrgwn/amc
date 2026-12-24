@@ -65,6 +65,11 @@ Route::prefix('admin')
         Route::post('/cetak-resi/mark-printed-batch', [AdminShipmentController::class, 'markPrintedBatch'])->name('cetak-resi.mark-printed-batch');
 
         Route::get('/chat', [AdminChatController::class, 'index'])->name('chat');
+        Route::post('/chat/sessions', [AdminChatController::class, 'storeSession'])->name('chat.sessions.store');
+        Route::post('/chat/sessions/{session}/messages', [AdminChatController::class, 'storeMessage'])->name('chat.messages.store');
+        Route::patch('/chat/sessions/{session}/close', [AdminChatController::class, 'close'])->name('chat.sessions.close');
+        Route::post('/chat/sessions/{session}/read', [AdminChatController::class, 'markRead'])->name('chat.sessions.read');
+        Route::post('/chat/read-all', [AdminChatController::class, 'markAllRead'])->name('chat.read-all');
 
         Route::get('/partner-orders', [AdminPartnerOrderController::class, 'index'])->name('partner-orders.index');
         Route::get('/partner-orders/{order}', [AdminPartnerOrderController::class, 'show'])->name('partner-orders.show');
@@ -182,6 +187,11 @@ Route::prefix('partner')
         Route::get('/pengingat', [PartnerBillingController::class, 'pengingat'])->name('pengingat');
         Route::get('/laporan', [PartnerBillingController::class, 'laporan'])->name('laporan');
         Route::get('/chat', [PartnerChatController::class, 'index'])->name('chat');
+        Route::post('/chat/sessions', [PartnerChatController::class, 'storeSession'])->name('chat.sessions.store');
+        Route::post('/chat/sessions/{session}/messages', [PartnerChatController::class, 'storeMessage'])->name('chat.messages.store');
+        Route::post('/chat/sessions/{session}/handoff', [PartnerChatController::class, 'handoff'])->name('chat.sessions.handoff');
+        Route::patch('/chat/sessions/{session}/close', [PartnerChatController::class, 'close'])->name('chat.sessions.close');
+        Route::post('/chat/sessions/{session}/read', [PartnerChatController::class, 'markRead'])->name('chat.sessions.read');
     });
 
 // Warehouse Admin Portal Routes (Real Supabase DB)
@@ -195,6 +205,11 @@ Route::prefix('warehouse')
         Route::post('/cetak-resi/{shipment}/mark-printed', [WarehouseShipmentController::class, 'markPrinted'])->name('cetak-resi.mark-printed');
 
         Route::get('/chat', [WarehouseChatController::class, 'index'])->name('chat');
+        Route::post('/chat/sessions', [WarehouseChatController::class, 'storeSession'])->name('chat.sessions.store');
+        Route::post('/chat/sessions/{session}/messages', [WarehouseChatController::class, 'storeMessage'])->name('chat.messages.store');
+        Route::patch('/chat/sessions/{session}/close', [WarehouseChatController::class, 'close'])->name('chat.sessions.close');
+        Route::post('/chat/sessions/{session}/read', [WarehouseChatController::class, 'markRead'])->name('chat.sessions.read');
+        Route::post('/chat/read-all', [WarehouseChatController::class, 'markAllRead'])->name('chat.read-all');
 
         Route::get('/daftar-buku', [WarehouseBookController::class, 'index'])->name('daftar-buku');
         Route::post('/daftar-buku', [WarehouseBookController::class, 'store'])->name('daftar-buku.store');

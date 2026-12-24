@@ -8,12 +8,14 @@ export type ChatAttachment = {
 
 export type ChatMessageItem = {
     id: string;
+    session_id?: string;
     sender: 'partner' | 'ai' | 'admin' | 'system';
-    senderLabel?: string;
+    senderLabel?: string | null;
     text: string;
     time: string;
     read?: boolean;
-    attachment?: ChatAttachment;
+    created_at?: string;
+    attachment?: ChatAttachment | null;
 };
 
 export type RelatedOrderInfo = {
@@ -22,9 +24,32 @@ export type RelatedOrderInfo = {
     status: string;
     created_at: string;
     total_amount: number;
-    href?: string;
+    href?: string | null;
     partner_name?: string | null;
     partner_username?: string | null;
+};
+
+export type SerializedChatSession = {
+    id: string;
+    user_id?: string;
+    title: string;
+    group: 'HARI INI' | 'KEMARIN' | '7 HARI TERAKHIR' | 'LEBIH LAMA';
+    status: 'active' | 'closed';
+    mode: 'ai' | 'admin';
+    lastTime: string;
+    activeSince: string;
+    dateLabel: string;
+    partnerName: string;
+    partnerUsername: string;
+    unreadCount: number;
+    fromAi: boolean;
+    lastPreview: string;
+    lastSentByAdmin: boolean;
+    handoffNotice?: string | null;
+    aiSummary?: string | null;
+    handoffDismissed?: boolean;
+    relatedOrder?: RelatedOrderInfo | null;
+    messages: ChatMessageItem[];
 };
 
 export function formatRupiah(amount: number): string {

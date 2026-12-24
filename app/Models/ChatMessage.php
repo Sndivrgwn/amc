@@ -20,6 +20,8 @@ class ChatMessage extends Model
         'sender_id',
         'message_text',
         'attachment_url',
+        'attachment_name',
+        'attachment_size',
         'is_read',
     ];
 

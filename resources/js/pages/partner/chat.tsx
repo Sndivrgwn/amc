@@ -1,8 +1,9 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     CheckCircle2,
     FileText,
+    Loader2,
     PanelLeft,
     PanelRight,
     Paperclip,
@@ -19,29 +20,27 @@ import type {
     ChatAttachment,
     ChatMessageItem,
     RelatedOrderInfo,
+    SerializedChatSession,
 } from '@/components/chat/chat-types';
-import { formatCurrentTime, formatRupiah } from '@/components/chat/chat-types';
+import { formatRupiah } from '@/components/chat/chat-types';
+import { chatRequest, getEcho } from '@/lib/echo';
 import { cn } from '@/lib/utils';
 
-type PartnerChatSession = {
-    id: string;
-    title: string;
-    group: 'HARI INI' | 'KEMARIN' | '7 HARI TERAKHIR' | 'LEBIH LAMA';
-    status: 'active' | 'closed';
-    mode: 'ai' | 'admin';
-    lastTime: string;
-    dateLabel: string;
-    handoffDismissed?: boolean;
-    relatedOrder?: RelatedOrderInfo | null;
-    messages: ChatMessageItem[];
-};
-
 type PartnerChatProps = {
+    initialSessions: SerializedChatSession[];
     partnerProfile?: {
         business_name: string;
         username: string;
     };
     relatedOrder?: RelatedOrderInfo | null;
+};
+
+type PageAuthProps = {
+    auth?: {
+        user?: {
+            id?: string;
+        } | null;
+    };
 };
 
 const QUICK_REPLIES = [
@@ -50,251 +49,43 @@ const QUICK_REPLIES = [
     'Ubah alamat kirim',
 ];
 
-const HISTORY_GROUPS: Array<PartnerChatSession['group']> = [
+const HISTORY_GROUPS: Array<SerializedChatSession['group']> = [
     'HARI INI',
     'KEMARIN',
     '7 HARI TERAKHIR',
     'LEBIH LAMA',
 ];
 
-function buildInitialSessions(
-    relatedOrder: RelatedOrderInfo | null | undefined,
-): PartnerChatSession[] {
-    const order: RelatedOrderInfo = relatedOrder ?? {
-        order_number: 'ORD-20261216-0005',
-        status: 'Diterima',
-        created_at: '16 Des 2026, 18.53',
-        total_amount: 90000,
-        href: '/partner/pesanan',
-    };
+export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
+    const { props } = usePage<PageAuthProps>();
+    const currentUserId = props.auth?.user?.id;
 
-    const invoiceFile: ChatAttachment = {
-        id: 'att-invoice-1',
-        name: `Invoice-${order.order_number}.pdf`,
-        type: 'PDF',
-        size: '84 KB',
-    };
-
-    return [
-        {
-            id: 'session-1',
-            title: `Status pesanan ${order.order_number}`,
-            group: 'HARI INI',
-            status: 'active',
-            mode: 'ai',
-            lastTime: '18.19',
-            dateLabel: '16 Des 2026',
-            relatedOrder: order,
-            messages: [
-                {
-                    id: 'm1',
-                    sender: 'partner',
-                    text: `Halo, mau cek status pesanan ${order.order_number}.`,
-                    time: '18.14',
-                    read: true,
-                },
-                {
-                    id: 'm2',
-                    sender: 'ai',
-                    senderLabel: 'Asisten AI',
-                    text: `Pesanan Anda berstatus ${order.status} dan sedang disiapkan.`,
-                    time: '18.15',
-                },
-                {
-                    id: 'm3',
-                    sender: 'partner',
-                    text: 'Kapan dikirim?',
-                    time: '18.16',
-                    read: true,
-                },
-                {
-                    id: 'm4',
-                    sender: 'ai',
-                    senderLabel: 'Asisten AI',
-                    text: 'Besok dikirim. Invoice ada di bawah.',
-                    time: '18.17',
-                    attachment: invoiceFile,
-                },
-            ],
-        },
-        {
-            id: 'session-2',
-            title: 'Pertanyaan stok ARENA A1',
-            group: 'HARI INI',
-            status: 'active',
-            mode: 'admin',
-            lastTime: '10.42',
-            dateLabel: '16 Des 2026',
-            relatedOrder: order,
-            messages: [
-                {
-                    id: 'm2-1',
-                    sender: 'partner',
-                    text: 'Halo admin, apakah stok buku ARENA A1 tersedia 50 eksemplar?',
-                    time: '10.35',
-                    read: true,
-                },
-                {
-                    id: 'm2-2',
-                    sender: 'ai',
-                    senderLabel: 'Asisten AI',
-                    text: 'Saat ini stok ARENA A1 tercatat tersedia di gudang utama. Saya hubungkan ke admin untuk konfirmasi reservasi.',
-                    time: '10.36',
-                },
-                {
-                    id: 'm2-3',
-                    sender: 'system',
-                    text: 'Terhubung ke Admin Toko Buku · 10.38',
-                    time: '10.38',
-                },
-                {
-                    id: 'm2-4',
-                    sender: 'admin',
-                    senderLabel: 'Admin Toko Buku',
-                    text: 'Stok ARENA A1 tersedia 65 eksemplar. Silakan langsung checkout melalui menu Daftar Buku ya.',
-                    time: '10.42',
-                },
-            ],
-        },
-        {
-            id: 'session-3',
-            title: 'Minta invoice pesanan terbaru',
-            group: 'KEMARIN',
-            status: 'closed',
-            mode: 'admin',
-            lastTime: '15 Des',
-            dateLabel: '15 Des 2026',
-            relatedOrder: order,
-            messages: [
-                {
-                    id: 'm3-1',
-                    sender: 'partner',
-                    text: 'Boleh minta salinan PDF invoice untuk pesanan terakhir kami?',
-                    time: '14.10',
-                    read: true,
-                },
-                {
-                    id: 'm3-2',
-                    sender: 'admin',
-                    senderLabel: 'Admin Toko Buku',
-                    text: 'Berikut salinan invoice pesanan terbaru Anda. Terima kasih.',
-                    time: '14.15',
-                    attachment: invoiceFile,
-                },
-            ],
-        },
-        {
-            id: 'session-4',
-            title: 'Kendala login akun',
-            group: '7 HARI TERAKHIR',
-            status: 'closed',
-            mode: 'ai',
-            lastTime: '12 Des',
-            dateLabel: '12 Des 2026',
-            relatedOrder: null,
-            messages: [
-                {
-                    id: 'm4-1',
-                    sender: 'partner',
-                    text: 'Bagaimana cara ganti password akun partner?',
-                    time: '09.20',
-                    read: true,
-                },
-                {
-                    id: 'm4-2',
-                    sender: 'ai',
-                    senderLabel: 'Asisten AI',
-                    text: 'Anda dapat memperbarui password melalui menu Profil Usaha → tab Keamanan / Ganti Password.',
-                    time: '09.21',
-                },
-            ],
-        },
-        {
-            id: 'session-5',
-            title: 'Ubah alamat pengiriman',
-            group: '7 HARI TERAKHIR',
-            status: 'closed',
-            mode: 'admin',
-            lastTime: '10 Des',
-            dateLabel: '10 Des 2026',
-            relatedOrder: order,
-            messages: [
-                {
-                    id: 'm5-1',
-                    sender: 'partner',
-                    text: 'Mohon bantu ubah alamat pengiriman ke cabang Jl. Merdeka No. 18.',
-                    time: '11.05',
-                    read: true,
-                },
-                {
-                    id: 'm5-2',
-                    sender: 'admin',
-                    senderLabel: 'Admin Toko Buku',
-                    text: 'Alamat pengiriman berhasil diperbarui sebelum resi dicetak.',
-                    time: '11.12',
-                },
-            ],
-        },
-        {
-            id: 'session-6',
-            title: 'Pengajuan kredit partner',
-            group: 'LEBIH LAMA',
-            status: 'closed',
-            mode: 'admin',
-            lastTime: '28 Nov',
-            dateLabel: '28 Nov 2026',
-            relatedOrder: null,
-            messages: [
-                {
-                    id: 'm6-1',
-                    sender: 'partner',
-                    text: 'Kami ingin mengajukan penambahan limit kredit partner.',
-                    time: '15.00',
-                    read: true,
-                },
-                {
-                    id: 'm6-2',
-                    sender: 'admin',
-                    senderLabel: 'Admin Toko Buku',
-                    text: 'Pengajuan penambahan limit kredit telah disetujui dan aktif di akun Anda.',
-                    time: '15.30',
-                },
-            ],
-        },
-    ];
-}
-
-function generateAiReply(text: string, order: RelatedOrderInfo | null | undefined): string {
-    const lower = text.toLowerCase();
-    if (lower.includes('invoice') || lower.includes('faktur')) {
-        return `Invoice untuk pesanan ${order?.order_number ?? 'terbaru Anda'} sudah tersedia di menu Invoice & Pembayaran atau dapat langsung diunduh dari lampiran sesi ini.`;
-    }
-    if (lower.includes('alamat') || lower.includes('kirim')) {
-        return 'Perubahan alamat pengiriman bisa diproses selama pesanan belum dicetak resinya. Jika ingin mengubah sekarang, klik "Hubungkan ke Admin" agar tim kami langsung bantu.';
-    }
-    if (lower.includes('status') || lower.includes('pesanan')) {
-        return `Pesanan ${order?.order_number ?? 'terbaru Anda'} saat ini berstatus ${order?.status ?? 'Diterima'} dengan total ${formatRupiah(order?.total_amount ?? 90000)}.`;
-    }
-    if (lower.includes('stok') || lower.includes('buku')) {
-        return 'Anda dapat memeriksa ketersediaan stok real-time di menu Daftar Buku. Untuk pemesanan jumlah besar, saya dapat menghubungkan Anda ke Admin Toko Buku.';
-    }
-    return 'Terima kasih atas pesan Anda. Saya telah mencatat pertanyaan ini — jika membutuhkan bantuan langsung dari tim kami, silakan klik tombol "Hubungkan ke Admin".';
-}
-
-export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
-    const [sessions, setSessions] = useState<PartnerChatSession[]>(() =>
-        buildInitialSessions(relatedOrder),
+    const [sessions, setSessions] =
+        useState<SerializedChatSession[]>(initialSessions);
+    const [activeId, setActiveId] = useState<string>(
+        initialSessions[0]?.id ?? '',
     );
-    const [activeId, setActiveId] = useState<string>('session-1');
     const [search, setSearch] = useState('');
     const [draft, setDraft] = useState('');
-    const [pendingFile, setPendingFile] = useState<ChatAttachment | null>(null);
+    const [pendingFile, setPendingFile] = useState<File | null>(null);
+    const [sending, setSending] = useState(false);
+    const [creating, setCreating] = useState(false);
     const [notificationsEnabled, setNotificationsEnabled] = useState(true);
     const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
     const [showDetailDrawer, setShowDetailDrawer] = useState(false);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const activeIdRef = useRef(activeId);
+    const notifyRef = useRef(notificationsEnabled);
+
+    useEffect(() => {
+        activeIdRef.current = activeId;
+    }, [activeId]);
+
+    useEffect(() => {
+        notifyRef.current = notificationsEnabled;
+    }, [notificationsEnabled]);
 
     const activeSession = useMemo(
         () => sessions.find((s) => s.id === activeId) ?? sessions[0],
@@ -318,72 +109,188 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [activeSession?.messages.length, activeId]);
 
-    const handleNewChat = () => {
-        const nowTime = formatCurrentTime();
-        const newId = `session-${Date.now()}`;
-        const newSession: PartnerChatSession = {
-            id: newId,
-            title: 'Percakapan Baru',
-            group: 'HARI INI',
-            status: 'active',
-            mode: 'ai',
-            lastTime: nowTime,
-            dateLabel: 'Hari ini',
-            relatedOrder: relatedOrder ?? {
-                order_number: 'ORD-20261216-0005',
-                status: 'Diterima',
-                created_at: '16 Des 2026, 18.53',
-                total_amount: 90000,
-                href: '/partner/pesanan',
+    // Mark active session as read when opened
+    useEffect(() => {
+        if (!activeSession || activeSession.unreadCount === 0) return;
+        const id = activeSession.id;
+        setSessions((prev) =>
+            prev.map((s) => (s.id === id ? { ...s, unreadCount: 0 } : s)),
+        );
+        void chatRequest(`/partner/chat/sessions/${id}/read`, {
+            method: 'POST',
+        }).catch(() => undefined);
+    }, [activeSession?.id, activeSession?.unreadCount]);
+
+    // Subscribe to Pusher realtime events for this partner
+    useEffect(() => {
+        if (!currentUserId) return;
+        const echo = getEcho();
+        if (!echo) return;
+
+        const channelName = `partner.chat.${currentUserId}`;
+        const channel = echo.private(channelName);
+
+        channel.listen(
+            '.chat.message.sent',
+            (event: {
+                session_id: string;
+                message: ChatMessageItem;
+                session_meta?: Partial<SerializedChatSession>;
+            }) => {
+                setSessions((prev) =>
+                    prev.map((s) => {
+                        if (s.id !== event.session_id) return s;
+                        const exists = s.messages.some(
+                            (m) => m.id === event.message.id,
+                        );
+                        const nextMessages = exists
+                            ? s.messages
+                            : [...s.messages, event.message];
+                        const isViewing =
+                            activeIdRef.current === event.session_id;
+
+                        return {
+                            ...s,
+                            ...(event.session_meta ?? {}),
+                            lastTime: event.message.time,
+                            lastPreview: event.message.text,
+                            unreadCount:
+                                !isViewing &&
+                                (event.message.sender === 'admin' ||
+                                    event.message.sender === 'ai')
+                                    ? s.unreadCount + 1
+                                    : s.unreadCount,
+                            messages: nextMessages,
+                        };
+                    }),
+                );
+
+                if (event.message.sender === 'admin') {
+                    if (activeIdRef.current === event.session_id) {
+                        void chatRequest(
+                            `/partner/chat/sessions/${event.session_id}/read`,
+                            { method: 'POST' },
+                        ).catch(() => undefined);
+                    }
+                    if (notifyRef.current) {
+                        toast.info(
+                            `${event.message.senderLabel || 'Admin Toko Buku'}: ${event.message.text}`,
+                        );
+                    }
+                }
             },
-            messages: [
-                {
-                    id: `m-welcome-${Date.now()}`,
-                    sender: 'ai',
-                    senderLabel: 'Asisten AI',
-                    text: 'Halo! Ada yang bisa saya bantu terkait pesanan, invoice, atau stok buku hari ini?',
-                    time: nowTime,
-                },
-            ],
+        );
+
+        channel.listen(
+            '.chat.session.updated',
+            (event: {
+                session_id: string;
+                action?: string;
+                status?: 'active' | 'closed';
+                mode?: 'ai' | 'admin';
+                handoffNotice?: string;
+                aiSummary?: string;
+                read_by?: 'admin' | 'partner';
+                session?: SerializedChatSession;
+            }) => {
+                setSessions((prev) => {
+                    if (
+                        event.action === 'created' &&
+                        event.session &&
+                        !prev.some((s) => s.id === event.session?.id)
+                    ) {
+                        return [event.session, ...prev];
+                    }
+
+                    return prev.map((s) => {
+                        if (s.id !== event.session_id) return s;
+                        return {
+                            ...s,
+                            status: event.status ?? s.status,
+                            mode: event.mode ?? s.mode,
+                            handoffNotice:
+                                event.handoffNotice ?? s.handoffNotice,
+                            aiSummary: event.aiSummary ?? s.aiSummary,
+                            messages:
+                                event.read_by === 'admin'
+                                    ? s.messages.map((m) =>
+                                          m.sender === 'partner'
+                                              ? { ...m, read: true }
+                                              : m,
+                                      )
+                                    : s.messages,
+                        };
+                    });
+                });
+            },
+        );
+
+        return () => {
+            echo.leave(channelName);
         };
-        setSessions((prev) => [newSession, ...prev]);
-        setActiveId(newId);
-        setShowHistoryDrawer(false);
+    }, [currentUserId]);
+
+    const handleNewChat = async () => {
+        if (creating) return;
+        setCreating(true);
+        try {
+            const data = await chatRequest<{ session: SerializedChatSession }>(
+                '/partner/chat/sessions',
+                { method: 'POST' },
+            );
+            setSessions((prev) => [
+                data.session,
+                ...prev.filter((s) => s.id !== data.session.id),
+            ]);
+            setActiveId(data.session.id);
+            setShowHistoryDrawer(false);
+        } catch (err) {
+            toast.error(
+                err instanceof Error ? err.message : 'Gagal membuat chat baru.',
+            );
+        } finally {
+            setCreating(false);
+        }
     };
 
-    const handleConnectAdmin = () => {
+    const handleConnectAdmin = async () => {
         if (!activeSession || activeSession.mode === 'admin') return;
-        const nowTime = formatCurrentTime();
+        try {
+            const data = await chatRequest<{
+                mode: 'admin';
+                handoffNotice: string;
+                aiSummary: string;
+                system_message: ChatMessageItem;
+            }>(`/partner/chat/sessions/${activeSession.id}/handoff`, {
+                method: 'POST',
+            });
 
-        setSessions((prev) =>
-            prev.map((s) =>
-                s.id === activeSession.id
-                    ? {
-                          ...s,
-                          mode: 'admin',
-                          status: 'active',
-                          lastTime: nowTime,
-                          messages: [
-                              ...s.messages,
-                              {
-                                  id: `sys-${Date.now()}`,
-                                  sender: 'system',
-                                  text: `Terhubung ke Admin Toko Buku · ${nowTime}`,
-                                  time: nowTime,
-                              },
-                              {
-                                  id: `adm-${Date.now() + 1}`,
-                                  sender: 'admin',
-                                  senderLabel: 'Admin Toko Buku',
-                                  text: 'Halo, saya Admin Toko Buku. Ada yang bisa kami bantu lebih lanjut terkait pesanan Anda?',
-                                  time: nowTime,
-                              },
-                          ],
-                      }
-                    : s,
-            ),
-        );
-        toast.success('Sesi berhasil dihubungkan ke Admin Toko Buku.');
+            setSessions((prev) =>
+                prev.map((s) => {
+                    if (s.id !== activeSession.id) return s;
+                    const exists = s.messages.some(
+                        (m) => m.id === data.system_message.id,
+                    );
+                    return {
+                        ...s,
+                        mode: 'admin',
+                        status: 'active',
+                        handoffNotice: data.handoffNotice,
+                        aiSummary: data.aiSummary,
+                        messages: exists
+                            ? s.messages
+                            : [...s.messages, data.system_message],
+                    };
+                }),
+            );
+            toast.success('Sesi berhasil dihubungkan ke Admin Toko Buku.');
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Gagal menghubungkan ke admin.',
+            );
+        }
     };
 
     const handleDismissHandoff = () => {
@@ -397,116 +304,109 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
         );
     };
 
-    const handleMarkResolved = () => {
+    const handleMarkResolved = async () => {
         if (!activeSession) return;
-        const nowTime = formatCurrentTime();
-        setSessions((prev) =>
-            prev.map((s) =>
-                s.id === activeSession.id
-                    ? {
-                          ...s,
-                          status: 'closed',
-                          lastTime: nowTime,
-                          messages: [
-                              ...s.messages,
-                              {
-                                  id: `sys-close-${Date.now()}`,
-                                  sender: 'system',
-                                  text: `Sesi ditandai selesai · ${nowTime}`,
-                                  time: nowTime,
-                              },
-                          ],
-                      }
-                    : s,
-            ),
-        );
-        toast.success('Sesi chat ditandai selesai.');
+        try {
+            const data = await chatRequest<{
+                status: 'closed';
+                system_message: ChatMessageItem;
+            }>(`/partner/chat/sessions/${activeSession.id}/close`, {
+                method: 'PATCH',
+            });
+            setSessions((prev) =>
+                prev.map((s) => {
+                    if (s.id !== activeSession.id) return s;
+                    const exists = s.messages.some(
+                        (m) => m.id === data.system_message.id,
+                    );
+                    return {
+                        ...s,
+                        status: 'closed',
+                        messages: exists
+                            ? s.messages
+                            : [...s.messages, data.system_message],
+                    };
+                }),
+            );
+            toast.success('Sesi chat ditandai selesai.');
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Gagal menyelesaikan sesi.',
+            );
+        }
     };
 
     const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const ext = file.name.split('.').pop()?.toUpperCase() || 'FILE';
-        const kb = Math.max(1, Math.round(file.size / 1024));
-        setPendingFile({
-            id: `att-${Date.now()}`,
-            name: file.name,
-            type: ext.slice(0, 4),
-            size: `${kb} KB`,
-        });
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error('Ukuran file maksimal 5 MB.');
+            e.target.value = '';
+            return;
+        }
+        setPendingFile(file);
         e.target.value = '';
     };
 
-    const sendMessage = (content: string) => {
+    const sendMessage = async (content: string) => {
         const trimmed = content.trim();
-        if ((!trimmed && !pendingFile) || !activeSession) return;
+        if ((!trimmed && !pendingFile) || !activeSession || sending) return;
 
-        const nowTime = formatCurrentTime();
+        setSending(true);
         const sessionId = activeSession.id;
-        const currentMode = activeSession.mode;
-        const currentOrder = activeSession.relatedOrder;
 
-        const newMsg: ChatMessageItem = {
-            id: `msg-${Date.now()}`,
-            sender: 'partner',
-            text: trimmed || `Mengirim lampiran ${pendingFile?.name ?? ''}`,
-            time: nowTime,
-            read: true,
-            attachment: pendingFile ?? undefined,
-        };
+        try {
+            const formData = new FormData();
+            if (trimmed) formData.append('message_text', trimmed);
+            if (pendingFile) formData.append('attachment', pendingFile);
 
-        setSessions((prev) =>
-            prev.map((s) => {
-                if (s.id !== sessionId) return s;
-                const updatedTitle =
-                    s.title === 'Percakapan Baru' && trimmed
-                        ? trimmed.slice(0, 38)
-                        : s.title;
-                return {
-                    ...s,
-                    title: updatedTitle,
-                    status: 'active',
-                    lastTime: nowTime,
-                    messages: [...s.messages, newMsg],
-                };
-            }),
-        );
+            const data = await chatRequest<{
+                message: ChatMessageItem;
+                ai_message?: ChatMessageItem | null;
+                session_meta?: Partial<SerializedChatSession>;
+            }>(`/partner/chat/sessions/${sessionId}/messages`, {
+                method: 'POST',
+                body: formData,
+            });
 
-        setDraft('');
-        setPendingFile(null);
+            setSessions((prev) =>
+                prev.map((s) => {
+                    if (s.id !== sessionId) return s;
+                    let nextMessages = s.messages;
+                    if (!nextMessages.some((m) => m.id === data.message.id)) {
+                        nextMessages = [...nextMessages, data.message];
+                    }
+                    if (
+                        data.ai_message &&
+                        !nextMessages.some((m) => m.id === data.ai_message?.id)
+                    ) {
+                        nextMessages = [...nextMessages, data.ai_message];
+                    }
+                    return {
+                        ...s,
+                        ...(data.session_meta ?? {}),
+                        handoffDismissed: false,
+                        messages: nextMessages,
+                    };
+                }),
+            );
 
-        if (currentMode === 'ai') {
-            window.setTimeout(() => {
-                const replyTime = formatCurrentTime();
-                const replyText = generateAiReply(trimmed, currentOrder);
-                setSessions((prev) =>
-                    prev.map((s) =>
-                        s.id === sessionId
-                            ? {
-                                  ...s,
-                                  lastTime: replyTime,
-                                  handoffDismissed: false,
-                                  messages: [
-                                      ...s.messages,
-                                      {
-                                          id: `ai-${Date.now()}`,
-                                          sender: 'ai',
-                                          senderLabel: 'Asisten AI',
-                                          text: replyText,
-                                          time: replyTime,
-                                      },
-                                  ],
-                              }
-                            : s,
-                    ),
-                );
-            }, 600);
+            setDraft('');
+            setPendingFile(null);
+        } catch (err) {
+            toast.error(
+                err instanceof Error ? err.message : 'Gagal mengirim pesan.',
+            );
+        } finally {
+            setSending(false);
         }
     };
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        sendMessage(draft);
+        void sendMessage(draft);
     };
 
     const renderHistoryPanel = () => (
@@ -514,10 +414,15 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
             <div className="space-y-3 border-b border-slate-200/80 p-4">
                 <button
                     type="button"
-                    onClick={handleNewChat}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#007bff] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99]"
+                    disabled={creating}
+                    onClick={() => void handleNewChat()}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#007bff] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60"
                 >
-                    <Plus className="size-4" />
+                    {creating ? (
+                        <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                        <Plus className="size-4" />
+                    )}
                     <span>Chat Baru</span>
                 </button>
 
@@ -566,8 +471,15 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                                     : 'text-slate-700 hover:bg-slate-50',
                                             )}
                                         >
-                                            <div className="line-clamp-2 text-[13px] leading-snug font-semibold text-slate-900">
-                                                {session.title}
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="line-clamp-2 text-[13px] leading-snug font-semibold text-slate-900">
+                                                    {session.title}
+                                                </div>
+                                                {session.unreadCount > 0 && (
+                                                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#007bff] text-[10px] font-bold text-white">
+                                                        {session.unreadCount}
+                                                    </span>
+                                                )}
                                             </div>
                                             <div className="mt-1 flex items-center gap-1.5 text-[11.5px]">
                                                 <span
@@ -620,14 +532,9 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                     Detail Sesi
                 </div>
 
-                {/* Participant */}
                 <div className="mt-4 flex items-center gap-3">
                     <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#e8f2ff] text-sm font-bold text-[#007bff]">
-                        {isAi ? (
-                            <Sparkles className="size-5" />
-                        ) : (
-                            'AT'
-                        )}
+                        {isAi ? <Sparkles className="size-5" /> : 'AT'}
                     </div>
                     <div className="min-w-0">
                         <div className="truncate text-sm font-bold text-slate-900">
@@ -642,14 +549,13 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                 {isAi && activeSession.status !== 'closed' && (
                     <button
                         type="button"
-                        onClick={handleConnectAdmin}
+                        onClick={() => void handleConnectAdmin()}
                         className="mt-4 w-full rounded-xl bg-[#007bff] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(0,123,255,0.25)] transition hover:bg-[#0069d9]"
                     >
                         Hubungkan ke Admin
                     </button>
                 )}
 
-                {/* Related Order */}
                 {activeSession.relatedOrder && (
                     <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
                         <div className="text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
@@ -696,7 +602,6 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                     </div>
                 )}
 
-                {/* Files & Attachments */}
                 <div className="mt-6">
                     <div className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                         File &amp; Lampiran
@@ -708,12 +613,11 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                             </p>
                         ) : (
                             sessionAttachments.map((att) => (
-                                <button
+                                <a
                                     key={att.id}
-                                    type="button"
-                                    onClick={() =>
-                                        toast.info(`Membuka ${att.name}`)
-                                    }
+                                    href={att.url || '#'}
+                                    target="_blank"
+                                    rel="noreferrer"
                                     className="flex w-full items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 text-left transition hover:border-slate-300 hover:bg-slate-50"
                                 >
                                     <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f2ff] text-[10px] font-bold text-[#007bff]">
@@ -727,13 +631,12 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                             {att.type} · {att.size}
                                         </div>
                                     </div>
-                                </button>
+                                </a>
                             ))
                         )}
                     </div>
                 </div>
 
-                {/* Settings */}
                 <div className="mt-6">
                     <div className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                         Pengaturan
@@ -777,7 +680,6 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
 
             <ChatRevealWrapper>
                 <div className="flex h-[calc(100vh-7rem)] min-h-[580px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                    {/* Mobile History Drawer */}
                     {showHistoryDrawer && (
                         <div
                             className="fixed inset-0 z-50 flex bg-slate-900/40 backdrop-blur-[1px] md:hidden"
@@ -792,7 +694,6 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                         </div>
                     )}
 
-                    {/* Mobile Detail Drawer */}
                     {showDetailDrawer && (
                         <div
                             className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-[1px] xl:hidden"
@@ -807,14 +708,11 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                         </div>
                     )}
 
-                    {/* Left Column: History */}
                     <aside className="hidden w-[256px] shrink-0 border-r border-slate-200/80 md:block xl:w-[276px]">
                         {renderHistoryPanel()}
                     </aside>
 
-                    {/* Center Column: Conversation */}
                     <section className="flex min-w-0 flex-1 flex-col bg-[#f8fafc]">
-                        {/* Header */}
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
                             <div className="flex min-w-0 items-center gap-2.5">
                                 <button
@@ -858,7 +756,9 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                     (activeSession?.mode === 'ai' ? (
                                         <button
                                             type="button"
-                                            onClick={handleConnectAdmin}
+                                            onClick={() =>
+                                                void handleConnectAdmin()
+                                            }
                                             className="rounded-xl bg-[#007bff] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9]"
                                         >
                                             Hubungkan ke Admin
@@ -866,7 +766,9 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                     ) : (
                                         <button
                                             type="button"
-                                            onClick={handleMarkResolved}
+                                            onClick={() =>
+                                                void handleMarkResolved()
+                                            }
                                             className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                                         >
                                             Tandai Selesai
@@ -897,7 +799,6 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                             </div>
                         </div>
 
-                        {/* Messages Stream */}
                         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
                             {activeSession && (
                                 <div className="flex justify-center">
@@ -932,7 +833,15 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                                     {msg.text}
                                                 </p>
                                                 {msg.attachment && (
-                                                    <div className="mt-2.5 flex items-center gap-2.5 rounded-xl bg-white/15 px-3 py-2 text-white">
+                                                    <a
+                                                        href={
+                                                            msg.attachment
+                                                                .url || '#'
+                                                        }
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="mt-2.5 flex items-center gap-2.5 rounded-xl bg-white/15 px-3 py-2 text-white transition hover:bg-white/20"
+                                                    >
                                                         <FileText className="size-4 shrink-0" />
                                                         <div className="min-w-0">
                                                             <div className="truncate text-xs font-semibold">
@@ -956,7 +865,7 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                                                 }
                                                             </div>
                                                         </div>
-                                                    </div>
+                                                    </a>
                                                 )}
                                                 <div className="mt-1.5 text-right text-[11px] text-white/80">
                                                     {msg.time}
@@ -1000,13 +909,13 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                             </p>
 
                                             {msg.attachment && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        toast.info(
-                                                            `Mengunduh ${msg.attachment?.name}`,
-                                                        )
+                                                <a
+                                                    href={
+                                                        msg.attachment.url ||
+                                                        '#'
                                                     }
+                                                    target="_blank"
+                                                    rel="noreferrer"
                                                     className="mt-3 flex w-full items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-left transition hover:border-slate-300 hover:bg-slate-50"
                                                 >
                                                     <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f2ff] text-[10px] font-bold text-[#007bff]">
@@ -1031,7 +940,7 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                                             }
                                                         </div>
                                                     </div>
-                                                </button>
+                                                </a>
                                             )}
 
                                             <div className="mt-1.5 text-right text-[11px] text-slate-400">
@@ -1042,7 +951,6 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                 );
                             })}
 
-                            {/* AI Handoff Prompt Card (Matches Figma Image 2) */}
                             {activeSession?.mode === 'ai' &&
                                 activeSession.status !== 'closed' &&
                                 !activeSession.handoffDismissed && (
@@ -1058,7 +966,9 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                             <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                                                 <button
                                                     type="button"
-                                                    onClick={handleConnectAdmin}
+                                                    onClick={() =>
+                                                        void handleConnectAdmin()
+                                                    }
                                                     className="rounded-xl bg-[#007bff] px-4 py-2 text-xs font-semibold text-white shadow-[0_2px_8px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9]"
                                                 >
                                                     Hubungkan ke Admin
@@ -1080,9 +990,7 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                             <div ref={messagesEndRef} />
                         </div>
 
-                        {/* Composer Footer */}
                         <div className="border-t border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
-                            {/* Quick Replies */}
                             <div className="mb-3 flex flex-wrap items-center gap-2">
                                 <span className="text-xs text-slate-400">
                                     Balasan cepat:
@@ -1091,15 +999,15 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                     <button
                                         key={qr}
                                         type="button"
-                                        onClick={() => sendMessage(qr)}
-                                        className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff]"
+                                        disabled={sending}
+                                        onClick={() => void sendMessage(qr)}
+                                        className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] disabled:opacity-50"
                                     >
                                         {qr}
                                     </button>
                                 ))}
                             </div>
 
-                            {/* Pending Attachment Chip */}
                             {pendingFile && (
                                 <div className="mb-2.5 inline-flex items-center gap-2 rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-3 py-1.5 text-xs text-[#007bff]">
                                     <Paperclip className="size-3.5" />
@@ -1107,7 +1015,12 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                         {pendingFile.name}
                                     </span>
                                     <span className="text-[11px] text-[#007bff]/70">
-                                        ({pendingFile.size})
+                                        (
+                                        {Math.max(
+                                            1,
+                                            Math.round(pendingFile.size / 1024),
+                                        )}{' '}
+                                        KB)
                                     </span>
                                     <button
                                         type="button"
@@ -1119,7 +1032,6 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                 </div>
                             )}
 
-                            {/* Input Form */}
                             <form
                                 onSubmit={handleSubmit}
                                 className="flex items-center gap-2.5"
@@ -1146,26 +1058,36 @@ export default function PartnerChatPage({ relatedOrder }: PartnerChatProps) {
                                     type="text"
                                     value={draft}
                                     onChange={(e) => setDraft(e.target.value)}
+                                    disabled={sending}
                                     placeholder={
                                         activeSession?.mode === 'ai'
                                             ? 'Tanya Asisten AI...'
                                             : 'Tulis pesan untuk admin...'
                                     }
-                                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-100/70 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:bg-white focus:outline-none"
+                                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-100/70 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:bg-white focus:outline-none disabled:opacity-60"
                                 />
 
                                 <button
                                     type="submit"
-                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99]"
+                                    disabled={
+                                        sending ||
+                                        (!draft.trim() && !pendingFile)
+                                    }
+                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60"
                                 >
-                                    <span>Kirim</span>
-                                    <ArrowRight className="size-4" />
+                                    {sending ? (
+                                        <Loader2 className="size-4 animate-spin" />
+                                    ) : (
+                                        <>
+                                            <span>Kirim</span>
+                                            <ArrowRight className="size-4" />
+                                        </>
+                                    )}
                                 </button>
                             </form>
                         </div>
                     </section>
 
-                    {/* Right Column: Session Detail */}
                     <aside className="hidden w-[276px] shrink-0 border-l border-slate-200/80 xl:block">
                         {renderDetailPanel()}
                     </aside>

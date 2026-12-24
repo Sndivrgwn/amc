@@ -1,6 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 import partners from './partners'
 import cetakResiAa3175 from './cetak-resi'
+import chatB2e4da from './chat'
 import partnerOrders from './partner-orders'
 import qris503955 from './qris'
 import payments4e2b3d from './payments'
@@ -175,7 +176,7 @@ cetakResi.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     cetakResi.form = cetakResiForm
 /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @see app/Http/Controllers/Admin/ChatController.php:24
  * @route '/admin/chat'
  */
 export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -190,7 +191,7 @@ chat.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @see app/Http/Controllers/Admin/ChatController.php:24
  * @route '/admin/chat'
  */
 chat.url = (options?: RouteQueryOptions) => {
@@ -199,7 +200,7 @@ chat.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @see app/Http/Controllers/Admin/ChatController.php:24
  * @route '/admin/chat'
  */
 chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -208,7 +209,7 @@ chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @see app/Http/Controllers/Admin/ChatController.php:24
  * @route '/admin/chat'
  */
 chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -218,7 +219,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @see app/Http/Controllers/Admin/ChatController.php:24
  * @route '/admin/chat'
  */
     const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -228,7 +229,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @see app/Http/Controllers/Admin/ChatController.php:24
  * @route '/admin/chat'
  */
         chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -237,7 +238,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ChatController::chat
- * @see app/Http/Controllers/Admin/ChatController.php:14
+ * @see app/Http/Controllers/Admin/ChatController.php:24
  * @route '/admin/chat'
  */
         chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1113,7 +1114,7 @@ const admin = {
     beranda: Object.assign(beranda, beranda),
 partners: Object.assign(partners, partners),
 cetakResi: Object.assign(cetakResi, cetakResiAa3175),
-chat: Object.assign(chat, chat),
+chat: Object.assign(chat, chatB2e4da),
 partnerOrders: Object.assign(partnerOrders, partnerOrders),
 qris: Object.assign(qris, qris503955),
 invoices: Object.assign(invoices, invoices),

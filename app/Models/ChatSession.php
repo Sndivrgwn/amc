@@ -16,8 +16,11 @@ class ChatSession extends Model
     protected $fillable = [
         'user_id',
         'partner_id',
+        'title',
+        'related_order_id',
         'assigned_agent_id',
         'handled_by',
+        'ai_summary',
         'status',
         'started_at',
         'handoff_at',
@@ -41,6 +44,11 @@ class ChatSession extends Model
     public function partner(): BelongsTo
     {
         return $this->belongsTo(Partner::class);
+    }
+
+    public function relatedOrder(): BelongsTo
+    {
+        return $this->belongsTo(Order::class, 'related_order_id');
     }
 
     public function assignedAgent(): BelongsTo

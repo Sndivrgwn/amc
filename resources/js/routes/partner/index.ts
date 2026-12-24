@@ -6,6 +6,7 @@ import buatPesananE12f98 from './buat-pesanan'
 import wilayah from './wilayah'
 import pesanan from './pesanan'
 import invoice from './invoice'
+import chatB2e4da from './chat'
 /**
 * @see \App\Http\Controllers\Partner\DashboardController::beranda
  * @see app/Http/Controllers/Partner/DashboardController.php:14
@@ -632,7 +633,7 @@ laporan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     laporan.form = laporanForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @see app/Http/Controllers/Partner/ChatController.php:21
  * @route '/partner/chat'
  */
 export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -647,7 +648,7 @@ chat.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @see app/Http/Controllers/Partner/ChatController.php:21
  * @route '/partner/chat'
  */
 chat.url = (options?: RouteQueryOptions) => {
@@ -656,7 +657,7 @@ chat.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @see app/Http/Controllers/Partner/ChatController.php:21
  * @route '/partner/chat'
  */
 chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -665,7 +666,7 @@ chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @see app/Http/Controllers/Partner/ChatController.php:21
  * @route '/partner/chat'
  */
 chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -675,7 +676,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @see app/Http/Controllers/Partner/ChatController.php:21
  * @route '/partner/chat'
  */
     const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -685,7 +686,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @see app/Http/Controllers/Partner/ChatController.php:21
  * @route '/partner/chat'
  */
         chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -694,7 +695,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:14
+ * @see app/Http/Controllers/Partner/ChatController.php:21
  * @route '/partner/chat'
  */
         chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -721,7 +722,7 @@ invoice: Object.assign(invoice, invoice),
 tagihan: Object.assign(tagihan, tagihan),
 pengingat: Object.assign(pengingat, pengingat),
 laporan: Object.assign(laporan, laporan),
-chat: Object.assign(chat, chat),
+chat: Object.assign(chat, chatB2e4da),
 }
 
 export default partner

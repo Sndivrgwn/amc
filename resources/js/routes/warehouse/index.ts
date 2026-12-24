@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 import cetakResiAa3175 from './cetak-resi'
+import chatB2e4da from './chat'
 import daftarBuku88e976 from './daftar-buku'
 import stokBuku35ffc1 from './stok-buku'
 import unduhLaporanF00c0f from './unduh-laporan'
@@ -162,7 +163,7 @@ cetakResi.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     cetakResi.form = cetakResiForm
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @see app/Http/Controllers/Warehouse/ChatController.php:24
  * @route '/warehouse/chat'
  */
 export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -177,7 +178,7 @@ chat.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @see app/Http/Controllers/Warehouse/ChatController.php:24
  * @route '/warehouse/chat'
  */
 chat.url = (options?: RouteQueryOptions) => {
@@ -186,7 +187,7 @@ chat.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @see app/Http/Controllers/Warehouse/ChatController.php:24
  * @route '/warehouse/chat'
  */
 chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -195,7 +196,7 @@ chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @see app/Http/Controllers/Warehouse/ChatController.php:24
  * @route '/warehouse/chat'
  */
 chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -205,7 +206,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @see app/Http/Controllers/Warehouse/ChatController.php:24
  * @route '/warehouse/chat'
  */
     const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -215,7 +216,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @see app/Http/Controllers/Warehouse/ChatController.php:24
  * @route '/warehouse/chat'
  */
         chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -224,7 +225,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Warehouse\ChatController::chat
- * @see app/Http/Controllers/Warehouse/ChatController.php:14
+ * @see app/Http/Controllers/Warehouse/ChatController.php:24
  * @route '/warehouse/chat'
  */
         chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -709,7 +710,7 @@ gantiPassword.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
 const warehouse = {
     beranda: Object.assign(beranda, beranda),
 cetakResi: Object.assign(cetakResi, cetakResiAa3175),
-chat: Object.assign(chat, chat),
+chat: Object.assign(chat, chatB2e4da),
 daftarBuku: Object.assign(daftarBuku, daftarBuku88e976),
 stokBuku: Object.assign(stokBuku, stokBuku35ffc1),
 laporanGudang: Object.assign(laporanGudang, laporanGudang),

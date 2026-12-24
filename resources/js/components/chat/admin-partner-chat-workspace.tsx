@@ -3,6 +3,7 @@ import {
     ArrowRight,
     CheckCheck,
     CheckCircle2,
+    Loader2,
     MoreVertical,
     PanelLeft,
     PanelRight,
@@ -19,45 +20,23 @@ import { ChatRevealWrapper } from '@/components/chat/chat-reveal-wrapper';
 import type {
     ChatAttachment,
     ChatMessageItem,
-    RelatedOrderInfo,
+    SerializedChatSession,
 } from '@/components/chat/chat-types';
-import {
-    formatCurrentTime,
-    formatRupiah,
-    getInitials,
-} from '@/components/chat/chat-types';
+import { formatRupiah, getInitials } from '@/components/chat/chat-types';
+import { chatRequest, getEcho } from '@/lib/echo';
 import { cn } from '@/lib/utils';
 
 type PartnerOption = {
     id: string;
+    user_id?: string;
     business_name: string;
     username: string;
 };
 
-type AdminChatThread = {
-    id: string;
-    subject: string;
-    partnerName: string;
-    partnerUsername: string;
-    avatarInitials: string;
-    avatarClass: string;
-    lastPreview: string;
-    lastTime: string;
-    activeSince: string;
-    unreadCount: number;
-    fromAi: boolean;
-    lastSentByAdmin?: boolean;
-    status: 'active' | 'closed';
-    handoffNotice?: string;
-    aiSummary?: string;
-    relatedOrder?: RelatedOrderInfo | null;
-    messages: ChatMessageItem[];
-};
-
 export type AdminChatWorkspaceProps = {
     portalBase: 'admin' | 'warehouse';
+    initialSessions: SerializedChatSession[];
     partners?: PartnerOption[];
-    relatedOrder?: RelatedOrderInfo | null;
 };
 
 const ADMIN_QUICK_REPLIES = [
@@ -77,297 +56,31 @@ const AVATAR_STYLES = [
     'bg-teal-100 text-teal-700',
 ];
 
-function buildInitialThreads(
-    portalBase: 'admin' | 'warehouse',
-    relatedOrder: RelatedOrderInfo | null | undefined,
-): AdminChatThread[] {
-    const order: RelatedOrderInfo = relatedOrder ?? {
-        order_number: 'ORD-20261216-0005',
-        status: 'Diterima',
-        created_at: '16 Des 2026, 18.53',
-        total_amount: 90000,
-        href:
-            portalBase === 'admin'
-                ? '/admin/partner-orders'
-                : '/warehouse/cetak-resi',
-    };
-
-    const invoiceFile: ChatAttachment = {
-        id: 'att-adm-1',
-        name: `Invoice-${order.order_number}.pdf`,
-        type: 'PDF',
-        size: '84 KB',
-    };
-
-    return [
-        {
-            id: 'thread-1',
-            subject: `Status pesanan ${order.order_number}`,
-            partnerName: order.partner_name || 'Toko Buku Sudut Tulis',
-            partnerUsername: order.partner_username || 'suduttulis',
-            avatarInitials: getInitials(
-                order.partner_name || 'Toko Buku Sudut Tulis',
-            ),
-            avatarClass: AVATAR_STYLES[0],
-            lastPreview: 'Kapan dikirim?',
-            lastTime: '18.16',
-            activeSince: '18.14',
-            unreadCount: 0,
-            fromAi: true,
-            status: 'active',
-            handoffNotice: 'Dialihkan dari Asisten AI · 18.16',
-            aiSummary: `Partner tanya status pesanan ${order.order_number}. AI sudah menjawab. Partner minta terhubung ke admin.`,
-            relatedOrder: order,
-            messages: [
-                {
-                    id: 'tm1',
-                    sender: 'partner',
-                    text: `Halo, mau cek status pesanan ${order.order_number}.`,
-                    time: '18.14',
-                },
-                {
-                    id: 'tm2',
-                    sender: 'ai',
-                    senderLabel: 'Asisten AI',
-                    text: `Pesanan Anda berstatus ${order.status} dan sedang disiapkan.`,
-                    time: '18.15',
-                },
-                {
-                    id: 'tm3',
-                    sender: 'partner',
-                    text: 'Kapan dikirim?',
-                    time: '18.16',
-                },
-                {
-                    id: 'tm4',
-                    sender: 'admin',
-                    senderLabel: 'Admin Toko Buku',
-                    text: 'Besok dikirim. Invoice bisa diunduh di sini.',
-                    time: '18.19',
-                    read: true,
-                    attachment: invoiceFile,
-                },
-            ],
-        },
-        {
-            id: 'thread-2',
-            subject: 'Pertanyaan stok ARENA B1',
-            partnerName: 'Pustaka Nusantara',
-            partnerUsername: 'pustakanusantara',
-            avatarInitials: 'PN',
-            avatarClass: AVATAR_STYLES[1],
-            lastPreview: 'Stok untuk ARENA B1 masih ada?',
-            lastTime: '17.58',
-            activeSince: '17.52',
-            unreadCount: 3,
-            fromAi: true,
-            status: 'active',
-            handoffNotice: 'Dialihkan dari Asisten AI · 17.56',
-            aiSummary:
-                'Partner menanyakan ketersediaan stok buku ARENA B1 untuk pembelian 40 eksemplar.',
-            relatedOrder: {
-                order_number: 'ORD-20261216-0004',
-                status: 'Diproses',
-                created_at: '16 Des 2026, 15.20',
-                total_amount: 420000,
-                href:
-                    portalBase === 'admin'
-                        ? '/admin/partner-orders'
-                        : '/warehouse/cetak-resi',
-            },
-            messages: [
-                {
-                    id: 't2-1',
-                    sender: 'partner',
-                    text: 'Halo, stok untuk ARENA B1 masih ada sekitar 40 pcs?',
-                    time: '17.55',
-                },
-                {
-                    id: 't2-2',
-                    sender: 'partner',
-                    text: 'Kami berencana checkout sore ini.',
-                    time: '17.58',
-                },
-            ],
-        },
-        {
-            id: 'thread-3',
-            subject: 'Konfirmasi transfer invoice',
-            partnerName: 'Toko Buku Ilmu Jaya',
-            partnerUsername: 'ilmujaya',
-            avatarInitials: 'IJ',
-            avatarClass: AVATAR_STYLES[2],
-            lastPreview: 'Invoice sudah kami bayar via transfer',
-            lastTime: '16.40',
-            activeSince: '16.35',
-            unreadCount: 1,
-            fromAi: false,
-            status: 'active',
-            relatedOrder: {
-                order_number: 'ORD-20261215-0012',
-                status: 'Diterima',
-                created_at: '15 Des 2026, 11.10',
-                total_amount: 1250000,
-                href:
-                    portalBase === 'admin'
-                        ? '/admin/partner-orders'
-                        : '/warehouse/cetak-resi',
-            },
-            messages: [
-                {
-                    id: 't3-1',
-                    sender: 'partner',
-                    text: 'Invoice sudah kami bayar via transfer BCA ya admin, mohon bantu verifikasi.',
-                    time: '16.40',
-                },
-            ],
-        },
-        {
-            id: 'thread-4',
-            subject: 'Permintaan kirim ulang resi',
-            partnerName: 'Literasi Mandiri',
-            partnerUsername: 'literasimandiri',
-            avatarInitials: 'LM',
-            avatarClass: AVATAR_STYLES[3],
-            lastPreview: 'Mohon kirim ulang resi pengiriman',
-            lastTime: '15.12',
-            activeSince: '15.05',
-            unreadCount: 2,
-            fromAi: true,
-            status: 'active',
-            handoffNotice: 'Dialihkan dari Asisten AI · 15.10',
-            aiSummary:
-                'Partner meminta pengiriman ulang file resi ekspedisi untuk pesanan terakhir.',
-            relatedOrder: order,
-            messages: [
-                {
-                    id: 't4-1',
-                    sender: 'partner',
-                    text: 'Mohon kirim ulang resi pengiriman untuk pesanan kemarin ya admin.',
-                    time: '15.12',
-                },
-            ],
-        },
-        {
-            id: 'thread-5',
-            subject: 'Konfirmasi pesanan grosir',
-            partnerName: 'Buku Cahaya Bandung',
-            partnerUsername: 'cahayabandung',
-            avatarInitials: 'BC',
-            avatarClass: AVATAR_STYLES[4],
-            lastPreview: 'Baik, pesanan sudah dikonfirmasi',
-            lastTime: 'Kemarin',
-            activeSince: 'Kemarin',
-            unreadCount: 0,
-            fromAi: false,
-            lastSentByAdmin: true,
-            status: 'closed',
-            relatedOrder: null,
-            messages: [
-                {
-                    id: 't5-1',
-                    sender: 'partner',
-                    text: 'Apakah pesanan kami sudah dikonfirmasi?',
-                    time: '14.00',
-                },
-                {
-                    id: 't5-2',
-                    sender: 'admin',
-                    senderLabel: 'Admin Toko Buku',
-                    text: 'Baik, pesanan sudah dikonfirmasi dan masuk antrean packing.',
-                    time: '14.12',
-                    read: true,
-                },
-            ],
-        },
-        {
-            id: 'thread-6',
-            subject: 'Bantuan pengiriman',
-            partnerName: 'Rumah Baca Kita',
-            partnerUsername: 'rumahbacakita',
-            avatarInitials: 'RB',
-            avatarClass: AVATAR_STYLES[5],
-            lastPreview: 'Terima kasih atas bantuannya',
-            lastTime: 'Kemarin',
-            activeSince: 'Kemarin',
-            unreadCount: 0,
-            fromAi: false,
-            status: 'closed',
-            relatedOrder: null,
-            messages: [
-                {
-                    id: 't6-1',
-                    sender: 'partner',
-                    text: 'Terima kasih atas bantuannya admin!',
-                    time: '11.45',
-                },
-            ],
-        },
-        {
-            id: 'thread-7',
-            subject: 'Pengiriman ORD-20261213-0002',
-            partnerName: 'Aksara Mulia',
-            partnerUsername: 'aksaramulia',
-            avatarInitials: 'AM',
-            avatarClass: AVATAR_STYLES[6],
-            lastPreview: 'Pesanan ORD-20261213-0002 sudah dikirim',
-            lastTime: '15 Des',
-            activeSince: '15 Des',
-            unreadCount: 0,
-            fromAi: false,
-            lastSentByAdmin: true,
-            status: 'closed',
-            relatedOrder: null,
-            messages: [
-                {
-                    id: 't7-1',
-                    sender: 'admin',
-                    senderLabel: 'Admin Toko Buku',
-                    text: 'Pesanan ORD-20261213-0002 sudah dikirim melalui kurir rekanan.',
-                    time: '16.05',
-                    read: true,
-                },
-            ],
-        },
-        {
-            id: 'thread-8',
-            subject: 'Cek tagihan bulan ini',
-            partnerName: 'Gerai Buku Kencana',
-            partnerUsername: 'geraikencana',
-            avatarInitials: 'GK',
-            avatarClass: AVATAR_STYLES[7],
-            lastPreview: 'Tolong cek tagihan bulan ini',
-            lastTime: '13 Des',
-            activeSince: '13 Des',
-            unreadCount: 0,
-            fromAi: false,
-            status: 'closed',
-            relatedOrder: null,
-            messages: [
-                {
-                    id: 't8-1',
-                    sender: 'partner',
-                    text: 'Tolong cek tagihan bulan ini apakah sudah termasuk potongan retur.',
-                    time: '09.40',
-                },
-            ],
-        },
-    ];
+function avatarStyleFor(key: string): string {
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) {
+        hash = (hash * 31 + key.charCodeAt(i)) % AVATAR_STYLES.length;
+    }
+    return AVATAR_STYLES[Math.abs(hash) % AVATAR_STYLES.length];
 }
 
 export function AdminPartnerChatWorkspace({
     portalBase,
+    initialSessions,
     partners = [],
-    relatedOrder,
 }: AdminChatWorkspaceProps) {
-    const [threads, setThreads] = useState<AdminChatThread[]>(() =>
-        buildInitialThreads(portalBase, relatedOrder),
+    const apiBase = `/${portalBase}/chat`;
+
+    const [threads, setThreads] =
+        useState<SerializedChatSession[]>(initialSessions);
+    const [activeId, setActiveId] = useState<string>(
+        initialSessions[0]?.id ?? '',
     );
-    const [activeId, setActiveId] = useState<string>('thread-1');
     const [search, setSearch] = useState('');
     const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'ai'>('all');
     const [draft, setDraft] = useState('');
-    const [pendingFile, setPendingFile] = useState<ChatAttachment | null>(null);
+    const [pendingFile, setPendingFile] = useState<File | null>(null);
+    const [sending, setSending] = useState(false);
     const [notificationsEnabled, setNotificationsEnabled] = useState(true);
     const [showNewModal, setShowNewModal] = useState(false);
     const [showListDrawer, setShowListDrawer] = useState(false);
@@ -375,6 +88,16 @@ export function AdminPartnerChatWorkspace({
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const activeIdRef = useRef(activeId);
+    const notifyRef = useRef(notificationsEnabled);
+
+    useEffect(() => {
+        activeIdRef.current = activeId;
+    }, [activeId]);
+
+    useEffect(() => {
+        notifyRef.current = notificationsEnabled;
+    }, [notificationsEnabled]);
 
     const activeThread = useMemo(
         () => threads.find((t) => t.id === activeId) ?? threads[0],
@@ -390,7 +113,7 @@ export function AdminPartnerChatWorkspace({
             return (
                 t.partnerName.toLowerCase().includes(q) ||
                 t.lastPreview.toLowerCase().includes(q) ||
-                t.subject.toLowerCase().includes(q)
+                t.title.toLowerCase().includes(q)
             );
         });
     }, [threads, search, filterTab]);
@@ -406,128 +129,276 @@ export function AdminPartnerChatWorkspace({
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [activeThread?.messages.length, activeId]);
 
-    const handleSelectThread = (id: string) => {
-        setActiveId(id);
-        setShowListDrawer(false);
+    // Mark active thread as read when opened
+    useEffect(() => {
+        if (!activeThread || activeThread.unreadCount === 0) return;
+        const id = activeThread.id;
         setThreads((prev) =>
             prev.map((t) => (t.id === id ? { ...t, unreadCount: 0 } : t)),
         );
-    };
+        void chatRequest(`${apiBase}/sessions/${id}/read`, {
+            method: 'POST',
+        }).catch(() => undefined);
+    }, [activeThread?.id, activeThread?.unreadCount, apiBase]);
 
-    const handleStartThreadWithPartner = (partner: PartnerOption) => {
-        const existing = threads.find(
-            (t) =>
-                t.partnerName.toLowerCase() ===
-                partner.business_name.toLowerCase(),
+    // Subscribe to Pusher realtime inbox channel
+    useEffect(() => {
+        const echo = getEcho();
+        if (!echo) return;
+
+        const channel = echo.private('admin.chat.inbox');
+
+        channel.listen(
+            '.chat.message.sent',
+            (event: {
+                session_id: string;
+                message: ChatMessageItem;
+                session_meta?: Partial<SerializedChatSession>;
+            }) => {
+                setThreads((prev) => {
+                    const idx = prev.findIndex(
+                        (t) => t.id === event.session_id,
+                    );
+                    if (idx === -1) return prev;
+
+                    const target = prev[idx];
+                    const exists = target.messages.some(
+                        (m) => m.id === event.message.id,
+                    );
+                    const nextMessages = exists
+                        ? target.messages
+                        : [...target.messages, event.message];
+
+                    const isViewing = activeIdRef.current === event.session_id;
+                    const isPartnerMsg = event.message.sender === 'partner';
+
+                    const updated: SerializedChatSession = {
+                        ...target,
+                        ...(event.session_meta ?? {}),
+                        lastTime: event.message.time,
+                        lastPreview: event.message.text,
+                        lastSentByAdmin: event.message.sender === 'admin',
+                        unreadCount:
+                            !isViewing && isPartnerMsg
+                                ? target.unreadCount + 1
+                                : target.unreadCount,
+                        messages: nextMessages,
+                    };
+
+                    const rest = prev.filter((t) => t.id !== event.session_id);
+                    return [updated, ...rest];
+                });
+
+                if (event.message.sender === 'partner') {
+                    if (activeIdRef.current === event.session_id) {
+                        void chatRequest(
+                            `${apiBase}/sessions/${event.session_id}/read`,
+                            { method: 'POST' },
+                        ).catch(() => undefined);
+                    }
+                    if (notifyRef.current) {
+                        toast.info(`Pesan baru partner: ${event.message.text}`);
+                    }
+                }
+            },
         );
-        if (existing) {
-            handleSelectThread(existing.id);
-            setShowNewModal(false);
-            return;
-        }
 
-        const nowTime = formatCurrentTime();
-        const newId = `thread-${Date.now()}`;
-        const newThread: AdminChatThread = {
-            id: newId,
-            subject: `Percakapan dengan ${partner.business_name}`,
-            partnerName: partner.business_name,
-            partnerUsername: partner.username,
-            avatarInitials: getInitials(partner.business_name),
-            avatarClass:
-                AVATAR_STYLES[threads.length % AVATAR_STYLES.length],
-            lastPreview: 'Sesi baru dimulai',
-            lastTime: nowTime,
-            activeSince: nowTime,
-            unreadCount: 0,
-            fromAi: false,
-            status: 'active',
-            relatedOrder: null,
-            messages: [],
+        channel.listen(
+            '.chat.session.updated',
+            (event: {
+                session_id: string;
+                action?: string;
+                status?: 'active' | 'closed';
+                mode?: 'ai' | 'admin';
+                handoffNotice?: string;
+                aiSummary?: string;
+                read_by?: 'admin' | 'partner';
+                session?: SerializedChatSession;
+            }) => {
+                setThreads((prev) => {
+                    const exists = prev.some((t) => t.id === event.session_id);
+
+                    if (!exists && event.session) {
+                        return [event.session, ...prev];
+                    }
+
+                    return prev.map((t) => {
+                        if (t.id !== event.session_id) return t;
+                        return {
+                            ...t,
+                            status: event.status ?? t.status,
+                            mode: event.mode ?? t.mode,
+                            fromAi:
+                                event.action === 'handoff' ? true : t.fromAi,
+                            handoffNotice:
+                                event.handoffNotice ?? t.handoffNotice,
+                            aiSummary: event.aiSummary ?? t.aiSummary,
+                            messages:
+                                event.read_by === 'partner'
+                                    ? t.messages.map((m) =>
+                                          m.sender === 'admin'
+                                              ? { ...m, read: true }
+                                              : m,
+                                      )
+                                    : t.messages,
+                        };
+                    });
+                });
+
+                if (event.action === 'handoff' && notifyRef.current) {
+                    toast.info(
+                        'Partner meminta terhubung langsung dengan Admin.',
+                    );
+                }
+            },
+        );
+
+        return () => {
+            echo.leave('admin.chat.inbox');
         };
+    }, [apiBase]);
 
-        setThreads((prev) => [newThread, ...prev]);
-        setActiveId(newId);
-        setShowNewModal(false);
+    const handleSelectThread = (id: string) => {
+        setActiveId(id);
+        setShowListDrawer(false);
     };
 
-    const handleMarkResolved = () => {
+    const handleStartThreadWithPartner = async (partner: PartnerOption) => {
+        try {
+            const data = await chatRequest<{ session: SerializedChatSession }>(
+                `${apiBase}/sessions`,
+                {
+                    method: 'POST',
+                    body: { partner_id: partner.id },
+                },
+            );
+
+            setThreads((prev) => [
+                data.session,
+                ...prev.filter((t) => t.id !== data.session.id),
+            ]);
+            setActiveId(data.session.id);
+            setShowNewModal(false);
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Gagal memulai percakapan.',
+            );
+        }
+    };
+
+    const handleMarkAllRead = async () => {
+        setThreads((prev) => prev.map((t) => ({ ...t, unreadCount: 0 })));
+        try {
+            await chatRequest(`${apiBase}/read-all`, { method: 'POST' });
+            toast.success('Semua pesan ditandai sudah dibaca.');
+        } catch {
+            // Ignore
+        }
+    };
+
+    const handleMarkResolved = async () => {
         if (!activeThread) return;
-        const nowTime = formatCurrentTime();
-        setThreads((prev) =>
-            prev.map((t) =>
-                t.id === activeThread.id
-                    ? {
-                          ...t,
-                          status: 'closed',
-                          messages: [
-                              ...t.messages,
-                              {
-                                  id: `sys-close-${Date.now()}`,
-                                  sender: 'system',
-                                  text: `Sesi ditandai selesai oleh Admin · ${nowTime}`,
-                                  time: nowTime,
-                              },
-                          ],
-                      }
-                    : t,
-            ),
-        );
-        toast.success('Sesi chat partner ditandai selesai.');
+        try {
+            const data = await chatRequest<{
+                status: 'closed';
+                system_message: ChatMessageItem;
+            }>(`${apiBase}/sessions/${activeThread.id}/close`, {
+                method: 'PATCH',
+            });
+            setThreads((prev) =>
+                prev.map((t) => {
+                    if (t.id !== activeThread.id) return t;
+                    const exists = t.messages.some(
+                        (m) => m.id === data.system_message.id,
+                    );
+                    return {
+                        ...t,
+                        status: 'closed',
+                        messages: exists
+                            ? t.messages
+                            : [...t.messages, data.system_message],
+                    };
+                }),
+            );
+            toast.success('Sesi chat partner ditandai selesai.');
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Gagal menyelesaikan sesi.',
+            );
+        }
     };
 
     const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const ext = file.name.split('.').pop()?.toUpperCase() || 'FILE';
-        const kb = Math.max(1, Math.round(file.size / 1024));
-        setPendingFile({
-            id: `att-${Date.now()}`,
-            name: file.name,
-            type: ext.slice(0, 4),
-            size: `${kb} KB`,
-        });
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error('Ukuran file maksimal 5 MB.');
+            e.target.value = '';
+            return;
+        }
+        setPendingFile(file);
         e.target.value = '';
     };
 
-    const sendMessage = (content: string) => {
+    const sendMessage = async (content: string) => {
         const trimmed = content.trim();
-        if ((!trimmed && !pendingFile) || !activeThread) return;
+        if ((!trimmed && !pendingFile) || !activeThread || sending) return;
 
-        const nowTime = formatCurrentTime();
-        const newMsg: ChatMessageItem = {
-            id: `adm-msg-${Date.now()}`,
-            sender: 'admin',
-            senderLabel: 'Admin Toko Buku',
-            text: trimmed || `Mengirim lampiran ${pendingFile?.name ?? ''}`,
-            time: nowTime,
-            read: true,
-            attachment: pendingFile ?? undefined,
-        };
+        setSending(true);
+        const sessionId = activeThread.id;
 
-        setThreads((prev) =>
-            prev.map((t) =>
-                t.id === activeThread.id
-                    ? {
-                          ...t,
-                          status: 'active',
-                          lastPreview: newMsg.text,
-                          lastTime: nowTime,
-                          lastSentByAdmin: true,
-                          unreadCount: 0,
-                          messages: [...t.messages, newMsg],
-                      }
-                    : t,
-            ),
-        );
+        try {
+            const formData = new FormData();
+            if (trimmed) formData.append('message_text', trimmed);
+            if (pendingFile) formData.append('attachment', pendingFile);
 
-        setDraft('');
-        setPendingFile(null);
+            const data = await chatRequest<{
+                message: ChatMessageItem;
+                session_meta?: Partial<SerializedChatSession>;
+            }>(`${apiBase}/sessions/${sessionId}/messages`, {
+                method: 'POST',
+                body: formData,
+            });
+
+            setThreads((prev) =>
+                prev.map((t) => {
+                    if (t.id !== sessionId) return t;
+                    const exists = t.messages.some(
+                        (m) => m.id === data.message.id,
+                    );
+                    return {
+                        ...t,
+                        ...(data.session_meta ?? {}),
+                        status: 'active',
+                        lastPreview: data.message.text,
+                        lastTime: data.message.time,
+                        lastSentByAdmin: true,
+                        unreadCount: 0,
+                        messages: exists
+                            ? t.messages
+                            : [...t.messages, data.message],
+                    };
+                }),
+            );
+
+            setDraft('');
+            setPendingFile(null);
+        } catch (err) {
+            toast.error(
+                err instanceof Error ? err.message : 'Gagal mengirim pesan.',
+            );
+        } finally {
+            setSending(false);
+        }
     };
 
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
-        sendMessage(draft);
+        void sendMessage(draft);
     };
 
     const renderPartnerList = () => (
@@ -546,11 +417,7 @@ export function AdminPartnerChatWorkspace({
                         </button>
                         <button
                             type="button"
-                            onClick={() =>
-                                setThreads((prev) =>
-                                    prev.map((t) => ({ ...t, unreadCount: 0 })),
-                                )
-                            }
+                            onClick={() => void handleMarkAllRead()}
                             title="Tandai semua dibaca"
                             className="flex size-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200/80 hover:text-slate-900"
                         >
@@ -608,18 +475,16 @@ export function AdminPartnerChatWorkspace({
                             onClick={() => handleSelectThread(thread.id)}
                             className={cn(
                                 'flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition',
-                                selected
-                                    ? 'bg-[#e8f2ff]'
-                                    : 'hover:bg-slate-50',
+                                selected ? 'bg-[#e8f2ff]' : 'hover:bg-slate-50',
                             )}
                         >
                             <div
                                 className={cn(
                                     'flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-                                    thread.avatarClass,
+                                    avatarStyleFor(thread.partnerName),
                                 )}
                             >
-                                {thread.avatarInitials}
+                                {getInitials(thread.partnerName)}
                             </div>
 
                             <div className="min-w-0 flex-1">
@@ -662,7 +527,8 @@ export function AdminPartnerChatWorkspace({
 
                 {filteredThreads.length === 0 && (
                     <div className="px-4 py-10 text-center text-xs text-slate-400">
-                        Tidak ada percakapan partner yang cocok.
+                        Belum ada percakapan partner. Klik tombol + di atas
+                        untuk memulai.
                     </div>
                 )}
             </div>
@@ -677,15 +543,14 @@ export function AdminPartnerChatWorkspace({
                     Detail Sesi
                 </div>
 
-                {/* Partner Identity */}
                 <div className="mt-4 flex items-center gap-3">
                     <div
                         className={cn(
                             'flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                            activeThread.avatarClass,
+                            avatarStyleFor(activeThread.partnerName),
                         )}
                     >
-                        {activeThread.avatarInitials}
+                        {getInitials(activeThread.partnerName)}
                     </div>
                     <div className="min-w-0">
                         <div className="truncate text-sm font-bold text-slate-900">
@@ -697,7 +562,6 @@ export function AdminPartnerChatWorkspace({
                     </div>
                 </div>
 
-                {/* Related Order */}
                 {activeThread.relatedOrder && (
                     <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
                         <div className="text-[10.5px] font-bold tracking-wider text-slate-400 uppercase">
@@ -746,7 +610,6 @@ export function AdminPartnerChatWorkspace({
                     </div>
                 )}
 
-                {/* Files & Attachments */}
                 <div className="mt-6">
                     <div className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                         File &amp; Lampiran
@@ -758,12 +621,11 @@ export function AdminPartnerChatWorkspace({
                             </p>
                         ) : (
                             threadAttachments.map((att) => (
-                                <button
+                                <a
                                     key={att.id}
-                                    type="button"
-                                    onClick={() =>
-                                        toast.info(`Membuka ${att.name}`)
-                                    }
+                                    href={att.url || '#'}
+                                    target="_blank"
+                                    rel="noreferrer"
                                     className="flex w-full items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 text-left transition hover:border-slate-300 hover:bg-slate-50"
                                 >
                                     <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f2ff] text-[10px] font-bold text-[#007bff]">
@@ -777,13 +639,12 @@ export function AdminPartnerChatWorkspace({
                                             {att.type} · {att.size}
                                         </div>
                                     </div>
-                                </button>
+                                </a>
                             ))
                         )}
                     </div>
                 </div>
 
-                {/* Settings */}
                 <div className="mt-6">
                     <div className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                         Pengaturan
@@ -827,7 +688,6 @@ export function AdminPartnerChatWorkspace({
 
             <ChatRevealWrapper>
                 <div className="flex h-[calc(100vh-7rem)] min-h-[580px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                    {/* Mobile Partner List Drawer */}
                     {showListDrawer && (
                         <div
                             className="fixed inset-0 z-50 flex bg-slate-900/40 backdrop-blur-[1px] md:hidden"
@@ -842,7 +702,6 @@ export function AdminPartnerChatWorkspace({
                         </div>
                     )}
 
-                    {/* Mobile Detail Drawer */}
                     {showDetailDrawer && (
                         <div
                             className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-[1px] xl:hidden"
@@ -857,14 +716,11 @@ export function AdminPartnerChatWorkspace({
                         </div>
                     )}
 
-                    {/* Left Column: Partner Threads */}
                     <aside className="hidden w-[276px] shrink-0 border-r border-slate-200/80 md:block xl:w-[296px]">
                         {renderPartnerList()}
                     </aside>
 
-                    {/* Center Column: Messages */}
                     <section className="flex min-w-0 flex-1 flex-col bg-[#f8fafc]">
-                        {/* Header */}
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
                             <div className="flex min-w-0 items-center gap-2.5">
                                 <button
@@ -877,41 +733,57 @@ export function AdminPartnerChatWorkspace({
                                 </button>
                                 <div className="min-w-0">
                                     <h1 className="truncate text-[15px] font-bold text-slate-900">
-                                        {activeThread?.subject ?? 'Chat Partner'}
+                                        {activeThread?.title ?? 'Chat Partner'}
                                     </h1>
                                     <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
-                                        {activeThread?.status === 'closed' ? (
-                                            <>
-                                                <CheckCircle2 className="size-3.5 text-slate-400" />
-                                                <span>
-                                                    {activeThread.partnerName} ·
-                                                    Sesi selesai
-                                                </span>
-                                            </>
+                                        {activeThread ? (
+                                            activeThread.status === 'closed' ? (
+                                                <>
+                                                    <CheckCircle2 className="size-3.5 text-slate-400" />
+                                                    <span>
+                                                        {
+                                                            activeThread.partnerName
+                                                        }{' '}
+                                                        · Sesi selesai
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span className="size-2 rounded-full bg-emerald-500" />
+                                                    <span className="truncate">
+                                                        {
+                                                            activeThread.partnerName
+                                                        }{' '}
+                                                        · Sesi aktif sejak{' '}
+                                                        {
+                                                            activeThread.activeSince
+                                                        }
+                                                    </span>
+                                                </>
+                                            )
                                         ) : (
-                                            <>
-                                                <span className="size-2 rounded-full bg-emerald-500" />
-                                                <span className="truncate">
-                                                    {activeThread?.partnerName}{' '}
-                                                    · Sesi aktif sejak{' '}
-                                                    {activeThread?.activeSince}
-                                                </span>
-                                            </>
+                                            <span>
+                                                Pilih percakapan atau mulai chat
+                                                baru
+                                            </span>
                                         )}
                                     </div>
                                 </div>
                             </div>
 
                             <div className="flex items-center gap-2">
-                                {activeThread?.status !== 'closed' && (
-                                    <button
-                                        type="button"
-                                        onClick={handleMarkResolved}
-                                        className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                                    >
-                                        Tandai Selesai
-                                    </button>
-                                )}
+                                {activeThread &&
+                                    activeThread.status !== 'closed' && (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                void handleMarkResolved()
+                                            }
+                                            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                                        >
+                                            Tandai Selesai
+                                        </button>
+                                    )}
 
                                 {activeThread?.relatedOrder && (
                                     <Link
@@ -939,8 +811,20 @@ export function AdminPartnerChatWorkspace({
                             </div>
                         </div>
 
-                        {/* Messages Stream */}
                         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
+                            {!activeThread && (
+                                <div className="flex h-full flex-col items-center justify-center text-center text-sm text-slate-400">
+                                    <p>Belum ada percakapan dipilih.</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowNewModal(true)}
+                                        className="mt-3 rounded-xl bg-[#007bff] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0069d9]"
+                                    >
+                                        + Mulai Chat Partner
+                                    </button>
+                                </div>
+                            )}
+
                             {activeThread?.handoffNotice && (
                                 <div className="flex justify-center">
                                     <span className="rounded-full border border-slate-200/80 bg-white px-3.5 py-1 text-[11.5px] font-medium text-slate-600 shadow-2xs">
@@ -949,7 +833,6 @@ export function AdminPartnerChatWorkspace({
                                 </div>
                             )}
 
-                            {/* AI Summary Card (Matches Figma Image 4) */}
                             {activeThread?.aiSummary && (
                                 <div className="mx-auto max-w-lg rounded-2xl border border-[#bfdbfe] bg-[#eff6ff] px-4 py-3.5 shadow-2xs">
                                     <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-[#007bff] uppercase">
@@ -976,7 +859,6 @@ export function AdminPartnerChatWorkspace({
                                     );
                                 }
 
-                                // Admin's own bubble (Right-aligned blue, matches Image 4)
                                 if (msg.sender === 'admin') {
                                     return (
                                         <div
@@ -993,13 +875,13 @@ export function AdminPartnerChatWorkspace({
                                                 </p>
 
                                                 {msg.attachment && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            toast.info(
-                                                                `Membuka ${msg.attachment?.name}`,
-                                                            )
+                                                    <a
+                                                        href={
+                                                            msg.attachment
+                                                                .url || '#'
                                                         }
+                                                        target="_blank"
+                                                        rel="noreferrer"
                                                         className="mt-3 flex w-full items-center gap-3 rounded-xl bg-white p-3 text-left text-slate-900 shadow-2xs transition hover:bg-slate-50"
                                                     >
                                                         <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f2ff] text-[10px] font-bold text-[#007bff]">
@@ -1030,7 +912,7 @@ export function AdminPartnerChatWorkspace({
                                                                 }
                                                             </div>
                                                         </div>
-                                                    </button>
+                                                    </a>
                                                 )}
 
                                                 <div className="mt-1.5 text-right text-[11px] text-white/80">
@@ -1044,7 +926,6 @@ export function AdminPartnerChatWorkspace({
                                     );
                                 }
 
-                                // Partner or AI bubble (Left-aligned white card)
                                 const isAiMsg = msg.sender === 'ai';
                                 return (
                                     <div
@@ -1064,6 +945,40 @@ export function AdminPartnerChatWorkspace({
                                             <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap text-slate-800">
                                                 {msg.text}
                                             </p>
+                                            {msg.attachment && (
+                                                <a
+                                                    href={
+                                                        msg.attachment.url ||
+                                                        '#'
+                                                    }
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="mt-3 flex w-full items-center gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-left transition hover:border-slate-300 hover:bg-slate-50"
+                                                >
+                                                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f2ff] text-[10px] font-bold text-[#007bff]">
+                                                        {msg.attachment.type}
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <div className="truncate text-xs font-semibold text-slate-900">
+                                                            {
+                                                                msg.attachment
+                                                                    .name
+                                                            }
+                                                        </div>
+                                                        <div className="mt-0.5 text-[11px] text-slate-400">
+                                                            {
+                                                                msg.attachment
+                                                                    .type
+                                                            }{' '}
+                                                            ·{' '}
+                                                            {
+                                                                msg.attachment
+                                                                    .size
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            )}
                                             <div className="mt-1.5 text-right text-[11px] text-slate-400">
                                                 {msg.time}
                                             </div>
@@ -1075,7 +990,6 @@ export function AdminPartnerChatWorkspace({
                             <div ref={messagesEndRef} />
                         </div>
 
-                        {/* Composer Footer */}
                         <div className="border-t border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
                             <div className="mb-3 flex flex-wrap items-center gap-2">
                                 <span className="text-xs text-slate-400">
@@ -1085,8 +999,9 @@ export function AdminPartnerChatWorkspace({
                                     <button
                                         key={qr}
                                         type="button"
-                                        onClick={() => sendMessage(qr)}
-                                        className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff]"
+                                        disabled={!activeThread || sending}
+                                        onClick={() => void sendMessage(qr)}
+                                        className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-[#007bff]/40 hover:bg-[#eff6ff] hover:text-[#007bff] disabled:opacity-50"
                                     >
                                         {qr}
                                     </button>
@@ -1100,7 +1015,12 @@ export function AdminPartnerChatWorkspace({
                                         {pendingFile.name}
                                     </span>
                                     <span className="text-[11px] text-[#007bff]/70">
-                                        ({pendingFile.size})
+                                        (
+                                        {Math.max(
+                                            1,
+                                            Math.round(pendingFile.size / 1024),
+                                        )}{' '}
+                                        KB)
                                     </span>
                                     <button
                                         type="button"
@@ -1124,12 +1044,13 @@ export function AdminPartnerChatWorkspace({
                                 />
                                 <button
                                     type="button"
+                                    disabled={!activeThread}
                                     onClick={() =>
                                         fileInputRef.current?.click()
                                     }
                                     aria-label="Lampirkan file"
                                     title="Lampirkan file"
-                                    className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                                    className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50"
                                 >
                                     <Plus className="size-4.5" />
                                 </button>
@@ -1138,29 +1059,39 @@ export function AdminPartnerChatWorkspace({
                                     type="text"
                                     value={draft}
                                     onChange={(e) => setDraft(e.target.value)}
+                                    disabled={!activeThread || sending}
                                     placeholder="Tulis pesan untuk partner..."
-                                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-100/70 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:bg-white focus:outline-none"
+                                    className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200/90 bg-slate-100/70 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#007bff] focus:bg-white focus:outline-none disabled:opacity-60"
                                 />
 
                                 <button
                                     type="submit"
-                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99]"
+                                    disabled={
+                                        !activeThread ||
+                                        sending ||
+                                        (!draft.trim() && !pendingFile)
+                                    }
+                                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#007bff] px-4 text-sm font-semibold text-white shadow-[0_3px_10px_rgba(0,123,255,0.28)] transition hover:bg-[#0069d9] active:scale-[0.99] disabled:opacity-60"
                                 >
-                                    <span>Kirim</span>
-                                    <ArrowRight className="size-4" />
+                                    {sending ? (
+                                        <Loader2 className="size-4 animate-spin" />
+                                    ) : (
+                                        <>
+                                            <span>Kirim</span>
+                                            <ArrowRight className="size-4" />
+                                        </>
+                                    )}
                                 </button>
                             </form>
                         </div>
                     </section>
 
-                    {/* Right Column: Session Detail */}
                     <aside className="hidden w-[276px] shrink-0 border-l border-slate-200/80 xl:block">
                         {renderDetailPanel()}
                     </aside>
                 </div>
             </ChatRevealWrapper>
 
-            {/* Start New Chat with Partner Modal */}
             {showNewModal && (
                 <div
                     className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
@@ -1184,55 +1115,43 @@ export function AdminPartnerChatWorkspace({
                         </div>
 
                         <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto p-2">
-                            {(partners.length > 0
-                                ? partners
-                                : [
-                                      {
-                                          id: 'p1',
-                                          business_name:
-                                              'Toko Buku Sudut Tulis',
-                                          username: 'suduttulis',
-                                      },
-                                      {
-                                          id: 'p2',
-                                          business_name: 'Pustaka Nusantara',
-                                          username: 'pustakanusantara',
-                                      },
-                                      {
-                                          id: 'p3',
-                                          business_name: 'Toko Buku Ilmu Jaya',
-                                          username: 'ilmujaya',
-                                      },
-                                  ]
-                            ).map((partner, idx) => (
-                                <button
-                                    key={partner.id}
-                                    type="button"
-                                    onClick={() =>
-                                        handleStartThreadWithPartner(partner)
-                                    }
-                                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50"
-                                >
-                                    <div
-                                        className={cn(
-                                            'flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-                                            AVATAR_STYLES[
-                                                idx % AVATAR_STYLES.length
-                                            ],
-                                        )}
+                            {partners.length === 0 ? (
+                                <div className="px-4 py-8 text-center text-xs text-slate-400">
+                                    Belum ada data partner.
+                                </div>
+                            ) : (
+                                partners.map((partner) => (
+                                    <button
+                                        key={partner.id}
+                                        type="button"
+                                        onClick={() =>
+                                            void handleStartThreadWithPartner(
+                                                partner,
+                                            )
+                                        }
+                                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50"
                                     >
-                                        {getInitials(partner.business_name)}
-                                    </div>
-                                    <div className="min-w-0">
-                                        <div className="truncate text-sm font-semibold text-slate-900">
-                                            {partner.business_name}
+                                        <div
+                                            className={cn(
+                                                'flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                                                avatarStyleFor(
+                                                    partner.business_name,
+                                                ),
+                                            )}
+                                        >
+                                            {getInitials(partner.business_name)}
                                         </div>
-                                        <div className="truncate text-xs text-slate-500">
-                                            @{partner.username}
+                                        <div className="min-w-0">
+                                            <div className="truncate text-sm font-semibold text-slate-900">
+                                                {partner.business_name}
+                                            </div>
+                                            <div className="truncate text-xs text-slate-500">
+                                                @{partner.username}
+                                            </div>
                                         </div>
-                                    </div>
-                                </button>
-                            ))}
+                                    </button>
+                                ))
+                            )}
                         </div>
                     </div>
                 </div>

@@ -20,17 +20,20 @@ import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { FloatingChatButton } from '@/components/chat/floating-chat-button';
+import { getEcho } from '@/lib/echo';
 import { cn } from '@/lib/utils';
 
 type SharedProps = {
     auth?: {
         user?: {
+            id?: string;
             username?: string;
             name?: string;
             role_name?: string;
             avatar_initial?: string;
         } | null;
     };
+    chatUnreadCount?: number;
     flash?: {
         success?: string | null;
         error?: string | null;
@@ -150,6 +153,11 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [query, setQuery] = useState('');
+    const [unreadChat, setUnreadChat] = useState(props.chatUnreadCount ?? 0);
+
+    useEffect(() => {
+        setUnreadChat(props.chatUnreadCount ?? 0);
+    }, [props.chatUnreadCount]);
 
     useEffect(() => {
         if (props.flash?.success) {
@@ -161,6 +169,25 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
     }, [props.flash?.success, props.flash?.error]);
 
     const pathname = url.split('?')[0];
+
+    useEffect(() => {
+        if (pathname === '/warehouse/chat') return;
+        const echo = getEcho();
+        if (!echo) return;
+
+        const channel = echo.private('admin.chat.inbox');
+        channel.listen(
+            '.chat.message.sent',
+            (event: { message?: { sender?: string } }) => {
+                if (event.message?.sender === 'partner') {
+                    setUnreadChat((c) => c + 1);
+                }
+            },
+        );
+        return () => {
+            echo.leave('admin.chat.inbox');
+        };
+    }, [pathname]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -232,7 +259,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                                     {!compact && (
                                         <span className="truncate">{item.label}</span>
                                     )}
-                                    {!compact && item.href === '/warehouse/chat' && (
+                                    {!compact && item.href === '/warehouse/chat' && unreadChat > 0 && (
                                         <span
                                             className={cn(
                                                 'ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold',
@@ -241,7 +268,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
                                                     : 'bg-[#eff6ff] text-[#007bff]',
                                             )}
                                         >
-                                            6
+                                            {unreadChat}
                                         </span>
                                     )}
                                 </Link>
@@ -431,7 +458,7 @@ export default function WarehouseLayout({ children }: { children: ReactNode }) {
             <FloatingChatButton
                 href="/warehouse/chat"
                 label="Buka Chat Partner"
-                unreadCount={6}
+                unreadCount={unreadChat}
                 hidden={pathname === '/warehouse/chat'}
             />
 

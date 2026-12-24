@@ -22,11 +22,13 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { FloatingChatButton } from '@/components/chat/floating-chat-button';
+import { getEcho } from '@/lib/echo';
 import { cn } from '@/lib/utils';
 
 type SharedProps = {
     auth?: {
         user?: {
+            id?: string;
             username?: string;
             name?: string;
             role_name?: string;
@@ -34,6 +36,7 @@ type SharedProps = {
         } | null;
     };
     cartCount?: number;
+    chatUnreadCount?: number;
     flash?: {
         success?: string | null;
         error?: string | null;
@@ -70,6 +73,36 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
 
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [unreadChat, setUnreadChat] = useState(props.chatUnreadCount ?? 0);
+
+    useEffect(() => {
+        setUnreadChat(props.chatUnreadCount ?? 0);
+    }, [props.chatUnreadCount]);
+
+    const pathname = url.split('?')[0];
+
+    useEffect(() => {
+        if (!user?.id || pathname === '/partner/chat') return;
+        const echo = getEcho();
+        if (!echo) return;
+
+        const channelName = `partner.chat.${user.id}`;
+        const channel = echo.private(channelName);
+        channel.listen(
+            '.chat.message.sent',
+            (event: { message?: { sender?: string } }) => {
+                if (
+                    event.message?.sender === 'admin' ||
+                    event.message?.sender === 'ai'
+                ) {
+                    setUnreadChat((c) => c + 1);
+                }
+            },
+        );
+        return () => {
+            echo.leave(channelName);
+        };
+    }, [user?.id, pathname]);
 
     useEffect(() => {
         if (props.flash?.success) {
@@ -79,8 +112,6 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
             toast.error(props.flash.error);
         }
     }, [props.flash?.success, props.flash?.error]);
-
-    const pathname = url.split('?')[0];
 
     const isActive = (item: NavItem) => {
         if (item.matchPrefix) {
@@ -135,7 +166,7 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                                 {totalQty}
                             </span>
                         )}
-                        {!compact && item.href === '/partner/chat' && (
+                        {!compact && item.href === '/partner/chat' && unreadChat > 0 && (
                             <span
                                 className={cn(
                                     'ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold',
@@ -144,7 +175,7 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
                                         : 'bg-[#eff6ff] text-[#007bff]',
                                 )}
                             >
-                                2
+                                {unreadChat}
                             </span>
                         )}
                     </Link>
@@ -323,6 +354,7 @@ export default function PartnerLayout({ children }: { children: ReactNode }) {
             <FloatingChatButton
                 href="/partner/chat"
                 label="Buka Chat Admin"
+                unreadCount={unreadChat}
                 hidden={pathname === '/partner/chat'}
             />
         </div>
