@@ -6,6 +6,59 @@ export type ChatAttachment = {
     url?: string;
 };
 
+export type ChatOrderCardItem = {
+    id: string;
+    order_number: string;
+    status: string;
+    raw_status?: string;
+    created_at: string;
+    total_amount: number;
+    tracking_number?: string | null;
+    href: string;
+};
+
+export type ChatInvoiceCardItem = {
+    id: string;
+    invoice_number: string;
+    status: string;
+    status_label: string;
+    total_amount: number;
+    outstanding_amount: number;
+    due_date: string;
+    href: string;
+};
+
+export type ChatBookCardItem = {
+    id: string;
+    title: string;
+    sku: string;
+    price: number;
+    available_qty: number;
+    href: string;
+};
+
+export type ChatActionCardItem = {
+    label: string;
+    description: string;
+    href: string;
+    icon: string;
+};
+
+export type ChatCard =
+    | { type: 'orders'; items: ChatOrderCardItem[] }
+    | { type: 'invoices'; items: ChatInvoiceCardItem[] }
+    | {
+          type: 'credit';
+          limit: number;
+          used: number;
+          reserved: number;
+          available: number;
+          usage_percent: number;
+          href: string;
+      }
+    | { type: 'books'; items: ChatBookCardItem[] }
+    | { type: 'actions'; items: ChatActionCardItem[] };
+
 export type ChatMessageItem = {
     id: string;
     session_id?: string;
@@ -16,6 +69,7 @@ export type ChatMessageItem = {
     read?: boolean;
     created_at?: string;
     attachment?: ChatAttachment | null;
+    cards?: ChatCard[];
 };
 
 export type RelatedOrderInfo = {

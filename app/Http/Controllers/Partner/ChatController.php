@@ -9,6 +9,7 @@ use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\Order;
 use App\Models\Partner;
+use App\Services\PartnerAiAssistant;
 use App\Support\ChatPresenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -203,12 +204,16 @@ class ChatController extends Controller
 
         if ($session->handled_by === 'bot') {
             $session->loadMissing('relatedOrder');
-            $aiText = ChatPresenter::generateAiReply($text, $session->relatedOrder);
+            $aiResult = app(PartnerAiAssistant::class)->replyWithCards(
+                $session,
+                $text !== '' ? $text : "Mengirim lampiran {$attachmentName}",
+            );
 
             $aiMessage = ChatMessage::create([
                 'session_id' => $session->id,
                 'sender_type' => 'bot',
-                'message_text' => $aiText,
+                'message_text' => $aiResult['text'],
+                'metadata' => ! empty($aiResult['cards']) ? ['cards' => $aiResult['cards']] : null,
                 'is_read' => true,
             ]);
 
@@ -244,20 +249,7 @@ class ChatController extends Controller
         $now = now();
         $session->load(['messages', 'relatedOrder']);
 
-        $partnerMsgs = $session->messages
-            ->where('sender_type', 'user')
-            ->pluck('message_text')
-            ->filter()
-            ->take(-3)
-            ->implode(' ');
-
-        $orderRef = $session->relatedOrder?->order_number
-            ? " terkait pesanan {$session->relatedOrder->order_number}"
-            : '';
-
-        $summary = $partnerMsgs !== ''
-            ? "Partner bertanya{$orderRef}: \"".mb_substr($partnerMsgs, 0, 140)."\". AI sudah menjawab. Partner minta terhubung ke admin."
-            : "Partner{$orderRef} meminta terhubung langsung ke Admin Toko Buku.";
+        $summary = app(PartnerAiAssistant::class)->summarizeForHandoff($session);
 
         $session->update([
             'handled_by' => 'human',

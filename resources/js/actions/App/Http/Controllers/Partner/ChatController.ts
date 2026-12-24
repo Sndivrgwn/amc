@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Partner\ChatController::index
- * @see app/Http/Controllers/Partner/ChatController.php:21
+ * @see app/Http/Controllers/Partner/ChatController.php:22
  * @route '/partner/chat'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::index
- * @see app/Http/Controllers/Partner/ChatController.php:21
+ * @see app/Http/Controllers/Partner/ChatController.php:22
  * @route '/partner/chat'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::index
- * @see app/Http/Controllers/Partner/ChatController.php:21
+ * @see app/Http/Controllers/Partner/ChatController.php:22
  * @route '/partner/chat'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Partner\ChatController::index
- * @see app/Http/Controllers/Partner/ChatController.php:21
+ * @see app/Http/Controllers/Partner/ChatController.php:22
  * @route '/partner/chat'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::index
- * @see app/Http/Controllers/Partner/ChatController.php:21
+ * @see app/Http/Controllers/Partner/ChatController.php:22
  * @route '/partner/chat'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::index
- * @see app/Http/Controllers/Partner/ChatController.php:21
+ * @see app/Http/Controllers/Partner/ChatController.php:22
  * @route '/partner/chat'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Partner\ChatController::index
- * @see app/Http/Controllers/Partner/ChatController.php:21
+ * @see app/Http/Controllers/Partner/ChatController.php:22
  * @route '/partner/chat'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::storeSession
- * @see app/Http/Controllers/Partner/ChatController.php:85
+ * @see app/Http/Controllers/Partner/ChatController.php:86
  * @route '/partner/chat/sessions'
  */
 export const storeSession = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ storeSession.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::storeSession
- * @see app/Http/Controllers/Partner/ChatController.php:85
+ * @see app/Http/Controllers/Partner/ChatController.php:86
  * @route '/partner/chat/sessions'
  */
 storeSession.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ storeSession.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::storeSession
- * @see app/Http/Controllers/Partner/ChatController.php:85
+ * @see app/Http/Controllers/Partner/ChatController.php:86
  * @route '/partner/chat/sessions'
  */
 storeSession.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ storeSession.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::storeSession
- * @see app/Http/Controllers/Partner/ChatController.php:85
+ * @see app/Http/Controllers/Partner/ChatController.php:86
  * @route '/partner/chat/sessions'
  */
     const storeSessionForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ storeSession.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::storeSession
- * @see app/Http/Controllers/Partner/ChatController.php:85
+ * @see app/Http/Controllers/Partner/ChatController.php:86
  * @route '/partner/chat/sessions'
  */
         storeSessionForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ storeSession.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     storeSession.form = storeSessionForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::storeMessage
- * @see app/Http/Controllers/Partner/ChatController.php:130
+ * @see app/Http/Controllers/Partner/ChatController.php:131
  * @route '/partner/chat/sessions/{session}/messages'
  */
 export const storeMessage = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -149,7 +149,7 @@ storeMessage.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::storeMessage
- * @see app/Http/Controllers/Partner/ChatController.php:130
+ * @see app/Http/Controllers/Partner/ChatController.php:131
  * @route '/partner/chat/sessions/{session}/messages'
  */
 storeMessage.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ storeMessage.url = (args: { session: string | { id: string } } | [session: strin
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::storeMessage
- * @see app/Http/Controllers/Partner/ChatController.php:130
+ * @see app/Http/Controllers/Partner/ChatController.php:131
  * @route '/partner/chat/sessions/{session}/messages'
  */
 storeMessage.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -192,7 +192,7 @@ storeMessage.post = (args: { session: string | { id: string } } | [session: stri
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::storeMessage
- * @see app/Http/Controllers/Partner/ChatController.php:130
+ * @see app/Http/Controllers/Partner/ChatController.php:131
  * @route '/partner/chat/sessions/{session}/messages'
  */
     const storeMessageForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -202,7 +202,7 @@ storeMessage.post = (args: { session: string | { id: string } } | [session: stri
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::storeMessage
- * @see app/Http/Controllers/Partner/ChatController.php:130
+ * @see app/Http/Controllers/Partner/ChatController.php:131
  * @route '/partner/chat/sessions/{session}/messages'
  */
         storeMessageForm.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -213,7 +213,7 @@ storeMessage.post = (args: { session: string | { id: string } } | [session: stri
     storeMessage.form = storeMessageForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:240
+ * @see app/Http/Controllers/Partner/ChatController.php:245
  * @route '/partner/chat/sessions/{session}/handoff'
  */
 export const handoff = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -228,7 +228,7 @@ handoff.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:240
+ * @see app/Http/Controllers/Partner/ChatController.php:245
  * @route '/partner/chat/sessions/{session}/handoff'
  */
 handoff.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -261,7 +261,7 @@ handoff.url = (args: { session: string | { id: string } } | [session: string | {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:240
+ * @see app/Http/Controllers/Partner/ChatController.php:245
  * @route '/partner/chat/sessions/{session}/handoff'
  */
 handoff.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -271,7 +271,7 @@ handoff.post = (args: { session: string | { id: string } } | [session: string | 
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:240
+ * @see app/Http/Controllers/Partner/ChatController.php:245
  * @route '/partner/chat/sessions/{session}/handoff'
  */
     const handoffForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -281,7 +281,7 @@ handoff.post = (args: { session: string | { id: string } } | [session: string | 
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:240
+ * @see app/Http/Controllers/Partner/ChatController.php:245
  * @route '/partner/chat/sessions/{session}/handoff'
  */
         handoffForm.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -292,7 +292,7 @@ handoff.post = (args: { session: string | { id: string } } | [session: string | 
     handoff.form = handoffForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:318
+ * @see app/Http/Controllers/Partner/ChatController.php:310
  * @route '/partner/chat/sessions/{session}/close'
  */
 export const close = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -307,7 +307,7 @@ close.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:318
+ * @see app/Http/Controllers/Partner/ChatController.php:310
  * @route '/partner/chat/sessions/{session}/close'
  */
 close.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -340,7 +340,7 @@ close.url = (args: { session: string | { id: string } } | [session: string | { i
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:318
+ * @see app/Http/Controllers/Partner/ChatController.php:310
  * @route '/partner/chat/sessions/{session}/close'
  */
 close.patch = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -350,7 +350,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:318
+ * @see app/Http/Controllers/Partner/ChatController.php:310
  * @route '/partner/chat/sessions/{session}/close'
  */
     const closeForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -365,7 +365,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:318
+ * @see app/Http/Controllers/Partner/ChatController.php:310
  * @route '/partner/chat/sessions/{session}/close'
  */
         closeForm.patch = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -381,7 +381,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
     close.form = closeForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:360
+ * @see app/Http/Controllers/Partner/ChatController.php:352
  * @route '/partner/chat/sessions/{session}/read'
  */
 export const markRead = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -396,7 +396,7 @@ markRead.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:360
+ * @see app/Http/Controllers/Partner/ChatController.php:352
  * @route '/partner/chat/sessions/{session}/read'
  */
 markRead.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -429,7 +429,7 @@ markRead.url = (args: { session: string | { id: string } } | [session: string | 
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:360
+ * @see app/Http/Controllers/Partner/ChatController.php:352
  * @route '/partner/chat/sessions/{session}/read'
  */
 markRead.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -439,7 +439,7 @@ markRead.post = (args: { session: string | { id: string } } | [session: string |
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:360
+ * @see app/Http/Controllers/Partner/ChatController.php:352
  * @route '/partner/chat/sessions/{session}/read'
  */
     const markReadForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -449,7 +449,7 @@ markRead.post = (args: { session: string | { id: string } } | [session: string |
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:360
+ * @see app/Http/Controllers/Partner/ChatController.php:352
  * @route '/partner/chat/sessions/{session}/read'
  */
         markReadForm.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

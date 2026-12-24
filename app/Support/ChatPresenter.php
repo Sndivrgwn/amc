@@ -52,6 +52,7 @@ class ChatPresenter
             'read' => (bool) $message->is_read,
             'created_at' => $createdAt->toIso8601String(),
             'attachment' => $attachment,
+            'cards' => is_array($message->metadata['cards'] ?? null) ? $message->metadata['cards'] : [],
         ];
     }
 

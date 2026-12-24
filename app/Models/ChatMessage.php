@@ -22,12 +22,14 @@ class ChatMessage extends Model
         'attachment_url',
         'attachment_name',
         'attachment_size',
+        'metadata',
         'is_read',
     ];
 
     protected function casts(): array
     {
         return [
+            'metadata' => 'array',
             'is_read' => 'boolean',
             'created_at' => 'datetime',
         ];

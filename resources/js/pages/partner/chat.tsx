@@ -15,6 +15,7 @@ import {
 import type { ChangeEvent, FormEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { ChatCardRenderer } from '@/components/chat/chat-card-renderer';
 import { ChatRevealWrapper } from '@/components/chat/chat-reveal-wrapper';
 import type {
     ChatAttachment,
@@ -907,6 +908,11 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                             <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap text-slate-800">
                                                 {msg.text}
                                             </p>
+
+                                            <ChatCardRenderer
+                                                cards={msg.cards}
+                                                canAddToCart
+                                            />
 
                                             {msg.attachment && (
                                                 <a
