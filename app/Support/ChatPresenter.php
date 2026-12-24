@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
 use App\Models\Order;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 class ChatPresenter
 {
@@ -122,7 +122,7 @@ class ChatPresenter
         ];
     }
 
-    public static function historyGroup(Carbon $date): string
+    public static function historyGroup(CarbonInterface $date): string
     {
         if ($date->isToday()) {
             return 'HARI INI';
@@ -137,7 +137,7 @@ class ChatPresenter
         return 'LEBIH LAMA';
     }
 
-    public static function shortTimeLabel(Carbon $date): string
+    public static function shortTimeLabel(CarbonInterface $date): string
     {
         if ($date->isToday()) {
             return $date->format('H.i');
