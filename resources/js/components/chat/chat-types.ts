@@ -44,6 +44,66 @@ export type ChatActionCardItem = {
     icon: string;
 };
 
+export type ChatOrderFormDefaults = {
+    business_name: string;
+    pic_name: string;
+    phone: string;
+    email: string;
+    address: string;
+    city: string;
+    province: string;
+    book_id?: string | null;
+    book_sku?: string | null;
+    title: string;
+    paper_size: 'A4' | 'B5' | 'A5';
+    cover_type: 'Softcover' | 'Hardcover';
+    paper_type: string;
+    color_mode: 'Hitam Putih' | 'Full Color';
+    binding_type: 'Spiral' | 'Blok Lem';
+    page_count?: number | string | null;
+    quantity: number;
+    attachment_url?: string | null;
+    attachment_name?: string | null;
+    notes: string;
+};
+
+export type ChatOrderFormCard = {
+    type: 'order_form';
+    form_id: string;
+    mode: 'catalog' | 'custom';
+    detected_from_file?: {
+        title?: boolean;
+        page_count?: boolean;
+        paper_size?: boolean;
+    };
+    defaults: ChatOrderFormDefaults;
+    submitted?: boolean;
+};
+
+export type ChatOrderSummaryCard = {
+    type: 'order_summary';
+    mode: 'catalog' | 'custom';
+    business_name: string;
+    pic_name: string;
+    phone: string;
+    email?: string | null;
+    address: string;
+    city: string;
+    province: string;
+    book_sku?: string | null;
+    title: string;
+    paper_size: 'A4' | 'B5' | 'A5';
+    cover_type: 'Softcover' | 'Hardcover';
+    paper_type: string;
+    color_mode: 'Hitam Putih' | 'Full Color';
+    binding_type: 'Spiral' | 'Blok Lem';
+    page_count: number;
+    quantity: number;
+    notes?: string | null;
+    attachment_url?: string | null;
+    attachment_name?: string | null;
+};
+
 export type ChatCard =
     | { type: 'orders'; items: ChatOrderCardItem[] }
     | { type: 'invoices'; items: ChatInvoiceCardItem[] }
@@ -57,7 +117,9 @@ export type ChatCard =
           href: string;
       }
     | { type: 'books'; items: ChatBookCardItem[] }
-    | { type: 'actions'; items: ChatActionCardItem[] };
+    | { type: 'actions'; items: ChatActionCardItem[] }
+    | ChatOrderFormCard
+    | ChatOrderSummaryCard;
 
 export type ChatMessageItem = {
     id: string;

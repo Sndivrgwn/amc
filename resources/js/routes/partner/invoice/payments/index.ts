@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::store
- * @see app/Http/Controllers/Partner/InvoiceController.php:38
+ * @see app/Http/Controllers/Partner/InvoiceController.php:39
  * @route '/partner/invoice/{invoice}/payments'
  */
 export const store = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::store
- * @see app/Http/Controllers/Partner/InvoiceController.php:38
+ * @see app/Http/Controllers/Partner/InvoiceController.php:39
  * @route '/partner/invoice/{invoice}/payments'
  */
 store.url = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ store.url = (args: { invoice: string | { id: string } } | [invoice: string | { i
 
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::store
- * @see app/Http/Controllers/Partner/InvoiceController.php:38
+ * @see app/Http/Controllers/Partner/InvoiceController.php:39
  * @route '/partner/invoice/{invoice}/payments'
  */
 store.post = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ store.post = (args: { invoice: string | { id: string } } | [invoice: string | { 
 
     /**
 * @see \App\Http\Controllers\Partner\InvoiceController::store
- * @see app/Http/Controllers/Partner/InvoiceController.php:38
+ * @see app/Http/Controllers/Partner/InvoiceController.php:39
  * @route '/partner/invoice/{invoice}/payments'
  */
     const storeForm = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ store.post = (args: { invoice: string | { id: string } } | [invoice: string | { 
 
             /**
 * @see \App\Http\Controllers\Partner\InvoiceController::store
- * @see app/Http/Controllers/Partner/InvoiceController.php:38
+ * @see app/Http/Controllers/Partner/InvoiceController.php:39
  * @route '/partner/invoice/{invoice}/payments'
  */
         storeForm.post = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

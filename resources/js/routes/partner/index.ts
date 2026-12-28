@@ -321,7 +321,7 @@ keranjang.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     keranjang.form = keranjangForm
 /**
 * @see \App\Http\Controllers\Partner\OrderController::buatPesanan
- * @see app/Http/Controllers/Partner/OrderController.php:27
+ * @see app/Http/Controllers/Partner/OrderController.php:28
  * @route '/partner/buat-pesanan'
  */
 export const buatPesanan = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -336,7 +336,7 @@ buatPesanan.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\OrderController::buatPesanan
- * @see app/Http/Controllers/Partner/OrderController.php:27
+ * @see app/Http/Controllers/Partner/OrderController.php:28
  * @route '/partner/buat-pesanan'
  */
 buatPesanan.url = (options?: RouteQueryOptions) => {
@@ -345,7 +345,7 @@ buatPesanan.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Partner\OrderController::buatPesanan
- * @see app/Http/Controllers/Partner/OrderController.php:27
+ * @see app/Http/Controllers/Partner/OrderController.php:28
  * @route '/partner/buat-pesanan'
  */
 buatPesanan.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -354,7 +354,7 @@ buatPesanan.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Partner\OrderController::buatPesanan
- * @see app/Http/Controllers/Partner/OrderController.php:27
+ * @see app/Http/Controllers/Partner/OrderController.php:28
  * @route '/partner/buat-pesanan'
  */
 buatPesanan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -364,7 +364,7 @@ buatPesanan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Partner\OrderController::buatPesanan
- * @see app/Http/Controllers/Partner/OrderController.php:27
+ * @see app/Http/Controllers/Partner/OrderController.php:28
  * @route '/partner/buat-pesanan'
  */
     const buatPesananForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -374,7 +374,7 @@ buatPesanan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Partner\OrderController::buatPesanan
- * @see app/Http/Controllers/Partner/OrderController.php:27
+ * @see app/Http/Controllers/Partner/OrderController.php:28
  * @route '/partner/buat-pesanan'
  */
         buatPesananForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -383,7 +383,7 @@ buatPesanan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Partner\OrderController::buatPesanan
- * @see app/Http/Controllers/Partner/OrderController.php:27
+ * @see app/Http/Controllers/Partner/OrderController.php:28
  * @route '/partner/buat-pesanan'
  */
         buatPesananForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -633,7 +633,7 @@ laporan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     laporan.form = laporanForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:23
+ * @see app/Http/Controllers/Partner/ChatController.php:24
  * @route '/partner/chat'
  */
 export const chat = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -648,7 +648,7 @@ chat.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:23
+ * @see app/Http/Controllers/Partner/ChatController.php:24
  * @route '/partner/chat'
  */
 chat.url = (options?: RouteQueryOptions) => {
@@ -657,7 +657,7 @@ chat.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:23
+ * @see app/Http/Controllers/Partner/ChatController.php:24
  * @route '/partner/chat'
  */
 chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -666,7 +666,7 @@ chat.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:23
+ * @see app/Http/Controllers/Partner/ChatController.php:24
  * @route '/partner/chat'
  */
 chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -676,7 +676,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:23
+ * @see app/Http/Controllers/Partner/ChatController.php:24
  * @route '/partner/chat'
  */
     const chatForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -686,7 +686,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:23
+ * @see app/Http/Controllers/Partner/ChatController.php:24
  * @route '/partner/chat'
  */
         chatForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -695,7 +695,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Partner\ChatController::chat
- * @see app/Http/Controllers/Partner/ChatController.php:23
+ * @see app/Http/Controllers/Partner/ChatController.php:24
  * @route '/partner/chat'
  */
         chatForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

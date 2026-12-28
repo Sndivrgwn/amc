@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::index
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::index
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::index
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::index
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Warehouse\BookController::index
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Warehouse\BookController::index
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Warehouse\BookController::index
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::store
- * @see app/Http/Controllers/Warehouse/BookController.php:86
+ * @see app/Http/Controllers/Warehouse/BookController.php:87
  * @route '/warehouse/daftar-buku'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::store
- * @see app/Http/Controllers/Warehouse/BookController.php:86
+ * @see app/Http/Controllers/Warehouse/BookController.php:87
  * @route '/warehouse/daftar-buku'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::store
- * @see app/Http/Controllers/Warehouse/BookController.php:86
+ * @see app/Http/Controllers/Warehouse/BookController.php:87
  * @route '/warehouse/daftar-buku'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Warehouse\BookController::store
- * @see app/Http/Controllers/Warehouse/BookController.php:86
+ * @see app/Http/Controllers/Warehouse/BookController.php:87
  * @route '/warehouse/daftar-buku'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Warehouse\BookController::store
- * @see app/Http/Controllers/Warehouse/BookController.php:86
+ * @see app/Http/Controllers/Warehouse/BookController.php:87
  * @route '/warehouse/daftar-buku'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::update
- * @see app/Http/Controllers/Warehouse/BookController.php:155
+ * @see app/Http/Controllers/Warehouse/BookController.php:156
  * @route '/warehouse/daftar-buku/{book}'
  */
 export const update = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -149,7 +149,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::update
- * @see app/Http/Controllers/Warehouse/BookController.php:155
+ * @see app/Http/Controllers/Warehouse/BookController.php:156
  * @route '/warehouse/daftar-buku/{book}'
  */
 update.url = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ update.url = (args: { book: string | { id: string } } | [book: string | { id: st
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::update
- * @see app/Http/Controllers/Warehouse/BookController.php:155
+ * @see app/Http/Controllers/Warehouse/BookController.php:156
  * @route '/warehouse/daftar-buku/{book}'
  */
 update.put = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -192,7 +192,7 @@ update.put = (args: { book: string | { id: string } } | [book: string | { id: st
 
     /**
 * @see \App\Http\Controllers\Warehouse\BookController::update
- * @see app/Http/Controllers/Warehouse/BookController.php:155
+ * @see app/Http/Controllers/Warehouse/BookController.php:156
  * @route '/warehouse/daftar-buku/{book}'
  */
     const updateForm = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ update.put = (args: { book: string | { id: string } } | [book: string | { id: st
 
             /**
 * @see \App\Http\Controllers\Warehouse\BookController::update
- * @see app/Http/Controllers/Warehouse/BookController.php:155
+ * @see app/Http/Controllers/Warehouse/BookController.php:156
  * @route '/warehouse/daftar-buku/{book}'
  */
         updateForm.put = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +223,7 @@ update.put = (args: { book: string | { id: string } } | [book: string | { id: st
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::storeImage
- * @see app/Http/Controllers/Warehouse/BookController.php:215
+ * @see app/Http/Controllers/Warehouse/BookController.php:216
  * @route '/warehouse/daftar-buku/{book}/images'
  */
 export const storeImage = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -238,7 +238,7 @@ storeImage.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::storeImage
- * @see app/Http/Controllers/Warehouse/BookController.php:215
+ * @see app/Http/Controllers/Warehouse/BookController.php:216
  * @route '/warehouse/daftar-buku/{book}/images'
  */
 storeImage.url = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ storeImage.url = (args: { book: string | { id: string } } | [book: string | { id
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::storeImage
- * @see app/Http/Controllers/Warehouse/BookController.php:215
+ * @see app/Http/Controllers/Warehouse/BookController.php:216
  * @route '/warehouse/daftar-buku/{book}/images'
  */
 storeImage.post = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -281,7 +281,7 @@ storeImage.post = (args: { book: string | { id: string } } | [book: string | { i
 
     /**
 * @see \App\Http\Controllers\Warehouse\BookController::storeImage
- * @see app/Http/Controllers/Warehouse/BookController.php:215
+ * @see app/Http/Controllers/Warehouse/BookController.php:216
  * @route '/warehouse/daftar-buku/{book}/images'
  */
     const storeImageForm = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -291,7 +291,7 @@ storeImage.post = (args: { book: string | { id: string } } | [book: string | { i
 
             /**
 * @see \App\Http\Controllers\Warehouse\BookController::storeImage
- * @see app/Http/Controllers/Warehouse/BookController.php:215
+ * @see app/Http/Controllers/Warehouse/BookController.php:216
  * @route '/warehouse/daftar-buku/{book}/images'
  */
         storeImageForm.post = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -302,7 +302,7 @@ storeImage.post = (args: { book: string | { id: string } } | [book: string | { i
     storeImage.form = storeImageForm
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::destroyImage
- * @see app/Http/Controllers/Warehouse/BookController.php:240
+ * @see app/Http/Controllers/Warehouse/BookController.php:241
  * @route '/warehouse/daftar-buku/{book}/images/{image}'
  */
 export const destroyImage = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -317,7 +317,7 @@ destroyImage.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::destroyImage
- * @see app/Http/Controllers/Warehouse/BookController.php:240
+ * @see app/Http/Controllers/Warehouse/BookController.php:241
  * @route '/warehouse/daftar-buku/{book}/images/{image}'
  */
 destroyImage.url = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -347,7 +347,7 @@ destroyImage.url = (args: { book: string | { id: string }, image: number | { id:
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::destroyImage
- * @see app/Http/Controllers/Warehouse/BookController.php:240
+ * @see app/Http/Controllers/Warehouse/BookController.php:241
  * @route '/warehouse/daftar-buku/{book}/images/{image}'
  */
 destroyImage.delete = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -357,7 +357,7 @@ destroyImage.delete = (args: { book: string | { id: string }, image: number | { 
 
     /**
 * @see \App\Http\Controllers\Warehouse\BookController::destroyImage
- * @see app/Http/Controllers/Warehouse/BookController.php:240
+ * @see app/Http/Controllers/Warehouse/BookController.php:241
  * @route '/warehouse/daftar-buku/{book}/images/{image}'
  */
     const destroyImageForm = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -372,7 +372,7 @@ destroyImage.delete = (args: { book: string | { id: string }, image: number | { 
 
             /**
 * @see \App\Http\Controllers\Warehouse\BookController::destroyImage
- * @see app/Http/Controllers/Warehouse/BookController.php:240
+ * @see app/Http/Controllers/Warehouse/BookController.php:241
  * @route '/warehouse/daftar-buku/{book}/images/{image}'
  */
         destroyImageForm.delete = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

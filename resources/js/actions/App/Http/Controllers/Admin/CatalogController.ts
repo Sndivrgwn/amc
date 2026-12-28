@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::books
- * @see app/Http/Controllers/Admin/CatalogController.php:23
+ * @see app/Http/Controllers/Admin/CatalogController.php:24
  * @route '/admin/books'
  */
 export const books = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ books.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::books
- * @see app/Http/Controllers/Admin/CatalogController.php:23
+ * @see app/Http/Controllers/Admin/CatalogController.php:24
  * @route '/admin/books'
  */
 books.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ books.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::books
- * @see app/Http/Controllers/Admin/CatalogController.php:23
+ * @see app/Http/Controllers/Admin/CatalogController.php:24
  * @route '/admin/books'
  */
 books.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ books.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::books
- * @see app/Http/Controllers/Admin/CatalogController.php:23
+ * @see app/Http/Controllers/Admin/CatalogController.php:24
  * @route '/admin/books'
  */
 books.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ books.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::books
- * @see app/Http/Controllers/Admin/CatalogController.php:23
+ * @see app/Http/Controllers/Admin/CatalogController.php:24
  * @route '/admin/books'
  */
     const booksForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ books.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::books
- * @see app/Http/Controllers/Admin/CatalogController.php:23
+ * @see app/Http/Controllers/Admin/CatalogController.php:24
  * @route '/admin/books'
  */
         booksForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ books.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::books
- * @see app/Http/Controllers/Admin/CatalogController.php:23
+ * @see app/Http/Controllers/Admin/CatalogController.php:24
  * @route '/admin/books'
  */
         booksForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ books.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     books.form = booksForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBook
- * @see app/Http/Controllers/Admin/CatalogController.php:89
+ * @see app/Http/Controllers/Admin/CatalogController.php:90
  * @route '/admin/books'
  */
 export const storeBook = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ storeBook.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBook
- * @see app/Http/Controllers/Admin/CatalogController.php:89
+ * @see app/Http/Controllers/Admin/CatalogController.php:90
  * @route '/admin/books'
  */
 storeBook.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ storeBook.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBook
- * @see app/Http/Controllers/Admin/CatalogController.php:89
+ * @see app/Http/Controllers/Admin/CatalogController.php:90
  * @route '/admin/books'
  */
 storeBook.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ storeBook.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBook
- * @see app/Http/Controllers/Admin/CatalogController.php:89
+ * @see app/Http/Controllers/Admin/CatalogController.php:90
  * @route '/admin/books'
  */
     const storeBookForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ storeBook.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBook
- * @see app/Http/Controllers/Admin/CatalogController.php:89
+ * @see app/Http/Controllers/Admin/CatalogController.php:90
  * @route '/admin/books'
  */
         storeBookForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ storeBook.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     storeBook.form = storeBookForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateBook
- * @see app/Http/Controllers/Admin/CatalogController.php:152
+ * @see app/Http/Controllers/Admin/CatalogController.php:153
  * @route '/admin/books/{book}'
  */
 export const updateBook = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -149,7 +149,7 @@ updateBook.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateBook
- * @see app/Http/Controllers/Admin/CatalogController.php:152
+ * @see app/Http/Controllers/Admin/CatalogController.php:153
  * @route '/admin/books/{book}'
  */
 updateBook.url = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ updateBook.url = (args: { book: string | { id: string } } | [book: string | { id
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateBook
- * @see app/Http/Controllers/Admin/CatalogController.php:152
+ * @see app/Http/Controllers/Admin/CatalogController.php:153
  * @route '/admin/books/{book}'
  */
 updateBook.put = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -192,7 +192,7 @@ updateBook.put = (args: { book: string | { id: string } } | [book: string | { id
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateBook
- * @see app/Http/Controllers/Admin/CatalogController.php:152
+ * @see app/Http/Controllers/Admin/CatalogController.php:153
  * @route '/admin/books/{book}'
  */
     const updateBookForm = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ updateBook.put = (args: { book: string | { id: string } } | [book: string | { id
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateBook
- * @see app/Http/Controllers/Admin/CatalogController.php:152
+ * @see app/Http/Controllers/Admin/CatalogController.php:153
  * @route '/admin/books/{book}'
  */
         updateBookForm.put = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +223,7 @@ updateBook.put = (args: { book: string | { id: string } } | [book: string | { id
     updateBook.form = updateBookForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBook
- * @see app/Http/Controllers/Admin/CatalogController.php:202
+ * @see app/Http/Controllers/Admin/CatalogController.php:203
  * @route '/admin/books/{book}'
  */
 export const destroyBook = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +238,7 @@ destroyBook.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBook
- * @see app/Http/Controllers/Admin/CatalogController.php:202
+ * @see app/Http/Controllers/Admin/CatalogController.php:203
  * @route '/admin/books/{book}'
  */
 destroyBook.url = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ destroyBook.url = (args: { book: string | { id: string } } | [book: string | { i
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBook
- * @see app/Http/Controllers/Admin/CatalogController.php:202
+ * @see app/Http/Controllers/Admin/CatalogController.php:203
  * @route '/admin/books/{book}'
  */
 destroyBook.delete = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +281,7 @@ destroyBook.delete = (args: { book: string | { id: string } } | [book: string | 
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBook
- * @see app/Http/Controllers/Admin/CatalogController.php:202
+ * @see app/Http/Controllers/Admin/CatalogController.php:203
  * @route '/admin/books/{book}'
  */
     const destroyBookForm = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +296,7 @@ destroyBook.delete = (args: { book: string | { id: string } } | [book: string | 
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBook
- * @see app/Http/Controllers/Admin/CatalogController.php:202
+ * @see app/Http/Controllers/Admin/CatalogController.php:203
  * @route '/admin/books/{book}'
  */
         destroyBookForm.delete = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -312,7 +312,7 @@ destroyBook.delete = (args: { book: string | { id: string } } | [book: string | 
     destroyBook.form = destroyBookForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:214
+ * @see app/Http/Controllers/Admin/CatalogController.php:220
  * @route '/admin/books/{book}/images'
  */
 export const storeBookImage = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -327,7 +327,7 @@ storeBookImage.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:214
+ * @see app/Http/Controllers/Admin/CatalogController.php:220
  * @route '/admin/books/{book}/images'
  */
 storeBookImage.url = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -360,7 +360,7 @@ storeBookImage.url = (args: { book: string | { id: string } } | [book: string | 
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:214
+ * @see app/Http/Controllers/Admin/CatalogController.php:220
  * @route '/admin/books/{book}/images'
  */
 storeBookImage.post = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -370,7 +370,7 @@ storeBookImage.post = (args: { book: string | { id: string } } | [book: string |
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:214
+ * @see app/Http/Controllers/Admin/CatalogController.php:220
  * @route '/admin/books/{book}/images'
  */
     const storeBookImageForm = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -380,7 +380,7 @@ storeBookImage.post = (args: { book: string | { id: string } } | [book: string |
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:214
+ * @see app/Http/Controllers/Admin/CatalogController.php:220
  * @route '/admin/books/{book}/images'
  */
         storeBookImageForm.post = (args: { book: string | { id: string } } | [book: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -391,7 +391,7 @@ storeBookImage.post = (args: { book: string | { id: string } } | [book: string |
     storeBookImage.form = storeBookImageForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:241
+ * @see app/Http/Controllers/Admin/CatalogController.php:247
  * @route '/admin/books/{book}/images/{image}'
  */
 export const destroyBookImage = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -406,7 +406,7 @@ destroyBookImage.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:241
+ * @see app/Http/Controllers/Admin/CatalogController.php:247
  * @route '/admin/books/{book}/images/{image}'
  */
 destroyBookImage.url = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -436,7 +436,7 @@ destroyBookImage.url = (args: { book: string | { id: string }, image: number | {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:241
+ * @see app/Http/Controllers/Admin/CatalogController.php:247
  * @route '/admin/books/{book}/images/{image}'
  */
 destroyBookImage.delete = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -446,7 +446,7 @@ destroyBookImage.delete = (args: { book: string | { id: string }, image: number 
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:241
+ * @see app/Http/Controllers/Admin/CatalogController.php:247
  * @route '/admin/books/{book}/images/{image}'
  */
     const destroyBookImageForm = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -461,7 +461,7 @@ destroyBookImage.delete = (args: { book: string | { id: string }, image: number 
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyBookImage
- * @see app/Http/Controllers/Admin/CatalogController.php:241
+ * @see app/Http/Controllers/Admin/CatalogController.php:247
  * @route '/admin/books/{book}/images/{image}'
  */
         destroyBookImageForm.delete = (args: { book: string | { id: string }, image: number | { id: number } } | [book: string | { id: string }, image: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -477,7 +477,7 @@ destroyBookImage.delete = (args: { book: string | { id: string }, image: number 
     destroyBookImage.form = destroyBookImageForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::categories
- * @see app/Http/Controllers/Admin/CatalogController.php:250
+ * @see app/Http/Controllers/Admin/CatalogController.php:258
  * @route '/admin/categories'
  */
 export const categories = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -492,7 +492,7 @@ categories.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::categories
- * @see app/Http/Controllers/Admin/CatalogController.php:250
+ * @see app/Http/Controllers/Admin/CatalogController.php:258
  * @route '/admin/categories'
  */
 categories.url = (options?: RouteQueryOptions) => {
@@ -501,7 +501,7 @@ categories.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::categories
- * @see app/Http/Controllers/Admin/CatalogController.php:250
+ * @see app/Http/Controllers/Admin/CatalogController.php:258
  * @route '/admin/categories'
  */
 categories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -510,7 +510,7 @@ categories.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::categories
- * @see app/Http/Controllers/Admin/CatalogController.php:250
+ * @see app/Http/Controllers/Admin/CatalogController.php:258
  * @route '/admin/categories'
  */
 categories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -520,7 +520,7 @@ categories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::categories
- * @see app/Http/Controllers/Admin/CatalogController.php:250
+ * @see app/Http/Controllers/Admin/CatalogController.php:258
  * @route '/admin/categories'
  */
     const categoriesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -530,7 +530,7 @@ categories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::categories
- * @see app/Http/Controllers/Admin/CatalogController.php:250
+ * @see app/Http/Controllers/Admin/CatalogController.php:258
  * @route '/admin/categories'
  */
         categoriesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -539,7 +539,7 @@ categories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::categories
- * @see app/Http/Controllers/Admin/CatalogController.php:250
+ * @see app/Http/Controllers/Admin/CatalogController.php:258
  * @route '/admin/categories'
  */
         categoriesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -555,7 +555,7 @@ categories.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     categories.form = categoriesForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:280
+ * @see app/Http/Controllers/Admin/CatalogController.php:288
  * @route '/admin/categories'
  */
 export const storeCategory = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -570,7 +570,7 @@ storeCategory.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:280
+ * @see app/Http/Controllers/Admin/CatalogController.php:288
  * @route '/admin/categories'
  */
 storeCategory.url = (options?: RouteQueryOptions) => {
@@ -579,7 +579,7 @@ storeCategory.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:280
+ * @see app/Http/Controllers/Admin/CatalogController.php:288
  * @route '/admin/categories'
  */
 storeCategory.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -589,7 +589,7 @@ storeCategory.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:280
+ * @see app/Http/Controllers/Admin/CatalogController.php:288
  * @route '/admin/categories'
  */
     const storeCategoryForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -599,7 +599,7 @@ storeCategory.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:280
+ * @see app/Http/Controllers/Admin/CatalogController.php:288
  * @route '/admin/categories'
  */
         storeCategoryForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -610,7 +610,7 @@ storeCategory.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     storeCategory.form = storeCategoryForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:304
+ * @see app/Http/Controllers/Admin/CatalogController.php:312
  * @route '/admin/categories/{category}'
  */
 export const updateCategory = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -625,7 +625,7 @@ updateCategory.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:304
+ * @see app/Http/Controllers/Admin/CatalogController.php:312
  * @route '/admin/categories/{category}'
  */
 updateCategory.url = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -658,7 +658,7 @@ updateCategory.url = (args: { category: number | { id: number } } | [category: n
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:304
+ * @see app/Http/Controllers/Admin/CatalogController.php:312
  * @route '/admin/categories/{category}'
  */
 updateCategory.put = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -668,7 +668,7 @@ updateCategory.put = (args: { category: number | { id: number } } | [category: n
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:304
+ * @see app/Http/Controllers/Admin/CatalogController.php:312
  * @route '/admin/categories/{category}'
  */
     const updateCategoryForm = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -683,7 +683,7 @@ updateCategory.put = (args: { category: number | { id: number } } | [category: n
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:304
+ * @see app/Http/Controllers/Admin/CatalogController.php:312
  * @route '/admin/categories/{category}'
  */
         updateCategoryForm.put = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -699,7 +699,7 @@ updateCategory.put = (args: { category: number | { id: number } } | [category: n
     updateCategory.form = updateCategoryForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:328
+ * @see app/Http/Controllers/Admin/CatalogController.php:336
  * @route '/admin/categories/{category}'
  */
 export const destroyCategory = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -714,7 +714,7 @@ destroyCategory.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:328
+ * @see app/Http/Controllers/Admin/CatalogController.php:336
  * @route '/admin/categories/{category}'
  */
 destroyCategory.url = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -747,7 +747,7 @@ destroyCategory.url = (args: { category: number | { id: number } } | [category: 
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:328
+ * @see app/Http/Controllers/Admin/CatalogController.php:336
  * @route '/admin/categories/{category}'
  */
 destroyCategory.delete = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -757,7 +757,7 @@ destroyCategory.delete = (args: { category: number | { id: number } } | [categor
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:328
+ * @see app/Http/Controllers/Admin/CatalogController.php:336
  * @route '/admin/categories/{category}'
  */
     const destroyCategoryForm = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -772,7 +772,7 @@ destroyCategory.delete = (args: { category: number | { id: number } } | [categor
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyCategory
- * @see app/Http/Controllers/Admin/CatalogController.php:328
+ * @see app/Http/Controllers/Admin/CatalogController.php:336
  * @route '/admin/categories/{category}'
  */
         destroyCategoryForm.delete = (args: { category: number | { id: number } } | [category: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -788,7 +788,7 @@ destroyCategory.delete = (args: { category: number | { id: number } } | [categor
     destroyCategory.form = destroyCategoryForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::authors
- * @see app/Http/Controllers/Admin/CatalogController.php:340
+ * @see app/Http/Controllers/Admin/CatalogController.php:348
  * @route '/admin/authors'
  */
 export const authors = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -803,7 +803,7 @@ authors.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::authors
- * @see app/Http/Controllers/Admin/CatalogController.php:340
+ * @see app/Http/Controllers/Admin/CatalogController.php:348
  * @route '/admin/authors'
  */
 authors.url = (options?: RouteQueryOptions) => {
@@ -812,7 +812,7 @@ authors.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::authors
- * @see app/Http/Controllers/Admin/CatalogController.php:340
+ * @see app/Http/Controllers/Admin/CatalogController.php:348
  * @route '/admin/authors'
  */
 authors.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -821,7 +821,7 @@ authors.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::authors
- * @see app/Http/Controllers/Admin/CatalogController.php:340
+ * @see app/Http/Controllers/Admin/CatalogController.php:348
  * @route '/admin/authors'
  */
 authors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -831,7 +831,7 @@ authors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::authors
- * @see app/Http/Controllers/Admin/CatalogController.php:340
+ * @see app/Http/Controllers/Admin/CatalogController.php:348
  * @route '/admin/authors'
  */
     const authorsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -841,7 +841,7 @@ authors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::authors
- * @see app/Http/Controllers/Admin/CatalogController.php:340
+ * @see app/Http/Controllers/Admin/CatalogController.php:348
  * @route '/admin/authors'
  */
         authorsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -850,7 +850,7 @@ authors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::authors
- * @see app/Http/Controllers/Admin/CatalogController.php:340
+ * @see app/Http/Controllers/Admin/CatalogController.php:348
  * @route '/admin/authors'
  */
         authorsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -866,7 +866,7 @@ authors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     authors.form = authorsForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:360
+ * @see app/Http/Controllers/Admin/CatalogController.php:368
  * @route '/admin/authors'
  */
 export const storeAuthor = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -881,7 +881,7 @@ storeAuthor.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:360
+ * @see app/Http/Controllers/Admin/CatalogController.php:368
  * @route '/admin/authors'
  */
 storeAuthor.url = (options?: RouteQueryOptions) => {
@@ -890,7 +890,7 @@ storeAuthor.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:360
+ * @see app/Http/Controllers/Admin/CatalogController.php:368
  * @route '/admin/authors'
  */
 storeAuthor.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -900,7 +900,7 @@ storeAuthor.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:360
+ * @see app/Http/Controllers/Admin/CatalogController.php:368
  * @route '/admin/authors'
  */
     const storeAuthorForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -910,7 +910,7 @@ storeAuthor.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::storeAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:360
+ * @see app/Http/Controllers/Admin/CatalogController.php:368
  * @route '/admin/authors'
  */
         storeAuthorForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -921,7 +921,7 @@ storeAuthor.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     storeAuthor.form = storeAuthorForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:369
+ * @see app/Http/Controllers/Admin/CatalogController.php:377
  * @route '/admin/authors/{author}'
  */
 export const updateAuthor = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -936,7 +936,7 @@ updateAuthor.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:369
+ * @see app/Http/Controllers/Admin/CatalogController.php:377
  * @route '/admin/authors/{author}'
  */
 updateAuthor.url = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -969,7 +969,7 @@ updateAuthor.url = (args: { author: number | { id: number } } | [author: number 
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:369
+ * @see app/Http/Controllers/Admin/CatalogController.php:377
  * @route '/admin/authors/{author}'
  */
 updateAuthor.put = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -979,7 +979,7 @@ updateAuthor.put = (args: { author: number | { id: number } } | [author: number 
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:369
+ * @see app/Http/Controllers/Admin/CatalogController.php:377
  * @route '/admin/authors/{author}'
  */
     const updateAuthorForm = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -994,7 +994,7 @@ updateAuthor.put = (args: { author: number | { id: number } } | [author: number 
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::updateAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:369
+ * @see app/Http/Controllers/Admin/CatalogController.php:377
  * @route '/admin/authors/{author}'
  */
         updateAuthorForm.put = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1010,7 +1010,7 @@ updateAuthor.put = (args: { author: number | { id: number } } | [author: number 
     updateAuthor.form = updateAuthorForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:378
+ * @see app/Http/Controllers/Admin/CatalogController.php:386
  * @route '/admin/authors/{author}'
  */
 export const destroyAuthor = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1025,7 +1025,7 @@ destroyAuthor.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:378
+ * @see app/Http/Controllers/Admin/CatalogController.php:386
  * @route '/admin/authors/{author}'
  */
 destroyAuthor.url = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -1058,7 +1058,7 @@ destroyAuthor.url = (args: { author: number | { id: number } } | [author: number
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:378
+ * @see app/Http/Controllers/Admin/CatalogController.php:386
  * @route '/admin/authors/{author}'
  */
 destroyAuthor.delete = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1068,7 +1068,7 @@ destroyAuthor.delete = (args: { author: number | { id: number } } | [author: num
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:378
+ * @see app/Http/Controllers/Admin/CatalogController.php:386
  * @route '/admin/authors/{author}'
  */
     const destroyAuthorForm = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1083,7 +1083,7 @@ destroyAuthor.delete = (args: { author: number | { id: number } } | [author: num
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyAuthor
- * @see app/Http/Controllers/Admin/CatalogController.php:378
+ * @see app/Http/Controllers/Admin/CatalogController.php:386
  * @route '/admin/authors/{author}'
  */
         destroyAuthorForm.delete = (args: { author: number | { id: number } } | [author: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1099,7 +1099,7 @@ destroyAuthor.delete = (args: { author: number | { id: number } } | [author: num
     destroyAuthor.form = destroyAuthorForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::publishers
- * @see app/Http/Controllers/Admin/CatalogController.php:388
+ * @see app/Http/Controllers/Admin/CatalogController.php:396
  * @route '/admin/publishers'
  */
 export const publishers = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1114,7 +1114,7 @@ publishers.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::publishers
- * @see app/Http/Controllers/Admin/CatalogController.php:388
+ * @see app/Http/Controllers/Admin/CatalogController.php:396
  * @route '/admin/publishers'
  */
 publishers.url = (options?: RouteQueryOptions) => {
@@ -1123,7 +1123,7 @@ publishers.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::publishers
- * @see app/Http/Controllers/Admin/CatalogController.php:388
+ * @see app/Http/Controllers/Admin/CatalogController.php:396
  * @route '/admin/publishers'
  */
 publishers.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1132,7 +1132,7 @@ publishers.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::publishers
- * @see app/Http/Controllers/Admin/CatalogController.php:388
+ * @see app/Http/Controllers/Admin/CatalogController.php:396
  * @route '/admin/publishers'
  */
 publishers.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1142,7 +1142,7 @@ publishers.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::publishers
- * @see app/Http/Controllers/Admin/CatalogController.php:388
+ * @see app/Http/Controllers/Admin/CatalogController.php:396
  * @route '/admin/publishers'
  */
     const publishersForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1152,7 +1152,7 @@ publishers.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::publishers
- * @see app/Http/Controllers/Admin/CatalogController.php:388
+ * @see app/Http/Controllers/Admin/CatalogController.php:396
  * @route '/admin/publishers'
  */
         publishersForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1161,7 +1161,7 @@ publishers.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::publishers
- * @see app/Http/Controllers/Admin/CatalogController.php:388
+ * @see app/Http/Controllers/Admin/CatalogController.php:396
  * @route '/admin/publishers'
  */
         publishersForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -1177,7 +1177,7 @@ publishers.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     publishers.form = publishersForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:408
+ * @see app/Http/Controllers/Admin/CatalogController.php:416
  * @route '/admin/publishers'
  */
 export const storePublisher = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1192,7 +1192,7 @@ storePublisher.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:408
+ * @see app/Http/Controllers/Admin/CatalogController.php:416
  * @route '/admin/publishers'
  */
 storePublisher.url = (options?: RouteQueryOptions) => {
@@ -1201,7 +1201,7 @@ storePublisher.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::storePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:408
+ * @see app/Http/Controllers/Admin/CatalogController.php:416
  * @route '/admin/publishers'
  */
 storePublisher.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -1211,7 +1211,7 @@ storePublisher.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::storePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:408
+ * @see app/Http/Controllers/Admin/CatalogController.php:416
  * @route '/admin/publishers'
  */
     const storePublisherForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1221,7 +1221,7 @@ storePublisher.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::storePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:408
+ * @see app/Http/Controllers/Admin/CatalogController.php:416
  * @route '/admin/publishers'
  */
         storePublisherForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1232,7 +1232,7 @@ storePublisher.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
     storePublisher.form = storePublisherForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updatePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:417
+ * @see app/Http/Controllers/Admin/CatalogController.php:425
  * @route '/admin/publishers/{publisher}'
  */
 export const updatePublisher = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -1247,7 +1247,7 @@ updatePublisher.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updatePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:417
+ * @see app/Http/Controllers/Admin/CatalogController.php:425
  * @route '/admin/publishers/{publisher}'
  */
 updatePublisher.url = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -1280,7 +1280,7 @@ updatePublisher.url = (args: { publisher: number | { id: number } } | [publisher
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::updatePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:417
+ * @see app/Http/Controllers/Admin/CatalogController.php:425
  * @route '/admin/publishers/{publisher}'
  */
 updatePublisher.put = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -1290,7 +1290,7 @@ updatePublisher.put = (args: { publisher: number | { id: number } } | [publisher
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::updatePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:417
+ * @see app/Http/Controllers/Admin/CatalogController.php:425
  * @route '/admin/publishers/{publisher}'
  */
     const updatePublisherForm = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1305,7 +1305,7 @@ updatePublisher.put = (args: { publisher: number | { id: number } } | [publisher
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::updatePublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:417
+ * @see app/Http/Controllers/Admin/CatalogController.php:425
  * @route '/admin/publishers/{publisher}'
  */
         updatePublisherForm.put = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1321,7 +1321,7 @@ updatePublisher.put = (args: { publisher: number | { id: number } } | [publisher
     updatePublisher.form = updatePublisherForm
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyPublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:426
+ * @see app/Http/Controllers/Admin/CatalogController.php:434
  * @route '/admin/publishers/{publisher}'
  */
 export const destroyPublisher = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1336,7 +1336,7 @@ destroyPublisher.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyPublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:426
+ * @see app/Http/Controllers/Admin/CatalogController.php:434
  * @route '/admin/publishers/{publisher}'
  */
 destroyPublisher.url = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -1369,7 +1369,7 @@ destroyPublisher.url = (args: { publisher: number | { id: number } } | [publishe
 
 /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyPublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:426
+ * @see app/Http/Controllers/Admin/CatalogController.php:434
  * @route '/admin/publishers/{publisher}'
  */
 destroyPublisher.delete = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -1379,7 +1379,7 @@ destroyPublisher.delete = (args: { publisher: number | { id: number } } | [publi
 
     /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyPublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:426
+ * @see app/Http/Controllers/Admin/CatalogController.php:434
  * @route '/admin/publishers/{publisher}'
  */
     const destroyPublisherForm = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -1394,7 +1394,7 @@ destroyPublisher.delete = (args: { publisher: number | { id: number } } | [publi
 
             /**
 * @see \App\Http\Controllers\Admin\CatalogController::destroyPublisher
- * @see app/Http/Controllers/Admin/CatalogController.php:426
+ * @see app/Http/Controllers/Admin/CatalogController.php:434
  * @route '/admin/publishers/{publisher}'
  */
         destroyPublisherForm.delete = (args: { publisher: number | { id: number } } | [publisher: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -17,6 +17,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ChatCardRenderer } from '@/components/chat/chat-card-renderer';
+import type { OrderFormSubmittedPayload } from '@/components/chat/chat-order-form-card';
 import { ChatRevealWrapper } from '@/components/chat/chat-reveal-wrapper';
 import type {
     ChatAttachment,
@@ -338,6 +339,67 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                     ? { ...s, handoffDismissed: true }
                     : s,
             ),
+        );
+    };
+
+    const handleOrderFormSubmitted = (payload: OrderFormSubmittedPayload) => {
+        if (!activeSession) return;
+        const targetId = activeSession.id;
+
+        setSessions((prev) =>
+            prev.map((s) => {
+                if (s.id !== targetId) return s;
+
+                const updatedMessages = s.messages.map((m) => {
+                    if (!m.cards || m.cards.length === 0) return m;
+                    return {
+                        ...m,
+                        cards: m.cards.map((c) =>
+                            c.type === 'order_form' &&
+                            c.form_id === payload.formId
+                                ? { ...c, submitted: true }
+                                : c,
+                        ),
+                    };
+                });
+
+                const appended = [...updatedMessages];
+                if (!appended.some((m) => m.id === payload.message.id)) {
+                    appended.push(payload.message);
+                }
+                if (
+                    payload.ai_message &&
+                    !appended.some((m) => m.id === payload.ai_message.id)
+                ) {
+                    appended.push(payload.ai_message);
+                }
+
+                return {
+                    ...s,
+                    mode:
+                        (payload.session_meta.mode as 'ai' | 'admin') ??
+                        s.mode,
+                    status:
+                        (payload.session_meta.status as
+                            | 'active'
+                            | 'pending'
+                            | 'closed') ?? s.status,
+                    title:
+                        (payload.session_meta.title as string) ?? s.title,
+                    handoffNotice:
+                        (payload.session_meta.handoffNotice as string | null) ??
+                        s.handoffNotice,
+                    aiSummary:
+                        (payload.session_meta.aiSummary as string | null) ??
+                        s.aiSummary,
+                    lastTime:
+                        (payload.session_meta.lastTime as string) ?? s.lastTime,
+                    lastPreview:
+                        (payload.session_meta.lastPreview as string) ??
+                        s.lastPreview,
+                    messages: appended,
+                };
+            }),
         );
     };
 
@@ -862,6 +924,12 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                                 <p className="break-words text-[13.5px] leading-relaxed whitespace-pre-wrap">
                                                     {msg.text}
                                                 </p>
+                                                {msg.cards &&
+                                                    msg.cards.length > 0 && (
+                                                        <ChatCardRenderer
+                                                            cards={msg.cards}
+                                                        />
+                                                    )}
                                                 {msg.attachment && (
                                                     <a
                                                         href={
@@ -909,12 +977,24 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                 }
 
                                 const isAiMsg = msg.sender === 'ai';
+                                const hasOrderForm = Boolean(
+                                    msg.cards?.some(
+                                        (c) => c.type === 'order_form',
+                                    ),
+                                );
                                 return (
                                     <div
                                         key={msg.id}
                                         className="flex justify-start"
                                     >
-                                        <div className="max-w-[85%] rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xs sm:max-w-[72%]">
+                                        <div
+                                            className={cn(
+                                                'rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xs',
+                                                hasOrderForm
+                                                    ? 'w-full max-w-[95%] sm:max-w-[82%]'
+                                                    : 'max-w-[85%] sm:max-w-[72%]',
+                                            )}
+                                        >
                                             <div
                                                 className={cn(
                                                     'mb-1 flex items-center gap-1.5 text-xs font-bold',
@@ -941,6 +1021,14 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                             <ChatCardRenderer
                                                 cards={msg.cards}
                                                 canAddToCart
+                                                sessionId={activeSession?.id}
+                                                isSessionClosed={
+                                                    activeSession?.status ===
+                                                    'closed'
+                                                }
+                                                onOrderSubmitted={
+                                                    handleOrderFormSubmitted
+                                                }
                                             />
 
                                             {msg.attachment && (

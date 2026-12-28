@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\QrisController::show
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\QrisController::show
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\QrisController::show
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\QrisController::show
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\QrisController::show
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
     const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\QrisController::show
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
         showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\QrisController::show
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
         showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Admin\QrisController::update
- * @see app/Http/Controllers/Admin/QrisController.php:29
+ * @see app/Http/Controllers/Admin/QrisController.php:30
  * @route '/admin/qris'
  */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\QrisController::update
- * @see app/Http/Controllers/Admin/QrisController.php:29
+ * @see app/Http/Controllers/Admin/QrisController.php:30
  * @route '/admin/qris'
  */
 update.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\QrisController::update
- * @see app/Http/Controllers/Admin/QrisController.php:29
+ * @see app/Http/Controllers/Admin/QrisController.php:30
  * @route '/admin/qris'
  */
 update.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ update.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\QrisController::update
- * @see app/Http/Controllers/Admin/QrisController.php:29
+ * @see app/Http/Controllers/Admin/QrisController.php:30
  * @route '/admin/qris'
  */
     const updateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ update.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\QrisController::update
- * @see app/Http/Controllers/Admin/QrisController.php:29
+ * @see app/Http/Controllers/Admin/QrisController.php:30
  * @route '/admin/qris'
  */
         updateForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

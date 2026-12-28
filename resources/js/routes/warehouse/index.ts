@@ -241,7 +241,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     chat.form = chatForm
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::daftarBuku
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
 export const daftarBuku = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -256,7 +256,7 @@ daftarBuku.definition = {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::daftarBuku
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
 daftarBuku.url = (options?: RouteQueryOptions) => {
@@ -265,7 +265,7 @@ daftarBuku.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::daftarBuku
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
 daftarBuku.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -274,7 +274,7 @@ daftarBuku.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Warehouse\BookController::daftarBuku
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
 daftarBuku.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -284,7 +284,7 @@ daftarBuku.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Warehouse\BookController::daftarBuku
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
     const daftarBukuForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -294,7 +294,7 @@ daftarBuku.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Warehouse\BookController::daftarBuku
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
         daftarBukuForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -303,7 +303,7 @@ daftarBuku.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Warehouse\BookController::daftarBuku
- * @see app/Http/Controllers/Warehouse/BookController.php:21
+ * @see app/Http/Controllers/Warehouse/BookController.php:22
  * @route '/warehouse/daftar-buku'
  */
         daftarBukuForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

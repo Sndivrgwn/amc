@@ -189,6 +189,7 @@ Route::prefix('partner')
         Route::get('/chat', [PartnerChatController::class, 'index'])->name('chat');
         Route::post('/chat/sessions', [PartnerChatController::class, 'storeSession'])->name('chat.sessions.store');
         Route::post('/chat/sessions/{session}/messages', [PartnerChatController::class, 'storeMessage'])->name('chat.messages.store');
+        Route::post('/chat/sessions/{session}/order-request', [PartnerChatController::class, 'submitOrderRequest'])->name('chat.order-request');
         Route::post('/chat/sessions/{session}/handoff', [PartnerChatController::class, 'handoff'])->name('chat.sessions.handoff');
         Route::patch('/chat/sessions/{session}/close', [PartnerChatController::class, 'close'])->name('chat.sessions.close');
         Route::post('/chat/sessions/{session}/read', [PartnerChatController::class, 'markRead'])->name('chat.sessions.read');

@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import type { OrderFormSubmittedPayload } from '@/components/chat/chat-order-form-card';
+import { ChatOrderFormCard } from '@/components/chat/chat-order-form-card';
 import type { ChatCard } from '@/components/chat/chat-types';
 import { formatRupiah } from '@/components/chat/chat-types';
 import { cn } from '@/lib/utils';
@@ -22,6 +24,9 @@ import { cn } from '@/lib/utils';
 type ChatCardRendererProps = {
     cards?: ChatCard[];
     canAddToCart?: boolean;
+    sessionId?: string;
+    isSessionClosed?: boolean;
+    onOrderSubmitted?: (payload: OrderFormSubmittedPayload) => void;
 };
 
 function orderStatusClass(raw?: string): string {
@@ -80,6 +85,9 @@ function ActionIcon({ name }: { name: string }) {
 export function ChatCardRenderer({
     cards,
     canAddToCart = false,
+    sessionId,
+    isSessionClosed = false,
+    onOrderSubmitted,
 }: ChatCardRendererProps) {
     const [addedBookIds, setAddedBookIds] = useState<Record<string, boolean>>(
         {},
@@ -421,6 +429,117 @@ export function ChatCardRenderer({
                                     <ArrowRight className="size-3.5 shrink-0 text-[#007bff]" />
                                 </Link>
                             ))}
+                        </div>
+                    );
+                }
+
+                if (card.type === 'order_form') {
+                    return (
+                        <ChatOrderFormCard
+                            key={`order-form-${card.form_id || cardIdx}`}
+                            card={card}
+                            sessionId={sessionId}
+                            isSessionClosed={isSessionClosed}
+                            onSubmitted={onOrderSubmitted}
+                        />
+                    );
+                }
+
+                if (card.type === 'order_summary') {
+                    return (
+                        <div
+                            key={`order-summary-${cardIdx}`}
+                            className="rounded-xl border border-slate-200/90 bg-white p-3 text-slate-800 shadow-2xs"
+                        >
+                            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                                <div className="flex items-center gap-2">
+                                    <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#e8f2ff] text-[#007bff]">
+                                        <BookOpen className="size-3.5" />
+                                    </div>
+                                    <div>
+                                        <div className="text-xs font-bold text-slate-900">
+                                            {card.title}
+                                        </div>
+                                        <div className="text-[10.5px] text-slate-500">
+                                            {card.business_name} ·{' '}
+                                            {card.pic_name} ({card.phone})
+                                        </div>
+                                    </div>
+                                </div>
+                                <span className="shrink-0 rounded-full bg-[#eff6ff] px-2 py-0.5 text-[10px] font-semibold text-[#007bff]">
+                                    {card.mode === 'catalog'
+                                        ? 'Katalog'
+                                        : 'Custom'}
+                                </span>
+                            </div>
+
+                            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">
+                                <div>
+                                    <span className="text-slate-400">
+                                        Ukuran:
+                                    </span>{' '}
+                                    <strong className="text-slate-800">
+                                        {card.paper_size}
+                                    </strong>
+                                </div>
+                                <div>
+                                    <span className="text-slate-400">
+                                        Cover:
+                                    </span>{' '}
+                                    <strong className="text-slate-800">
+                                        {card.cover_type}
+                                    </strong>
+                                </div>
+                                <div>
+                                    <span className="text-slate-400">
+                                        Kertas:
+                                    </span>{' '}
+                                    <strong className="text-slate-800">
+                                        {card.paper_type}
+                                    </strong>
+                                </div>
+                                <div>
+                                    <span className="text-slate-400">
+                                        Color:
+                                    </span>{' '}
+                                    <strong className="text-slate-800">
+                                        {card.color_mode}
+                                    </strong>
+                                </div>
+                                <div>
+                                    <span className="text-slate-400">
+                                        Jilid:
+                                    </span>{' '}
+                                    <strong className="text-slate-800">
+                                        {card.binding_type}
+                                    </strong>
+                                </div>
+                                <div>
+                                    <span className="text-slate-400">
+                                        Halaman:
+                                    </span>{' '}
+                                    <strong className="text-slate-800">
+                                        {card.page_count} hal
+                                    </strong>
+                                </div>
+                                <div className="col-span-2">
+                                    <span className="text-slate-400">
+                                        Quantity:
+                                    </span>{' '}
+                                    <strong className="text-slate-900">
+                                        {card.quantity} eksemplar
+                                    </strong>
+                                </div>
+                                <div className="col-span-2 text-[10.5px] text-slate-500">
+                                    Alamat: {card.address}, {card.city},{' '}
+                                    {card.province}
+                                </div>
+                                {card.notes && (
+                                    <div className="col-span-2 rounded-lg bg-slate-50 px-2 py-1 text-[10.5px] text-slate-600">
+                                        Catatan: {card.notes}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     );
                 }

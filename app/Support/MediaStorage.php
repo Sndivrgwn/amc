@@ -212,8 +212,7 @@ class MediaStorage
         $response = Http::connectTimeout(5)
             ->timeout(20)
             ->withHeaders([
-                'apikey' => $key,
-                'Authorization' => 'Bearer '.$key,
+                ...self::supabaseAuthHeaders($key),
                 'x-upsert' => 'true',
                 'cache-control' => '31536000',
             ])
@@ -242,10 +241,7 @@ class MediaStorage
         try {
             $response = Http::connectTimeout(5)
                 ->timeout(10)
-                ->withHeaders([
-                    'apikey' => $key,
-                    'Authorization' => 'Bearer '.$key,
-                ])
+                ->withHeaders(self::supabaseAuthHeaders($key))
                 ->delete("{$baseUrl}/storage/v1/object/{$bucket}", [
                     'prefixes' => [$objectPath],
                 ]);
@@ -277,6 +273,26 @@ class MediaStorage
         }
 
         return null;
+    }
+
+    /**
+     * Build authentication headers for Supabase Storage requests.
+     * New opaque `sb_secret_*` keys are not JWTs and must only be sent in `apikey`,
+     * whereas legacy JWT `service_role` keys also require `Authorization: Bearer`.
+     *
+     * @return array<string, string>
+     */
+    private static function supabaseAuthHeaders(string $key): array
+    {
+        $headers = [
+            'apikey' => $key,
+        ];
+
+        if (! str_starts_with($key, 'sb_secret_')) {
+            $headers['Authorization'] = 'Bearer '.$key;
+        }
+
+        return $headers;
     }
 
     private static function supabaseUrl(): string

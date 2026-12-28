@@ -12,6 +12,7 @@ use App\Models\Partner;
 use App\Services\ChatLifecycleService;
 use App\Services\PartnerAiAssistant;
 use App\Support\ChatPresenter;
+use App\Support\DocumentMetadataExtractor;
 use App\Support\MediaStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -173,16 +174,25 @@ class ChatController extends Controller
         $attachmentUrl = null;
         $attachmentName = null;
         $attachmentSize = null;
+        $uploadedFileContext = null;
 
         if ($file) {
+            $fileMeta = DocumentMetadataExtractor::extract($file);
             $attachmentUrl = MediaStorage::store($file, 'chat-attachments', maxDimension: 1600, quality: 78);
             $attachmentName = $file->getClientOriginalName();
             $kb = max(1, (int) round($file->getSize() / 1024));
             $attachmentSize = "{$kb} KB";
+            $uploadedFileContext = [
+                ...$fileMeta,
+                'url' => $attachmentUrl,
+                'size' => $attachmentSize,
+            ];
         }
 
         if ($session->title === 'Percakapan Baru' && $text !== '') {
             $session->title = mb_substr($text, 0, 50);
+        } elseif ($session->title === 'Percakapan Baru' && $uploadedFileContext !== null && ! empty($uploadedFileContext['title'])) {
+            $session->title = mb_substr('Cetak: '.$uploadedFileContext['title'], 0, 50);
         }
 
         // If session was pending (returned to AI after 10 min inactivity), reactivate as open
@@ -199,6 +209,7 @@ class ChatController extends Controller
             'attachment_url' => $attachmentUrl,
             'attachment_name' => $attachmentName,
             'attachment_size' => $attachmentSize,
+            'metadata' => $uploadedFileContext !== null ? ['file_analysis' => $uploadedFileContext] : null,
             'is_read' => false,
         ]);
 
@@ -233,6 +244,7 @@ class ChatController extends Controller
             $aiResult = app(PartnerAiAssistant::class)->replyWithCards(
                 $session,
                 $text !== '' ? $text : "Mengirim lampiran {$attachmentName}",
+                $uploadedFileContext,
             );
 
             $aiMeta = [];
@@ -310,6 +322,223 @@ class ChatController extends Controller
             'message' => $formattedPartnerMsg,
             'ai_message' => $formattedAiMsg,
             'system_message' => $formattedSystemMsg,
+            'session_meta' => $sessionMeta,
+        ], 201);
+    }
+
+    public function submitOrderRequest(Request $request, ChatSession $session): JsonResponse
+    {
+        abort_unless((string) $session->user_id === (string) $request->user()->id, 403);
+
+        if ($session->status === 'closed') {
+            return response()->json(['message' => 'Sesi chat sudah selesai.'], 422);
+        }
+
+        $validated = $request->validate([
+            'form_id' => ['nullable', 'string', 'max:80'],
+            'mode' => ['nullable', 'in:catalog,custom'],
+            'business_name' => ['required', 'string', 'max:150'],
+            'pic_name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:30'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'address' => ['required', 'string', 'max:500'],
+            'city' => ['required', 'string', 'max:100'],
+            'province' => ['required', 'string', 'max:100'],
+            'book_id' => ['nullable', 'string', 'max:64'],
+            'book_sku' => ['nullable', 'string', 'max:64'],
+            'title' => ['required', 'string', 'max:200'],
+            'paper_size' => ['required', 'in:A4,B5,A5'],
+            'cover_type' => ['required', 'in:Softcover,Hardcover'],
+            'paper_type' => ['required', 'string', 'max:80'],
+            'color_mode' => ['required', 'in:Hitam Putih,Full Color'],
+            'binding_type' => ['required', 'in:Spiral,Blok Lem'],
+            'page_count' => ['required', 'integer', 'min:1', 'max:5000'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'attachment_url' => ['nullable', 'string', 'max:1000'],
+            'attachment_name' => ['nullable', 'string', 'max:255'],
+            'attachment_file' => ['nullable', 'file', 'max:4096'],
+        ]);
+
+        $attachmentUrl = $validated['attachment_url'] ?? null;
+        $attachmentName = $validated['attachment_name'] ?? null;
+        $attachmentSize = null;
+
+        if ($request->hasFile('attachment_file')) {
+            $uploaded = $request->file('attachment_file');
+            $attachmentUrl = MediaStorage::store($uploaded, 'chat-attachments', maxDimension: 1600, quality: 78);
+            $attachmentName = $uploaded->getClientOriginalName();
+            $kb = max(1, (int) round($uploaded->getSize() / 1024));
+            $attachmentSize = "{$kb} KB";
+        }
+
+        // Mark original AI order_form card as submitted so it stays collapsed on reload
+        if (! empty($validated['form_id'])) {
+            $botMessages = ChatMessage::where('session_id', $session->id)
+                ->where('sender_type', 'bot')
+                ->latest('created_at')
+                ->limit(10)
+                ->get();
+
+            foreach ($botMessages as $botMsg) {
+                $cards = $botMsg->metadata['cards'] ?? null;
+                if (! is_array($cards)) {
+                    continue;
+                }
+                $changed = false;
+                foreach ($cards as $idx => $card) {
+                    if (($card['type'] ?? null) === 'order_form' && ($card['form_id'] ?? null) === $validated['form_id']) {
+                        $cards[$idx]['submitted'] = true;
+                        $changed = true;
+                    }
+                }
+                if ($changed) {
+                    $meta = $botMsg->metadata ?? [];
+                    $meta['cards'] = $cards;
+                    $botMsg->update(['metadata' => $meta]);
+                    break;
+                }
+            }
+        }
+
+        $orderSummaryCard = [
+            'type' => 'order_summary',
+            'mode' => $validated['mode'] ?? 'custom',
+            'business_name' => $validated['business_name'],
+            'pic_name' => $validated['pic_name'],
+            'phone' => $validated['phone'],
+            'email' => $validated['email'] ?? null,
+            'address' => $validated['address'],
+            'city' => $validated['city'],
+            'province' => $validated['province'],
+            'book_sku' => $validated['book_sku'] ?? null,
+            'title' => $validated['title'],
+            'paper_size' => $validated['paper_size'],
+            'cover_type' => $validated['cover_type'],
+            'paper_type' => $validated['paper_type'],
+            'color_mode' => $validated['color_mode'],
+            'binding_type' => $validated['binding_type'],
+            'page_count' => (int) $validated['page_count'],
+            'quantity' => (int) $validated['quantity'],
+            'notes' => $validated['notes'] ?? null,
+            'attachment_url' => $attachmentUrl,
+            'attachment_name' => $attachmentName,
+        ];
+
+        $partnerMessage = ChatMessage::create([
+            'session_id' => $session->id,
+            'sender_type' => 'user',
+            'sender_id' => $request->user()->id,
+            'message_text' => sprintf(
+                'Pengajuan Pesanan: %s (%s, %s, %s, %s, %s, %d hal, %d eks)',
+                $validated['title'],
+                $validated['paper_size'],
+                $validated['cover_type'],
+                $validated['paper_type'],
+                $validated['color_mode'],
+                $validated['binding_type'],
+                (int) $validated['page_count'],
+                (int) $validated['quantity'],
+            ),
+            'attachment_url' => $attachmentUrl,
+            'attachment_name' => $attachmentName,
+            'attachment_size' => $attachmentSize,
+            'metadata' => ['cards' => [$orderSummaryCard]],
+            'is_read' => false,
+        ]);
+
+        $now = now();
+        $aiSummary = sprintf(
+            'Pengajuan pesanan %s oleh %s (%s): %s · %s · %s · %s · %s · %d halaman · %d eks.',
+            ($validated['mode'] ?? 'custom') === 'catalog' ? 'katalog' : 'cetak custom',
+            $validated['business_name'],
+            $validated['pic_name'],
+            $validated['title'],
+            $validated['paper_size'],
+            $validated['cover_type'],
+            $validated['color_mode'],
+            $validated['binding_type'],
+            (int) $validated['page_count'],
+            (int) $validated['quantity'],
+        );
+
+        $sessionUpdates = [
+            'ai_summary' => $aiSummary,
+        ];
+        if ($session->title === 'Percakapan Baru') {
+            $sessionUpdates['title'] = mb_substr('Pesanan: '.$validated['title'], 0, 50);
+        }
+
+        $handoffNotice = $session->handoff_at
+            ? 'Dialihkan dari Asisten AI · '.$session->handoff_at->format('H.i')
+            : null;
+
+        if ($session->handled_by === 'bot') {
+            $sessionUpdates['handled_by'] = 'human';
+            $sessionUpdates['status'] = 'waiting_agent';
+            $sessionUpdates['handoff_at'] = $now;
+            $handoffNotice = 'Dialihkan dari Asisten AI · '.$now->format('H.i');
+        }
+
+        $session->update($sessionUpdates);
+
+        $aiConfirmMsg = ChatMessage::create([
+            'session_id' => $session->id,
+            'sender_type' => 'bot',
+            'message_text' => "Terima kasih! Detail pesanan \"{$validated['title']}\" ({$validated['quantity']} eks) sudah tercatat dan langsung diteruskan ke Admin Toko Buku untuk pengecekan harga serta konfirmasi produksi. Admin akan segera membalas di chat ini.",
+            'is_read' => true,
+        ]);
+
+        $formattedPartnerMsg = ChatPresenter::formatMessage($partnerMessage);
+        $formattedAiMsg = ChatPresenter::formatMessage($aiConfirmMsg);
+
+        $sessionMeta = [
+            'id' => $session->id,
+            'title' => $session->title,
+            'status' => 'active',
+            'mode' => 'admin',
+            'handoffNotice' => $handoffNotice,
+            'aiSummary' => $aiSummary,
+            'lastTime' => $formattedAiMsg['time'],
+            'lastPreview' => $formattedPartnerMsg['text'],
+            'lastSentByAdmin' => false,
+        ];
+
+        $session->load(['user', 'partner', 'relatedOrder', 'messages.sender']);
+        $formattedAdminSession = ChatPresenter::formatSession($session, 'admin');
+
+        try {
+            broadcast(new ChatMessageSent(
+                sessionId: $session->id,
+                partnerUserId: $session->user_id,
+                message: $formattedPartnerMsg,
+                sessionMeta: $sessionMeta,
+            ));
+            broadcast(new ChatMessageSent(
+                sessionId: $session->id,
+                partnerUserId: $session->user_id,
+                message: $formattedAiMsg,
+                sessionMeta: $sessionMeta,
+            ));
+            broadcast(new ChatSessionUpdated(
+                sessionId: $session->id,
+                partnerUserId: $session->user_id,
+                payload: [
+                    'action' => 'handoff',
+                    'mode' => 'admin',
+                    'status' => 'active',
+                    'handoffNotice' => $handoffNotice,
+                    'aiSummary' => $aiSummary,
+                    'session' => $formattedAdminSession,
+                ],
+            ));
+        } catch (\Throwable) {
+            // Keep HTTP response resilient
+        }
+
+        return response()->json([
+            'message' => $formattedPartnerMsg,
+            'ai_message' => $formattedAiMsg,
             'session_meta' => $sessionMeta,
         ], 201);
     }

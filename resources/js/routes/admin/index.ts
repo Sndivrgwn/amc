@@ -254,7 +254,7 @@ chat.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     chat.form = chatForm
 /**
 * @see \App\Http\Controllers\Admin\QrisController::qris
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
 export const qris = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -269,7 +269,7 @@ qris.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\QrisController::qris
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
 qris.url = (options?: RouteQueryOptions) => {
@@ -278,7 +278,7 @@ qris.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\QrisController::qris
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
 qris.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -287,7 +287,7 @@ qris.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\QrisController::qris
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
 qris.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -297,7 +297,7 @@ qris.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\QrisController::qris
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
     const qrisForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -307,7 +307,7 @@ qris.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\QrisController::qris
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
         qrisForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -316,7 +316,7 @@ qris.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\QrisController::qris
- * @see app/Http/Controllers/Admin/QrisController.php:15
+ * @see app/Http/Controllers/Admin/QrisController.php:16
  * @route '/admin/qris'
  */
         qrisForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

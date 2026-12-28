@@ -29,6 +29,7 @@ it('uploads optimized webp images to supabase storage and deletes them by public
         return $request->method() === 'POST'
             && str_starts_with($request->url(), 'https://demo-project.supabase.co/storage/v1/object/amc-uploads/book-covers/')
             && $request->hasHeader('apikey', 'sb_secret_valid_test_key_1234567890')
+            && ! $request->hasHeader('Authorization')
             && $request->hasHeader('cache-control', '31536000')
             && str_contains((string) $request->header('Content-Type')[0], 'image/webp');
     });
@@ -100,4 +101,25 @@ it('throws a runtime exception when supabase storage rejects the upload', functi
 
     expect(fn () => MediaStorage::store($file, 'chat-attachments'))
         ->toThrow(RuntimeException::class);
+});
+
+it('sends bearer authorization header when using a legacy jwt service_role key', function () {
+    Http::preventStrayRequests();
+
+    Config::set('services.supabase.url', 'https://demo-project.supabase.co');
+    Config::set('services.supabase.service_role_key', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.sig');
+    Config::set('services.supabase.storage_bucket', 'amc-uploads');
+
+    Http::fake([
+        'https://demo-project.supabase.co/storage/v1/object/amc-uploads/chat-attachments/*' => Http::response(['Key' => 'ok'], 200),
+    ]);
+
+    $file = UploadedFile::fake()->create('doc.pdf', 50, 'application/pdf');
+    MediaStorage::store($file, 'chat-attachments');
+
+    Http::assertSent(function (Request $request): bool {
+        return $request->method() === 'POST'
+            && $request->hasHeader('apikey', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.sig')
+            && $request->hasHeader('Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test.sig');
+    });
 });

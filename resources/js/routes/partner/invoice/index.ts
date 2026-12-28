@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import payments from './payments'
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::index
- * @see app/Http/Controllers/Partner/InvoiceController.php:17
+ * @see app/Http/Controllers/Partner/InvoiceController.php:18
  * @route '/partner/invoice'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::index
- * @see app/Http/Controllers/Partner/InvoiceController.php:17
+ * @see app/Http/Controllers/Partner/InvoiceController.php:18
  * @route '/partner/invoice'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::index
- * @see app/Http/Controllers/Partner/InvoiceController.php:17
+ * @see app/Http/Controllers/Partner/InvoiceController.php:18
  * @route '/partner/invoice'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::index
- * @see app/Http/Controllers/Partner/InvoiceController.php:17
+ * @see app/Http/Controllers/Partner/InvoiceController.php:18
  * @route '/partner/invoice'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Partner\InvoiceController::index
- * @see app/Http/Controllers/Partner/InvoiceController.php:17
+ * @see app/Http/Controllers/Partner/InvoiceController.php:18
  * @route '/partner/invoice'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Partner\InvoiceController::index
- * @see app/Http/Controllers/Partner/InvoiceController.php:17
+ * @see app/Http/Controllers/Partner/InvoiceController.php:18
  * @route '/partner/invoice'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,7 +64,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Partner\InvoiceController::index
- * @see app/Http/Controllers/Partner/InvoiceController.php:17
+ * @see app/Http/Controllers/Partner/InvoiceController.php:18
  * @route '/partner/invoice'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -80,7 +80,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::show
- * @see app/Http/Controllers/Partner/InvoiceController.php:28
+ * @see app/Http/Controllers/Partner/InvoiceController.php:29
  * @route '/partner/invoice/{invoice}'
  */
 export const show = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -95,7 +95,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::show
- * @see app/Http/Controllers/Partner/InvoiceController.php:28
+ * @see app/Http/Controllers/Partner/InvoiceController.php:29
  * @route '/partner/invoice/{invoice}'
  */
 show.url = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -128,7 +128,7 @@ show.url = (args: { invoice: string | { id: string } } | [invoice: string | { id
 
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::show
- * @see app/Http/Controllers/Partner/InvoiceController.php:28
+ * @see app/Http/Controllers/Partner/InvoiceController.php:29
  * @route '/partner/invoice/{invoice}'
  */
 show.get = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -137,7 +137,7 @@ show.get = (args: { invoice: string | { id: string } } | [invoice: string | { id
 })
 /**
 * @see \App\Http\Controllers\Partner\InvoiceController::show
- * @see app/Http/Controllers/Partner/InvoiceController.php:28
+ * @see app/Http/Controllers/Partner/InvoiceController.php:29
  * @route '/partner/invoice/{invoice}'
  */
 show.head = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -147,7 +147,7 @@ show.head = (args: { invoice: string | { id: string } } | [invoice: string | { i
 
     /**
 * @see \App\Http\Controllers\Partner\InvoiceController::show
- * @see app/Http/Controllers/Partner/InvoiceController.php:28
+ * @see app/Http/Controllers/Partner/InvoiceController.php:29
  * @route '/partner/invoice/{invoice}'
  */
     const showForm = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ show.head = (args: { invoice: string | { id: string } } | [invoice: string | { i
 
             /**
 * @see \App\Http\Controllers\Partner\InvoiceController::show
- * @see app/Http/Controllers/Partner/InvoiceController.php:28
+ * @see app/Http/Controllers/Partner/InvoiceController.php:29
  * @route '/partner/invoice/{invoice}'
  */
         showForm.get = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -166,7 +166,7 @@ show.head = (args: { invoice: string | { id: string } } | [invoice: string | { i
         })
             /**
 * @see \App\Http\Controllers\Partner\InvoiceController::show
- * @see app/Http/Controllers/Partner/InvoiceController.php:28
+ * @see app/Http/Controllers/Partner/InvoiceController.php:29
  * @route '/partner/invoice/{invoice}'
  */
         showForm.head = (args: { invoice: string | { id: string } } | [invoice: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
