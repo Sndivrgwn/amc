@@ -1,9 +1,11 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 import sessions from './sessions'
 import messages from './messages'
+import quote from './quote'
+import order from './order'
 /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:256
+ * @see app/Http/Controllers/Admin/ChatController.php:679
  * @route '/admin/chat/read-all'
  */
 export const readAll = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -18,7 +20,7 @@ readAll.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:256
+ * @see app/Http/Controllers/Admin/ChatController.php:679
  * @route '/admin/chat/read-all'
  */
 readAll.url = (options?: RouteQueryOptions) => {
@@ -27,7 +29,7 @@ readAll.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:256
+ * @see app/Http/Controllers/Admin/ChatController.php:679
  * @route '/admin/chat/read-all'
  */
 readAll.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -37,7 +39,7 @@ readAll.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:256
+ * @see app/Http/Controllers/Admin/ChatController.php:679
  * @route '/admin/chat/read-all'
  */
     const readAllForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -47,7 +49,7 @@ readAll.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ChatController::readAll
- * @see app/Http/Controllers/Admin/ChatController.php:256
+ * @see app/Http/Controllers/Admin/ChatController.php:679
  * @route '/admin/chat/read-all'
  */
         readAllForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -59,6 +61,8 @@ readAll.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 const chat = {
     sessions: Object.assign(sessions, sessions),
 messages: Object.assign(messages, messages),
+quote: Object.assign(quote, quote),
+order: Object.assign(order, order),
 readAll: Object.assign(readAll, readAll),
 }
 

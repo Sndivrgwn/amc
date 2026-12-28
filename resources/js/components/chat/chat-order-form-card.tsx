@@ -237,8 +237,16 @@ export function ChatOrderFormCard({
             setStep(1);
             return;
         }
-        if (!validateStep2()) {
+        if (! validateStep2()) {
             setStep(2);
+            return;
+        }
+        if (
+            card.mode === 'custom' &&
+            ! newFile &&
+            ! existingAttachmentUrl
+        ) {
+            toast.error('File naskah wajib diunggah untuk pesanan cetak custom.');
             return;
         }
 
@@ -682,7 +690,9 @@ export function ChatOrderFormCard({
                     {/* Attachment */}
                     <div>
                         <label className={labelClass}>
-                            File Naskah / Lampiran (opsional, maks 4 MB)
+                            {card.mode === 'custom'
+                                ? 'File Naskah * (wajib untuk cetak custom, maks 4 MB)'
+                                : 'File Naskah / Lampiran (opsional, maks 4 MB)'}
                         </label>
                         <input
                             ref={fileInputRef}

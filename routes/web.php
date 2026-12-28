@@ -67,6 +67,8 @@ Route::prefix('admin')
         Route::get('/chat', [AdminChatController::class, 'index'])->name('chat');
         Route::post('/chat/sessions', [AdminChatController::class, 'storeSession'])->name('chat.sessions.store');
         Route::post('/chat/sessions/{session}/messages', [AdminChatController::class, 'storeMessage'])->name('chat.messages.store');
+        Route::post('/chat/sessions/{session}/quote', [AdminChatController::class, 'sendQuote'])->name('chat.quote.store');
+        Route::post('/chat/sessions/{session}/create-order', [AdminChatController::class, 'createOrderFromChat'])->name('chat.order.store');
         Route::patch('/chat/sessions/{session}/close', [AdminChatController::class, 'close'])->name('chat.sessions.close');
         Route::post('/chat/sessions/{session}/read', [AdminChatController::class, 'markRead'])->name('chat.sessions.read');
         Route::post('/chat/read-all', [AdminChatController::class, 'markAllRead'])->name('chat.read-all');
@@ -190,6 +192,7 @@ Route::prefix('partner')
         Route::post('/chat/sessions', [PartnerChatController::class, 'storeSession'])->name('chat.sessions.store');
         Route::post('/chat/sessions/{session}/messages', [PartnerChatController::class, 'storeMessage'])->name('chat.messages.store');
         Route::post('/chat/sessions/{session}/order-request', [PartnerChatController::class, 'submitOrderRequest'])->name('chat.order-request');
+        Route::post('/chat/sessions/{session}/quotes/{quoteId}/approve', [PartnerChatController::class, 'approveQuote'])->name('chat.quotes.approve');
         Route::post('/chat/sessions/{session}/handoff', [PartnerChatController::class, 'handoff'])->name('chat.sessions.handoff');
         Route::patch('/chat/sessions/{session}/close', [PartnerChatController::class, 'close'])->name('chat.sessions.close');
         Route::post('/chat/sessions/{session}/read', [PartnerChatController::class, 'markRead'])->name('chat.sessions.read');
@@ -208,6 +211,8 @@ Route::prefix('warehouse')
         Route::get('/chat', [WarehouseChatController::class, 'index'])->name('chat');
         Route::post('/chat/sessions', [WarehouseChatController::class, 'storeSession'])->name('chat.sessions.store');
         Route::post('/chat/sessions/{session}/messages', [WarehouseChatController::class, 'storeMessage'])->name('chat.messages.store');
+        Route::post('/chat/sessions/{session}/quote', [WarehouseChatController::class, 'sendQuote'])->name('chat.quote.store');
+        Route::post('/chat/sessions/{session}/create-order', [WarehouseChatController::class, 'createOrderFromChat'])->name('chat.order.store');
         Route::patch('/chat/sessions/{session}/close', [WarehouseChatController::class, 'close'])->name('chat.sessions.close');
         Route::post('/chat/sessions/{session}/read', [WarehouseChatController::class, 'markRead'])->name('chat.sessions.read');
         Route::post('/chat/read-all', [WarehouseChatController::class, 'markAllRead'])->name('chat.read-all');

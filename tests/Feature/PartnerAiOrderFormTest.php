@@ -3,7 +3,10 @@
 use App\Models\Book;
 use App\Models\ChatMessage;
 use App\Models\ChatSession;
+use App\Models\Invoice;
+use App\Models\Order;
 use App\Models\Partner;
+use App\Models\PaymentMethod;
 use App\Models\Role;
 use App\Models\Stock;
 use App\Models\User;
@@ -203,6 +206,8 @@ it('submits paginated order form, marks original form submitted, creates summary
             'page_count' => 88,
             'quantity' => 50,
             'notes' => 'Laminasi doff',
+            'attachment_url' => 'https://demo.supabase.co/storage/v1/object/public/amc-uploads/chat-attachments/modul.pdf',
+            'attachment_name' => 'modul_biologi.pdf',
         ]);
 
     $response->assertCreated();
@@ -217,4 +222,121 @@ it('submits paginated order form, marks original form submitted, creates summary
     $session->refresh();
     expect($session->handled_by)->toBe('human');
     expect($session->ai_summary)->toContain('Modul Biologi Kelas X');
+});
+
+it('requires a file attachment when submitting a custom order request', function () {
+    [$user, $partner, $session] = createPartnerUserWithProfile();
+
+    $response = $this->actingAs($user)
+        ->postJson("/partner/chat/sessions/{$session->id}/order-request", [
+            'mode' => 'custom',
+            'business_name' => 'Toko Buku Cerdas',
+            'pic_name' => 'Sandi Virgiawan',
+            'phone' => '081234567890',
+            'address' => 'Jl. Merdeka No. 10',
+            'city' => 'Bandung',
+            'province' => 'Jawa Barat',
+            'title' => 'Naskah Custom Tanpa File',
+            'paper_size' => 'A5',
+            'cover_type' => 'Softcover',
+            'paper_type' => 'HVS 70 gsm',
+            'color_mode' => 'Hitam Putih',
+            'binding_type' => 'Blok Lem',
+            'page_count' => 100,
+            'quantity' => 20,
+        ]);
+
+    $response->assertStatus(422)
+        ->assertJsonValidationErrors(['attachment_file']);
+});
+
+it('allows both admin and warehouse to send quote cards, partner to approve, and staff to create order and invoice from chat', function () {
+    [$partnerUser, $partner, $session] = createPartnerUserWithProfile();
+
+    $warehouseRole = Role::firstOrCreate(['code' => 'warehouse_admin'], ['name' => 'Warehouse Admin']);
+    $warehouseUser = User::factory()->create([
+        'full_name' => 'Tim Gudang',
+        'role_id' => $warehouseRole->id,
+        'status' => 'active',
+    ]);
+
+    $paymentMethod = PaymentMethod::create([
+        'code' => 'transfer',
+        'name' => 'Transfer Bank',
+        'is_active' => true,
+    ]);
+
+    // 1. Warehouse sends a Penawaran Harga (Quote) card
+    $quoteRes = $this->actingAs($warehouseUser)
+        ->postJson("/warehouse/chat/sessions/{$session->id}/quote", [
+            'title' => 'Modul Biologi Kelas X',
+            'mode' => 'custom',
+            'paper_size' => 'B5',
+            'cover_type' => 'Softcover',
+            'paper_type' => 'Bookpaper 72 gsm',
+            'color_mode' => 'Full Color',
+            'binding_type' => 'Spiral',
+            'page_count' => 88,
+            'quantity' => 50,
+            'unit_price' => 25000,
+            'estimated_days' => '4 hari kerja',
+            'notes' => 'Termasuk laminasi doff',
+        ]);
+
+    $quoteRes->assertCreated();
+    $quoteCard = $quoteRes->json('message.cards.0');
+    expect($quoteCard['type'])->toBe('order_quote');
+    expect($quoteCard['status'])->toBe('pending');
+    expect($quoteCard['total_amount'])->toEqual(1250000);
+    expect($quoteCard['sent_by_role'])->toBe('Warehouse');
+
+    $quoteId = $quoteCard['quote_id'];
+
+    // 2. Partner approves the quote card
+    $approveRes = $this->actingAs($partnerUser)
+        ->postJson("/partner/chat/sessions/{$session->id}/quotes/{$quoteId}/approve");
+
+    $approveRes->assertOk();
+    expect($approveRes->json('status'))->toBe('approved');
+
+    // 3. Warehouse creates the real Order + Invoice + Shipment directly from chat
+    $orderRes = $this->actingAs($warehouseUser)
+        ->postJson("/warehouse/chat/sessions/{$session->id}/create-order", [
+            'quote_id' => $quoteId,
+            'title' => 'Modul Biologi Kelas X',
+            'mode' => 'custom',
+            'paper_size' => 'B5',
+            'cover_type' => 'Softcover',
+            'paper_type' => 'Bookpaper 72 gsm',
+            'color_mode' => 'Full Color',
+            'binding_type' => 'Spiral',
+            'page_count' => 88,
+            'quantity' => 50,
+            'unit_price' => 25000,
+            'payment_method_id' => $paymentMethod->id,
+            'fulfillment_method' => 'delivery',
+            'pic_name' => 'Sandi Virgiawan',
+            'phone' => '081234567890',
+            'address' => 'Jl. Merdeka No. 10',
+            'city' => 'Bandung',
+            'province' => 'Jawa Barat',
+        ]);
+
+    $orderRes->assertCreated();
+    $cards = $orderRes->json('message.cards');
+    expect(collect($cards)->pluck('type')->all())->toBe(['orders', 'invoices']);
+
+    $order = Order::where('order_number', $orderRes->json('order_number'))->first();
+    expect($order)->not->toBeNull();
+    expect((float) $order->total_amount)->toEqual(1250000.0);
+    expect($order->items()->count())->toBe(1);
+    expect($order->items()->first()->book_id)->toBeNull();
+    expect($order->shipment)->not->toBeNull();
+
+    $invoice = Invoice::where('invoice_number', $orderRes->json('invoice_number'))->first();
+    expect($invoice)->not->toBeNull();
+    expect($invoice->order_id)->toBe($order->id);
+
+    $session->refresh();
+    expect($session->related_order_id)->toBe($order->id);
 });

@@ -104,6 +104,43 @@ export type ChatOrderSummaryCard = {
     attachment_name?: string | null;
 };
 
+export type ChatPaymentMethodOption = {
+    id: number;
+    code: string;
+    name: string;
+};
+
+export type ChatOrderQuoteCard = {
+    type: 'order_quote';
+    quote_id: string;
+    status: 'pending' | 'approved' | 'ordered';
+    mode: 'catalog' | 'custom';
+    title: string;
+    paper_size: 'A4' | 'B5' | 'A5';
+    cover_type: 'Softcover' | 'Hardcover';
+    paper_type: string;
+    color_mode: 'Hitam Putih' | 'Full Color';
+    binding_type: 'Spiral' | 'Blok Lem';
+    page_count: number;
+    quantity: number;
+    unit_price: number;
+    total_amount: number;
+    estimated_days?: string | null;
+    notes?: string | null;
+    business_name?: string | null;
+    pic_name?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    city?: string | null;
+    province?: string | null;
+    book_id?: string | null;
+    book_sku?: string | null;
+    attachment_url?: string | null;
+    attachment_name?: string | null;
+    sent_by_role?: string | null;
+    order_number?: string | null;
+};
+
 export type ChatCard =
     | { type: 'orders'; items: ChatOrderCardItem[] }
     | { type: 'invoices'; items: ChatInvoiceCardItem[] }
@@ -119,7 +156,8 @@ export type ChatCard =
     | { type: 'books'; items: ChatBookCardItem[] }
     | { type: 'actions'; items: ChatActionCardItem[] }
     | ChatOrderFormCard
-    | ChatOrderSummaryCard;
+    | ChatOrderSummaryCard
+    | ChatOrderQuoteCard;
 
 export type ChatMessageItem = {
     id: string;

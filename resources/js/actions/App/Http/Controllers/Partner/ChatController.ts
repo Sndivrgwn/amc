@@ -291,8 +291,82 @@ submitOrderRequest.post = (args: { session: string | { id: string } } | [session
     
     submitOrderRequest.form = submitOrderRequestForm
 /**
+* @see \App\Http\Controllers\Partner\ChatController::approveQuote
+ * @see app/Http/Controllers/Partner/ChatController.php:556
+ * @route '/partner/chat/sessions/{session}/quotes/{quoteId}/approve'
+ */
+export const approveQuote = (args: { session: string | { id: string }, quoteId: string | number } | [session: string | { id: string }, quoteId: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: approveQuote.url(args, options),
+    method: 'post',
+})
+
+approveQuote.definition = {
+    methods: ["post"],
+    url: '/partner/chat/sessions/{session}/quotes/{quoteId}/approve',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Partner\ChatController::approveQuote
+ * @see app/Http/Controllers/Partner/ChatController.php:556
+ * @route '/partner/chat/sessions/{session}/quotes/{quoteId}/approve'
+ */
+approveQuote.url = (args: { session: string | { id: string }, quoteId: string | number } | [session: string | { id: string }, quoteId: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+                    session: args[0],
+                    quoteId: args[1],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        session: typeof args.session === 'object'
+                ? args.session.id
+                : args.session,
+                                quoteId: args.quoteId,
+                }
+
+    return approveQuote.definition.url
+            .replace('{session}', parsedArgs.session.toString())
+            .replace('{quoteId}', parsedArgs.quoteId.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Partner\ChatController::approveQuote
+ * @see app/Http/Controllers/Partner/ChatController.php:556
+ * @route '/partner/chat/sessions/{session}/quotes/{quoteId}/approve'
+ */
+approveQuote.post = (args: { session: string | { id: string }, quoteId: string | number } | [session: string | { id: string }, quoteId: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: approveQuote.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Partner\ChatController::approveQuote
+ * @see app/Http/Controllers/Partner/ChatController.php:556
+ * @route '/partner/chat/sessions/{session}/quotes/{quoteId}/approve'
+ */
+    const approveQuoteForm = (args: { session: string | { id: string }, quoteId: string | number } | [session: string | { id: string }, quoteId: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: approveQuote.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Partner\ChatController::approveQuote
+ * @see app/Http/Controllers/Partner/ChatController.php:556
+ * @route '/partner/chat/sessions/{session}/quotes/{quoteId}/approve'
+ */
+        approveQuoteForm.post = (args: { session: string | { id: string }, quoteId: string | number } | [session: string | { id: string }, quoteId: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: approveQuote.url(args, options),
+            method: 'post',
+        })
+    
+    approveQuote.form = approveQuoteForm
+/**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:546
+ * @see app/Http/Controllers/Partner/ChatController.php:642
  * @route '/partner/chat/sessions/{session}/handoff'
  */
 export const handoff = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -307,7 +381,7 @@ handoff.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:546
+ * @see app/Http/Controllers/Partner/ChatController.php:642
  * @route '/partner/chat/sessions/{session}/handoff'
  */
 handoff.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -340,7 +414,7 @@ handoff.url = (args: { session: string | { id: string } } | [session: string | {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:546
+ * @see app/Http/Controllers/Partner/ChatController.php:642
  * @route '/partner/chat/sessions/{session}/handoff'
  */
 handoff.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -350,7 +424,7 @@ handoff.post = (args: { session: string | { id: string } } | [session: string | 
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:546
+ * @see app/Http/Controllers/Partner/ChatController.php:642
  * @route '/partner/chat/sessions/{session}/handoff'
  */
     const handoffForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -360,7 +434,7 @@ handoff.post = (args: { session: string | { id: string } } | [session: string | 
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::handoff
- * @see app/Http/Controllers/Partner/ChatController.php:546
+ * @see app/Http/Controllers/Partner/ChatController.php:642
  * @route '/partner/chat/sessions/{session}/handoff'
  */
         handoffForm.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -371,7 +445,7 @@ handoff.post = (args: { session: string | { id: string } } | [session: string | 
     handoff.form = handoffForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:611
+ * @see app/Http/Controllers/Partner/ChatController.php:707
  * @route '/partner/chat/sessions/{session}/close'
  */
 export const close = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -386,7 +460,7 @@ close.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:611
+ * @see app/Http/Controllers/Partner/ChatController.php:707
  * @route '/partner/chat/sessions/{session}/close'
  */
 close.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -419,7 +493,7 @@ close.url = (args: { session: string | { id: string } } | [session: string | { i
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:611
+ * @see app/Http/Controllers/Partner/ChatController.php:707
  * @route '/partner/chat/sessions/{session}/close'
  */
 close.patch = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -429,7 +503,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:611
+ * @see app/Http/Controllers/Partner/ChatController.php:707
  * @route '/partner/chat/sessions/{session}/close'
  */
     const closeForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -444,7 +518,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::close
- * @see app/Http/Controllers/Partner/ChatController.php:611
+ * @see app/Http/Controllers/Partner/ChatController.php:707
  * @route '/partner/chat/sessions/{session}/close'
  */
         closeForm.patch = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -460,7 +534,7 @@ close.patch = (args: { session: string | { id: string } } | [session: string | {
     close.form = closeForm
 /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:618
+ * @see app/Http/Controllers/Partner/ChatController.php:714
  * @route '/partner/chat/sessions/{session}/read'
  */
 export const markRead = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -475,7 +549,7 @@ markRead.definition = {
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:618
+ * @see app/Http/Controllers/Partner/ChatController.php:714
  * @route '/partner/chat/sessions/{session}/read'
  */
 markRead.url = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
@@ -508,7 +582,7 @@ markRead.url = (args: { session: string | { id: string } } | [session: string | 
 
 /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:618
+ * @see app/Http/Controllers/Partner/ChatController.php:714
  * @route '/partner/chat/sessions/{session}/read'
  */
 markRead.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -518,7 +592,7 @@ markRead.post = (args: { session: string | { id: string } } | [session: string |
 
     /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:618
+ * @see app/Http/Controllers/Partner/ChatController.php:714
  * @route '/partner/chat/sessions/{session}/read'
  */
     const markReadForm = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -528,7 +602,7 @@ markRead.post = (args: { session: string | { id: string } } | [session: string |
 
             /**
 * @see \App\Http\Controllers\Partner\ChatController::markRead
- * @see app/Http/Controllers/Partner/ChatController.php:618
+ * @see app/Http/Controllers/Partner/ChatController.php:714
  * @route '/partner/chat/sessions/{session}/read'
  */
         markReadForm.post = (args: { session: string | { id: string } } | [session: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -537,6 +611,6 @@ markRead.post = (args: { session: string | { id: string } } | [session: string |
         })
     
     markRead.form = markReadForm
-const ChatController = { index, storeSession, storeMessage, submitOrderRequest, handoff, close, markRead }
+const ChatController = { index, storeSession, storeMessage, submitOrderRequest, approveQuote, handoff, close, markRead }
 
 export default ChatController

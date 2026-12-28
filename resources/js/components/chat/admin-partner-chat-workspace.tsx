@@ -21,8 +21,14 @@ import { toast } from 'sonner';
 import { ChatCardRenderer } from '@/components/chat/chat-card-renderer';
 import { ChatRevealWrapper } from '@/components/chat/chat-reveal-wrapper';
 import type {
+    StaffOrderActionResult,
+    StaffOrderActionSource,
+} from '@/components/chat/staff-order-action-modal';
+import { StaffOrderActionModal } from '@/components/chat/staff-order-action-modal';
+import type {
     ChatAttachment,
     ChatMessageItem,
+    ChatPaymentMethodOption,
     SerializedChatSession,
 } from '@/components/chat/chat-types';
 import { formatRupiah, getInitials } from '@/components/chat/chat-types';
@@ -40,6 +46,7 @@ export type AdminChatWorkspaceProps = {
     portalBase: 'admin' | 'warehouse';
     initialSessions: SerializedChatSession[];
     partners?: PartnerOption[];
+    paymentMethods?: ChatPaymentMethodOption[];
 };
 
 const ADMIN_QUICK_REPLIES = [
@@ -71,6 +78,7 @@ export function AdminPartnerChatWorkspace({
     portalBase,
     initialSessions,
     partners = [],
+    paymentMethods = [],
 }: AdminChatWorkspaceProps) {
     const apiBase = `/${portalBase}/chat`;
 
@@ -89,6 +97,10 @@ export function AdminPartnerChatWorkspace({
     const [showHistoryModal, setShowHistoryModal] = useState(false);
     const [showListDrawer, setShowListDrawer] = useState(false);
     const [showDetailDrawer, setShowDetailDrawer] = useState(false);
+    const [orderModal, setOrderModal] = useState<{
+        mode: 'quote' | 'order';
+        source: StaffOrderActionSource;
+    } | null>(null);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -348,6 +360,62 @@ export function AdminPartnerChatWorkspace({
         } catch {
             // Ignore
         }
+    };
+
+    const handleStaffOrderActionSuccess = (result: StaffOrderActionResult) => {
+        if (!activeThread) return;
+        const targetId = activeThread.id;
+
+        setThreads((prev) =>
+            prev.map((t) => {
+                if (t.id !== targetId) return t;
+
+                let updatedMessages = t.messages;
+                if (result.action === 'order' && result.quote_id) {
+                    updatedMessages = updatedMessages.map((m) => {
+                        if (!m.cards || m.cards.length === 0) return m;
+                        return {
+                            ...m,
+                            cards: m.cards.map((c) =>
+                                c.type === 'order_quote' &&
+                                c.quote_id === result.quote_id
+                                    ? {
+                                          ...c,
+                                          status: 'ordered' as const,
+                                          order_number:
+                                              result.order_number ??
+                                              c.order_number,
+                                      }
+                                    : c,
+                            ),
+                        };
+                    });
+                }
+
+                const appended = updatedMessages.some(
+                    (m) => m.id === result.message.id,
+                )
+                    ? updatedMessages
+                    : [...updatedMessages, result.message];
+
+                return {
+                    ...t,
+                    mode: 'admin',
+                    status: 'active',
+                    lastTime:
+                        (result.session_meta.lastTime as string) ?? t.lastTime,
+                    lastPreview:
+                        (result.session_meta.lastPreview as string) ??
+                        t.lastPreview,
+                    lastSentByAdmin: true,
+                    relatedOrder:
+                        (result.session_meta
+                            .relatedOrder as SerializedChatSession['relatedOrder']) ??
+                        t.relatedOrder,
+                    messages: appended,
+                };
+            }),
+        );
     };
 
     const handleMarkResolved = async () => {
@@ -1042,6 +1110,31 @@ export function AdminPartnerChatWorkspace({
                                                     </a>
                                                 )}
 
+                                                {msg.cards &&
+                                                    msg.cards.length > 0 && (
+                                                        <div className="text-slate-900">
+                                                            <ChatCardRenderer
+                                                                cards={
+                                                                    msg.cards
+                                                                }
+                                                                isSessionClosed={
+                                                                    activeThread.status ===
+                                                                    'closed'
+                                                                }
+                                                                onCreateOrderFromCard={(
+                                                                    source,
+                                                                ) =>
+                                                                    setOrderModal(
+                                                                        {
+                                                                            mode: 'order',
+                                                                            source,
+                                                                        },
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                    )}
+
                                                 <div className="mt-1.5 text-right text-[11px] text-white/80">
                                                     {msg.time}
                                                     {msg.read
@@ -1074,6 +1167,24 @@ export function AdminPartnerChatWorkspace({
                                             </p>
                                             <ChatCardRenderer
                                                 cards={msg.cards}
+                                                isSessionClosed={
+                                                    activeThread.status ===
+                                                    'closed'
+                                                }
+                                                onSendQuoteFromCard={(source) =>
+                                                    setOrderModal({
+                                                        mode: 'quote',
+                                                        source,
+                                                    })
+                                                }
+                                                onCreateOrderFromCard={(
+                                                    source,
+                                                ) =>
+                                                    setOrderModal({
+                                                        mode: 'order',
+                                                        source,
+                                                    })
+                                                }
                                             />
                                             {msg.attachment && (
                                                 <a
@@ -1247,7 +1358,18 @@ export function AdminPartnerChatWorkspace({
                         {renderDetailPanel()}
                     </aside>
                 </div>
-            </ChatRevealWrapper>
+                {orderModal && activeThread && (
+                <StaffOrderActionModal
+                    mode={orderModal.mode}
+                    portalBase={portalBase}
+                    sessionId={activeThread.id}
+                    source={orderModal.source}
+                    paymentMethods={paymentMethods}
+                    onClose={() => setOrderModal(null)}
+                    onSuccess={handleStaffOrderActionSuccess}
+                />
+            )}
+        </ChatRevealWrapper>
 
             {showHistoryModal && activeThread && (
                 <div

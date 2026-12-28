@@ -360,9 +360,19 @@ class ChatController extends Controller
             'attachment_file' => ['nullable', 'file', 'max:4096'],
         ]);
 
+        $mode = $validated['mode'] ?? 'custom';
         $attachmentUrl = $validated['attachment_url'] ?? null;
         $attachmentName = $validated['attachment_name'] ?? null;
         $attachmentSize = null;
+
+        if ($mode === 'custom' && ! $request->hasFile('attachment_file') && empty($attachmentUrl)) {
+            return response()->json([
+                'message' => 'Untuk pesanan cetak custom, file naskah wajib diunggah.',
+                'errors' => [
+                    'attachment_file' => ['File naskah wajib diunggah untuk pesanan cetak custom.'],
+                ],
+            ], 422);
+        }
 
         if ($request->hasFile('attachment_file')) {
             $uploaded = $request->file('attachment_file');
@@ -541,6 +551,92 @@ class ChatController extends Controller
             'ai_message' => $formattedAiMsg,
             'session_meta' => $sessionMeta,
         ], 201);
+    }
+
+    public function approveQuote(Request $request, ChatSession $session, string $quoteId): JsonResponse
+    {
+        abort_unless((string) $session->user_id === (string) $request->user()->id, 403);
+
+        if ($session->status === 'closed') {
+            return response()->json(['message' => 'Sesi chat sudah selesai.'], 422);
+        }
+
+        $quoteTitle = null;
+        $quoteTotal = null;
+
+        $agentMessages = ChatMessage::where('session_id', $session->id)
+            ->where('sender_type', 'agent')
+            ->latest('created_at')
+            ->limit(20)
+            ->get();
+
+        foreach ($agentMessages as $agentMsg) {
+            $cards = $agentMsg->metadata['cards'] ?? null;
+            if (! is_array($cards)) {
+                continue;
+            }
+            $changed = false;
+            foreach ($cards as $idx => $card) {
+                if (($card['type'] ?? null) === 'order_quote' && ($card['quote_id'] ?? null) === $quoteId) {
+                    if (($card['status'] ?? 'pending') === 'ordered') {
+                        return response()->json(['message' => 'Pesanan untuk penawaran ini sudah diterbitkan.'], 422);
+                    }
+                    $cards[$idx]['status'] = 'approved';
+                    $quoteTitle = (string) ($card['title'] ?? 'Pesanan');
+                    $quoteTotal = isset($card['total_amount']) ? (float) $card['total_amount'] : null;
+                    $changed = true;
+                }
+            }
+            if ($changed) {
+                $meta = $agentMsg->metadata ?? [];
+                $meta['cards'] = $cards;
+                $agentMsg->update(['metadata' => $meta]);
+                break;
+            }
+        }
+
+        if ($quoteTitle === null) {
+            return response()->json(['message' => 'Penawaran tidak ditemukan.'], 404);
+        }
+
+        $totalStr = $quoteTotal !== null ? ' (Rp '.number_format($quoteTotal, 0, ',', '.').')' : '';
+
+        $partnerMessage = ChatMessage::create([
+            'session_id' => $session->id,
+            'sender_type' => 'user',
+            'sender_id' => $request->user()->id,
+            'message_text' => "Saya menyetujui penawaran untuk \"{$quoteTitle}\"{$totalStr}. Mohon diproses penerbitan pesanan dan invoicenya.",
+            'is_read' => false,
+        ]);
+
+        $formattedPartnerMsg = ChatPresenter::formatMessage($partnerMessage);
+
+        $sessionMeta = [
+            'id' => $session->id,
+            'status' => 'active',
+            'mode' => 'admin',
+            'lastTime' => $formattedPartnerMsg['time'],
+            'lastPreview' => $formattedPartnerMsg['text'],
+            'lastSentByAdmin' => false,
+        ];
+
+        try {
+            broadcast(new ChatMessageSent(
+                sessionId: $session->id,
+                partnerUserId: $session->user_id,
+                message: $formattedPartnerMsg,
+                sessionMeta: $sessionMeta,
+            ));
+        } catch (\Throwable) {
+            // Keep HTTP response resilient
+        }
+
+        return response()->json([
+            'quote_id' => $quoteId,
+            'status' => 'approved',
+            'message' => $formattedPartnerMsg,
+            'session_meta' => $sessionMeta,
+        ]);
     }
 
     public function handoff(Request $request, ChatSession $session): JsonResponse

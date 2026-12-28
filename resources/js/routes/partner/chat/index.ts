@@ -1,6 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 import sessions from './sessions'
 import messages from './messages'
+import quotes from './quotes'
 /**
 * @see \App\Http\Controllers\Partner\ChatController::orderRequest
  * @see app/Http/Controllers/Partner/ChatController.php:329
@@ -84,6 +85,7 @@ const chat = {
     sessions: Object.assign(sessions, sessions),
 messages: Object.assign(messages, messages),
 orderRequest: Object.assign(orderRequest, orderRequest),
+quotes: Object.assign(quotes, quotes),
 }
 
 export default chat

@@ -1,13 +1,17 @@
 import { Link, router } from '@inertiajs/react';
 import {
     ArrowRight,
+    BadgePercent,
     BarChart3,
     BookOpen,
     Building2,
     Check,
+    CheckCircle2,
+    Clock,
     CreditCard,
     FileText,
     Package,
+    ReceiptText,
     ShoppingBag,
     ShoppingCart,
     Truck,
@@ -17,7 +21,11 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import type { OrderFormSubmittedPayload } from '@/components/chat/chat-order-form-card';
 import { ChatOrderFormCard } from '@/components/chat/chat-order-form-card';
-import type { ChatCard } from '@/components/chat/chat-types';
+import type {
+    ChatCard,
+    ChatOrderQuoteCard,
+    ChatOrderSummaryCard,
+} from '@/components/chat/chat-types';
 import { formatRupiah } from '@/components/chat/chat-types';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +35,11 @@ type ChatCardRendererProps = {
     sessionId?: string;
     isSessionClosed?: boolean;
     onOrderSubmitted?: (payload: OrderFormSubmittedPayload) => void;
+    canApproveQuote?: boolean;
+    onApproveQuote?: (quoteId: string) => void;
+    approvingQuoteId?: string | null;
+    onSendQuoteFromCard?: (source: ChatOrderSummaryCard | ChatOrderQuoteCard) => void;
+    onCreateOrderFromCard?: (source: ChatOrderSummaryCard | ChatOrderQuoteCard) => void;
 };
 
 function orderStatusClass(raw?: string): string {
@@ -88,6 +101,11 @@ export function ChatCardRenderer({
     sessionId,
     isSessionClosed = false,
     onOrderSubmitted,
+    canApproveQuote = false,
+    onApproveQuote,
+    approvingQuoteId = null,
+    onSendQuoteFromCard,
+    onCreateOrderFromCard,
 }: ChatCardRendererProps) {
     const [addedBookIds, setAddedBookIds] = useState<Record<string, boolean>>(
         {},
@@ -540,6 +558,189 @@ export function ChatCardRenderer({
                                     </div>
                                 )}
                             </div>
+
+                            {!isSessionClosed &&
+                                (onSendQuoteFromCard ||
+                                    onCreateOrderFromCard) && (
+                                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5">
+                                        {onSendQuoteFromCard && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    onSendQuoteFromCard(card)
+                                                }
+                                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-1.5 text-[11px] font-semibold text-[#007bff] transition hover:bg-[#dbeafe]"
+                                            >
+                                                <BadgePercent className="size-3.5" />
+                                                <span>Kirim Penawaran</span>
+                                            </button>
+                                        )}
+                                        {onCreateOrderFromCard && (
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    onCreateOrderFromCard(card)
+                                                }
+                                                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
+                                            >
+                                                <ReceiptText className="size-3.5" />
+                                                <span>
+                                                    Buat Pesanan & Invoice
+                                                </span>
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                        </div>
+                    );
+                }
+
+                if (card.type === 'order_quote') {
+                    const statusBadge =
+                        card.status === 'ordered'
+                            ? {
+                                  label: card.order_number
+                                      ? `Pesanan ${card.order_number}`
+                                      : 'Pesanan Dibuat',
+                                  cls: 'bg-[#eff6ff] text-[#007bff]',
+                              }
+                            : card.status === 'approved'
+                              ? {
+                                    label: 'Disetujui Partner',
+                                    cls: 'bg-emerald-50 text-emerald-700',
+                                }
+                              : {
+                                    label: 'Menunggu Konfirmasi',
+                                    cls: 'bg-amber-50 text-amber-700',
+                                };
+
+                    return (
+                        <div
+                            key={`order-quote-${card.quote_id || cardIdx}`}
+                            className="rounded-xl border border-[#bfdbfe] bg-white p-3.5 text-slate-800 shadow-2xs"
+                        >
+                            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+                                <div className="flex items-center gap-2">
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#e8f2ff] text-[#007bff]">
+                                        <BadgePercent className="size-4" />
+                                    </div>
+                                    <div>
+                                        <div className="text-xs font-bold text-slate-900">
+                                            Penawaran Harga
+                                        </div>
+                                        <div className="text-[10.5px] text-slate-500">
+                                            {card.sent_by_role
+                                                ? `Dikirim oleh ${card.sent_by_role}`
+                                                : 'Penawaran resmi'}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span
+                                    className={cn(
+                                        'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                                        statusBadge.cls,
+                                    )}
+                                >
+                                    {statusBadge.label}
+                                </span>
+                            </div>
+
+                            <div className="mt-2.5">
+                                <div className="text-xs font-bold text-slate-900">
+                                    {card.title}
+                                </div>
+                                <div className="mt-1.5 flex flex-wrap gap-1 text-[10.5px] text-slate-600">
+                                    <span className="rounded bg-slate-100 px-1.5 py-0.5">
+                                        {card.paper_size}
+                                    </span>
+                                    <span className="rounded bg-slate-100 px-1.5 py-0.5">
+                                        {card.cover_type}
+                                    </span>
+                                    <span className="rounded bg-slate-100 px-1.5 py-0.5">
+                                        {card.paper_type}
+                                    </span>
+                                    <span className="rounded bg-slate-100 px-1.5 py-0.5">
+                                        {card.color_mode}
+                                    </span>
+                                    <span className="rounded bg-slate-100 px-1.5 py-0.5">
+                                        {card.binding_type}
+                                    </span>
+                                    <span className="rounded bg-slate-100 px-1.5 py-0.5">
+                                        {card.page_count} hal
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="mt-3 rounded-lg bg-slate-50 p-2.5 text-[11px]">
+                                <div className="flex items-center justify-between text-slate-600">
+                                    <span>
+                                        {card.quantity} eks ×{' '}
+                                        {formatRupiah(card.unit_price)}
+                                    </span>
+                                    <span className="text-sm font-bold text-slate-900">
+                                        {formatRupiah(card.total_amount)}
+                                    </span>
+                                </div>
+                                {card.estimated_days && (
+                                    <div className="mt-1 flex items-center gap-1 text-[10.5px] text-slate-500">
+                                        <Clock className="size-3 text-slate-400" />
+                                        <span>
+                                            Estimasi: {card.estimated_days}
+                                        </span>
+                                    </div>
+                                )}
+                                {card.notes && (
+                                    <div className="mt-1 text-[10.5px] text-slate-600">
+                                        Catatan: {card.notes}
+                                    </div>
+                                )}
+                            </div>
+
+                            {!isSessionClosed &&
+                                canApproveQuote &&
+                                card.status === 'pending' &&
+                                onApproveQuote && (
+                                    <div className="mt-3">
+                                        <button
+                                            type="button"
+                                            disabled={
+                                                approvingQuoteId ===
+                                                card.quote_id
+                                            }
+                                            onClick={() =>
+                                                onApproveQuote(card.quote_id)
+                                            }
+                                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                                        >
+                                            <CheckCircle2 className="size-3.5" />
+                                            <span>
+                                                {approvingQuoteId ===
+                                                card.quote_id
+                                                    ? 'Menyetujui...'
+                                                    : 'Setujui Penawaran'}
+                                            </span>
+                                        </button>
+                                    </div>
+                                )}
+
+                            {!isSessionClosed &&
+                                onCreateOrderFromCard &&
+                                card.status !== 'ordered' && (
+                                    <div className="mt-3">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                onCreateOrderFromCard(card)
+                                            }
+                                            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                                        >
+                                            <ReceiptText className="size-3.5" />
+                                            <span>
+                                                Buat Pesanan & Terbitkan Invoice
+                                            </span>
+                                        </button>
+                                    </div>
+                                )}
                         </div>
                     );
                 }

@@ -73,6 +73,9 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
     const [pendingFile, setPendingFile] = useState<File | null>(null);
     const [sending, setSending] = useState(false);
     const [creating, setCreating] = useState(false);
+    const [approvingQuoteId, setApprovingQuoteId] = useState<string | null>(
+        null,
+    );
     const [notificationsEnabled, setNotificationsEnabled] = useState(true);
     const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
     const [showDetailDrawer, setShowDetailDrawer] = useState(false);
@@ -401,6 +404,70 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                 };
             }),
         );
+    };
+
+    const handleApproveQuote = async (quoteId: string) => {
+        if (!activeSession || approvingQuoteId) return;
+        setApprovingQuoteId(quoteId);
+        const targetId = activeSession.id;
+
+        try {
+            const data = await chatRequest<{
+                quote_id: string;
+                status: 'approved';
+                message: ChatMessageItem;
+                session_meta: Record<string, unknown>;
+            }>(`/partner/chat/sessions/${targetId}/quotes/${quoteId}/approve`, {
+                method: 'POST',
+            });
+
+            setSessions((prev) =>
+                prev.map((s) => {
+                    if (s.id !== targetId) return s;
+
+                    const updatedMessages = s.messages.map((m) => {
+                        if (!m.cards || m.cards.length === 0) return m;
+                        return {
+                            ...m,
+                            cards: m.cards.map((c) =>
+                                c.type === 'order_quote' &&
+                                c.quote_id === quoteId
+                                    ? { ...c, status: 'approved' as const }
+                                    : c,
+                            ),
+                        };
+                    });
+
+                    const appended = updatedMessages.some(
+                        (m) => m.id === data.message.id,
+                    )
+                        ? updatedMessages
+                        : [...updatedMessages, data.message];
+
+                    return {
+                        ...s,
+                        lastTime:
+                            (data.session_meta.lastTime as string) ??
+                            s.lastTime,
+                        lastPreview:
+                            (data.session_meta.lastPreview as string) ??
+                            s.lastPreview,
+                        messages: appended,
+                    };
+                }),
+            );
+            toast.success(
+                'Penawaran disetujui! Tim kami akan segera menerbitkan pesanan & invoice.',
+            );
+        } catch (err) {
+            toast.error(
+                err instanceof Error
+                    ? err.message
+                    : 'Gagal menyetujui penawaran.',
+            );
+        } finally {
+            setApprovingQuoteId(null);
+        }
     };
 
     const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
@@ -1028,6 +1095,15 @@ export default function PartnerChatPage({ initialSessions }: PartnerChatProps) {
                                                 }
                                                 onOrderSubmitted={
                                                     handleOrderFormSubmitted
+                                                }
+                                                canApproveQuote
+                                                onApproveQuote={(quoteId) =>
+                                                    void handleApproveQuote(
+                                                        quoteId,
+                                                    )
+                                                }
+                                                approvingQuoteId={
+                                                    approvingQuoteId
                                                 }
                                             />
 
